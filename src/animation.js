@@ -27,6 +27,21 @@ export const FEINT_CLIPS = Object.freeze(ANIMATION_LIBRARY.filter(clip => clip.c
 export const CELEBRATION_CLIPS = Object.freeze(ANIMATION_LIBRARY.filter(clip => clip.category === 'celebration'));
 export const MATCH_ACTION_CLIPS = Object.freeze(ANIMATION_LIBRARY.filter(clip => clip.category === 'action'));
 export function getAnimationClip(id) { return ANIMATION_LIBRARY.find(clip => clip.id === id) || null; }
+
+let celebrationSequence = 0;
+export function playGoalCelebration(el) {
+  if (!el) return null;
+  const clip = CELEBRATION_CLIPS[celebrationSequence++ % CELEBRATION_CLIPS.length];
+  playAnimationClip(el, clip.id);
+  return clip;
+}
+export const ANIMATION_COUNTS = Object.freeze({
+  total: ANIMATION_LIBRARY.length,
+  actions: MATCH_ACTION_CLIPS.length,
+  feints: FEINT_CLIPS.length,
+  celebrations: CELEBRATION_CLIPS.length
+});
+
 export function playAnimationClip(el, id) {
   const clip = getAnimationClip(id);
   if (!el || !clip) return false;
