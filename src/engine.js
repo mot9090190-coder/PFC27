@@ -23,7 +23,7 @@ export class FootballMatch {
         actionCooldown: 0
       }));
     }
-    this.ball = { x: 50, y: 50, vx: 0, vy: 0, owner: 9, height: 0, vz: 0 };
+    this.ball = { x: 50, y: 50, vx: 0, vy: 0, owner: 9, height: 0, vz: 0, headerCooldown: 0 };
     this.players[9].hasBall = true;
     this.emit('kickoff', 'Матч начался');
   }
@@ -169,6 +169,7 @@ export class FootballMatch {
       this.clock=this.duration;this.phase='finished';this.emit('full-time','Финальный свисток');return;
     }
     const b=this.ball, owner=this.owner;
+    b.headerCooldown=Math.max(0,b.headerCooldown-dt);
     if (owner?.team===1) this.opponentDecision(owner,dt);
     else if (owner?.team===0) {
       // Opponents close passing lanes and pressure the carrier without teleporting.
@@ -185,7 +186,7 @@ export class FootballMatch {
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       b.vz-=18*dt;b.height=Math.max(0,b.height+b.vz*dt);
       if(b.height===0&&b.vz<0)b.vz=0;
-      const drag=Math.pow(.12,dt);b.vx*=drag;b.vy*=drag;
+      const drag=Math.pow(.62,dt);b.vx*=drag;b.vy*=drag;
       if(b.y<3||b.y>97){b.y=this.clamp(b.y,3,97);b.vy*=-.58;}
       const goalCrossed=(b.x>=98&&b.y>42&&b.y<58)||(b.x<=2&&b.y>42&&b.y<58);
       if(goalCrossed){
@@ -199,7 +200,7 @@ export class FootballMatch {
         b.x=this.clamp(b.x,1,99);
         const home=this.nearest(b.x,b.y,0),away=this.nearest(b.x,b.y,1);
         const nearest=home.distance<=away.distance?home:away;
-        if(b.height>1.1&&nearest.distance<2.8){
+        if(b.height>1.1&&nearest.distance<2.8&&b.headerCooldown<=0){
           const headerPlayer=nearest.player;
           const direction=headerPlayer.team===0?1:-1;
           const targetX=headerPlayer.team===0?100:0;
@@ -207,7 +208,7 @@ export class FootballMatch {
           b.vx=direction*(goalSide?17:10);
           b.vy=(50-headerPlayer.y)*(goalSide?.22:.12);
           b.vz=goalSide?2.5:1.2;
-          b.height=1.15;
+          b.height=1.15;b.headerCooldown=.48;
           this.emit('header','Игра головой',{playerId:headerPlayer.id,team:headerPlayer.team});
         }else if(nearest.distance<2.1&&b.height<1.1){
           this.giveBall(nearest.player.id);
