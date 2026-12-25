@@ -11,7 +11,7 @@ const scenes = [
 ];
 
 function player(name,away,index){
-  const el=createFootballerSprite(away,index,{name,season:'2016/17',number:index+7});
+  const el=createFootballerSprite(away,index,{name,season:'2026/27',number:index+7});
   el.classList.add('cinema-player',away?'cinema-away':'cinema-home');
   return el;
 }
@@ -49,6 +49,7 @@ function renderScene(stage,scene,index){
   }else{
     playAnimationClip(attacker,'celebrate-arms-wide-02');
     defender.classList.add('cinema-fade-back');
+    ball.classList.add('ball-roll-away');
   }
   stadium.dataset.scene=scene.kind;
   const tag=document.createElement('div');
