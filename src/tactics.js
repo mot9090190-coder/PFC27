@@ -24,9 +24,11 @@ const rating=p=>Math.max(50,Math.min(99,Number(p.rating||p.overall||p.ovr||p.att
 function positionOf(p){
  const raw=String(p?.position||p?.pos||p?.role||p?.group||'').trim().toUpperCase().replace(/[ _]/g,'-');
  if(['GK','G','GOALKEEPER','KEEPER'].includes(raw)||raw.includes('GOALKEEPER'))return'GK';
- if(['LB','LWB','CB','RCB','LCB','RB','RWB','SW','DEF','DF'].includes(raw)||/DEFENDER|BACK|STOPPER/.test(raw))return raw==='LB'||raw==='LWB'||raw==='RB'||raw==='RWB'?raw:raw==='CB'||raw==='RCB'||raw==='LCB'?'CB':'CB';
+ if(raw.includes('LEFT')&&/BACK|WINGBACK/.test(raw))return'LB';if(raw.includes('RIGHT')&&/BACK|WINGBACK/.test(raw))return'RB';
+ if(raw.includes('LEFT')&&raw.includes('WING'))return'LW';if(raw.includes('RIGHT')&&raw.includes('WING'))return'RW';
+ if(['LB','LWB','CB','RCB','LCB','RB','RWB','SW','DEF','DF'].includes(raw)||/DEFENDER|BACK|STOPPER/.test(raw))return raw==='LB'||raw==='LWB'||raw==='RB'||raw==='RWB'?raw:'CB';
  if(['CDM','DM','CM','CAM','AM','LM','RM','MF','MID'].includes(raw)||/MIDFIELD|PLAYMAKER/.test(raw))return raw==='DM'?'CDM':raw==='AM'?'CAM':raw==='MF'||raw==='MID'?'CM':raw;
- if(['ST','CF','LW','RW','SS','FW','FWD'].includes(raw)||/FORWARD|STRIKER|WINGER/.test(raw))return raw==='CF'||raw==='FW'||raw==='FWD'?'ST':raw;
+ if(['ST','CF','LW','RW','SS','FW','FWD'].includes(raw)||/FORWARD|STRIKER|WINGER/.test(raw))return raw==='CF'||raw==='FW'||raw==='FWD'||/FORWARD|STRIKER/.test(raw)?'ST':raw;
  return 'CM';
 }
 function groupOf(p){
@@ -38,7 +40,7 @@ function groupOf(p){
  if(['ST','CF','LW','RW','SS'].includes(pos)||['FWD','F'].includes(raw))return'FWD';
  return'MID';
 }
-function chooseStartingXI(players){
+export function chooseStartingXI(players){
  const pool=(Array.isArray(players)?players:[]).filter(p=>p&&p.name);
  const used=new Set(),xi=[];
  const take=group=>{const p=pool.filter(x=>!used.has(x)&&groupOf(x)===group).sort((a,b)=>rating(b)-rating(a))[0];if(p){used.add(p);xi.push({...p,position:positionOf(p)});}};
