@@ -252,6 +252,99 @@ def main():
     except Exception as exc:
         print(f"footballcsv supplement unavailable: {exc}")
 
+
+    # Broad international coverage from OpenFootballBase (Wikipedia CC BY-SA 4.0,
+    # Wikidata CC0). Its release contains one Parquet squad file per season.
+    try:
+        import tarfile, tempfile, duckdb
+        release_url = "https://github.com/florentfougeres/OpenFootballBase-Data/releases/download/data-1.54.0/openfootballbase-data.tar.gz"
+        archive = download_bytes(release_url)
+        competition_leagues = {
+            "ENG-PL":"eng", "ESP-LL":"esp", "DEU-BL":"ger", "ITA-SA":"ita",
+            "FRA-L1":"fra", "NLD-ED":"ned", "TUR-SL":"tur", "RUS-L1":"rus",
+            "UKR-PL":"ukr", "USA-MLS":"mls", "SAU-PL":"ksa", "BRA-SA":"bra",
+            "CHN-CSL":"chn",
+        }
+        league_source = (ROOT / "src/data/leagues.js").read_text(encoding="utf-8")
+        candidates = defaultdict(dict)
+        def key_name(value):
+            value = norm(value)
+            value = re.sub(r"\\b(football club|fc|cf|afc|sc|sk|club|calcio|societa sportiva)\\b", " ", value)
+            return re.sub(r"\\s+", " ", value).strip()
+        def register_candidates(league_id, names):
+            for canonical in names:
+                for key in {norm(canonical), key_name(canonical)}:
+                    if key:
+                        candidates[league_id].setdefault(key, canonical)
+        for match in re.finditer(r"\\{id:'(\\w+)'[^}]*?clubs:\[(.*?)\\]\\}", league_source, re.S):
+            register_candidates(match.group(1), re.findall(r"'([^']*)'", match.group(2)))
+        for block_name in ("historical2016_17Clubs", "historical2007_08Clubs"):
+            block = re.search(rf"export const {block_name} = \\{{(.*?)\\n\\}};", league_source, re.S)
+            if block:
+                for line in block.group(1).splitlines():
+                    row = re.match(r"\\s*(\\w+):\\[(.*?)\\],?\\s*$", line)
+                    if row:
+                        register_candidates(row.group(1), re.findall(r"'([^']*)'", row.group(2)))
+        aliases = {
+            ("esp","athletic bilbao"):"Athletic Club", ("esp","atletico madrid"):"Atlético de Madrid",
+            ("esp","deportivo la coruna"):"Deportivo La Coruña", ("ita","inter milan"):"Inter",
+            ("ita","ac milan"):"Milan", ("ita","as roma"):"Roma", ("ita","ss lazio"):"Lazio",
+            ("eng","man utd"):"Manchester United", ("eng","man city"):"Manchester City",
+            ("tur","fenerbahce"):"Fenerbahçe", ("tur","besiktas"):"Beşiktaş",
+            ("tur","galatasaray"):"Galatasaray", ("ukr","shakhtar donetsk"):"Shakhtar Donetsk",
+            ("ukr","dynamo kyiv"):"Dynamo Kyiv", ("mls","inter miami"):"Inter Miami",
+            ("ksa","al hilal"):"Al-Hilal", ("ksa","al nassr"):"Al-Nassr",
+            ("ksa","al ittihad"):"Al-Ittihad", ("ksa","al ahli"):"Al-Ahli",
+            ("bra","flamengo"):"Flamengo", ("bra","palmeiras"):"Palmeiras",
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with tarfile.open(fileobj=_io.BytesIO(archive), mode="r:gz") as tar:
+                selected = []
+                for member in tar.getmembers():
+                    if member.isfile() and re.search(r"/squad/(2007-08|2016-17|2026-27)\\.[^/]+\\.parquet$", member.name):
+                        selected.append(member)
+                for member in selected:
+                    match = re.search(r"/squad/(2007-08|2016-17|2026-27)\\.[^/]+\\.parquet$", member.name)
+                    season = {"2007-08":"2007/08","2016-17":"2016/17","2026-27":"2026/27"}[match.group(1)]
+                    target = Path(temp_dir) / (season.replace("/","-") + ".parquet")
+                    target.write_bytes(tar.extractfile(member).read())
+                    con = duckdb.connect()
+                    rows = con.execute(
+                        "SELECT competition, club, player, shirt_number, position, nationality FROM read_parquet(?)",
+                        [str(target)]
+                    ).fetchall()
+                    con.close()
+                    added = 0
+                    for competition, source_club, name, shirt_number, position, nationality in rows:
+                        league_id = competition_leagues.get(competition)
+                        if not league_id or not name:
+                            continue
+                        pos = (position or "").upper()
+                        group = {"GK":"GK","DF":"DEF","MF":"MID","FW":"FWD"}.get(pos)
+                        if not group:
+                            continue
+                        raw_key = norm(source_club)
+                        club = aliases.get((league_id, raw_key)) or candidates[league_id].get(raw_key) or candidates[league_id].get(key_name(source_club))
+                        if not club:
+                            continue
+                        try:
+                            number = int(shirt_number) if shirt_number is not None else None
+                        except (TypeError, ValueError):
+                            number = None
+                        player = {
+                            "name": name, "number": number, "group": group,
+                            "position": pos, "nationality": nationality or "", "dateOfBirth": "",
+                        }
+                        bucket = rosters[season][club]
+                        if not any(norm(p["name"]) == norm(name) for p in bucket):
+                            bucket.append(player)
+                            season_clubs[season][league_id].add(club)
+                            added += 1
+                    print(f"OpenFootballBase {season}: {competition} imported {added} rows")
+        print("OpenFootballBase release imported")
+    except Exception as exc:
+        print(f"OpenFootballBase release unavailable: {exc}")
+
     # Keep clubs only when a usable squad of at least 12 distinct players exists.
     for season in list(season_clubs):
         for league_id in list(season_clubs[season]):
