@@ -64,33 +64,32 @@ export const season2025_26 = {
 -|Antoine Semenyo`, 'FWD')
     ]},
     { id:'liverpool', name:'Liverpool', country:'ENG', source:'https://www.liverpoolfc.com/news/liverpools-squad-numbers-confirmed-2025-26', players:[
-      ...make(`1|Alisson Becker
+      ...make(`-|Alisson Becker
 25|Giorgi Mamardashvili
 28|Freddie Woodman
--|Armin Pécsi`, 'GK'),
-      ...make(`2|Joe Gomez
-4|Virgil van Dijk
-5|Ibrahima Konaté
+41|Armin Pécsi`, 'GK'),
+      ...make(`-|Joe Gomez
+-|Virgil van Dijk
+-|Ibrahima Konaté
 6|Milos Kerkez
 12|Conor Bradley
-21|Kostas Tsimikas
-26|Andy Robertson
+-|Kostas Tsimikas
+-|Andy Robertson
 30|Jeremie Frimpong
 -|Giovanni Leoni`, 'DEF'),
-      ...make(`3|Wataru Endo
+      ...make(`-|Wataru Endo
 7|Florian Wirtz
-8|Dominik Szoboszlai
-10|Alexis Mac Allister
-17|Curtis Jones
-19|Harvey Elliott
-38|Ryan Gravenberch
+-|Dominik Szoboszlai
+-|Alexis Mac Allister
+-|Curtis Jones
+-|Harvey Elliott
+-|Ryan Gravenberch
 42|Trey Nyoni
 -|Stefan Bajcetic`, 'MID'),
-      ...make(`9|Darwin Núñez
-11|Mohamed Salah
-14|Federico Chiesa
-18|Cody Gakpo
-20|Diogo Jota
+      ...make(`-|Alexander Isak
+-|Mohamed Salah
+-|Federico Chiesa
+-|Cody Gakpo
 22|Hugo Ekitike
 -|Rio Ngumoha
 -|Jayden Danns`, 'FWD')
@@ -178,7 +177,6 @@ export const season2025_26 = {
       ...make(`6|Joshua Kimmich
 8|Leon Goretzka
 10|Jamal Musiala
-16|João Palhinha
 20|Tom Bischof
 27|Konrad Laimer
 39|Bara Sapoko Ndiaye
