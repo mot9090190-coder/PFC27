@@ -183,6 +183,7 @@ export function applyFootballerAppearance(el, player = null) {
  el.dataset.hairTone=String(look.hairTone);
  el.dataset.bodyType=String(look.bodyType??look.build);
  el.dataset.headShape=String(look.headShape??look.face);
+ el.dataset.hairLength=String(look.hairLength??1);
  el.dataset.heightCode=String(look.heightCode??2);
  el.dataset.hairHighlight=look.hairHighlight||HAIR_TONES[(look.hairTone||0)%HAIR_TONES.length];
  el.dataset.beard=String(look.beard);
