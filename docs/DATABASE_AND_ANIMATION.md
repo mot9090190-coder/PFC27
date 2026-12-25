@@ -34,7 +34,7 @@ Current procedural sprite states:
 
 Additional animation clips are scaffolded for header, jump and goalkeeper dive. They are not yet connected to match events and should not be described as fully playable actions.
 
-These are CSS-driven pixel-art body-part animations, not captured motion, skeletal 3D animation or finished sprite sheets. Next animation work should replace the rough silhouettes with directional sprite frames and connect each action to the ball and player state machine.
+Sprites also turn to four movement directions. These are CSS-driven pixel-art body-part animations, not captured motion, skeletal 3D animation or finished sprite sheets. Next animation work should replace the rough silhouettes with directional sprite frames and connect each action to the ball and player state machine.
 
 ## Next database pass
 
