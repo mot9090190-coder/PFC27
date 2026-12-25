@@ -100,3 +100,42 @@
 .footballer .sprite-body{border-width:1px;box-shadow:inset 0 -2px #0002,inset 0 2px #ffffff24}
 .footballer .sprite-boot{height:3px;box-shadow:1px 1px #d7d2c5}
 .footballer.team-away .sprite-body{box-shadow:inset 0 -2px #0002,inset 0 2px #ffffff35}
+
+
+/* Mobile-first football presentation: keep the app portrait on phones. */
+@media (max-width: 650px) and (orientation: portrait) {
+  html, body { width:100%; min-height:100%; overflow-x:hidden; }
+  body { min-height:100svh; }
+  .screen { min-height:calc(100svh - 60px); padding:22px 14px 18px; }
+  .hero { display:flex; flex-direction:column; }
+  .hero-copy { margin:16px 0 22px; }
+  .menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .mode-card { min-height:126px; padding:13px; }
+  .mode-card strong { font-size:27px; }
+  .mode-card small { font-size:10px; line-height:1.35; }
+  h1 { font-size:clamp(54px,16vw,72px); }
+  .subpage { width:100%; }
+  .page-title { font-size:44px; margin:16px 0; }
+  .game-panel { padding:9px; }
+  .pitch { aspect-ratio: 4 / 3; min-height:260px; max-height:46svh; }
+  .control-row { display:grid; grid-template-columns:82px minmax(0,1fr); align-items:center; gap:8px; }
+  .joystick { width:78px; height:78px; min-width:78px; }
+  .joy-knob { width:31px; height:31px; }
+  .match-actions { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .match-actions button { min-height:48px; font-size:19px; }
+  .match-actions button small { font-size:8px; }
+  .scorebar { gap:5px; font-size:9px; }
+  .scorebar strong { font-size:25px; }
+  .footer { font-size:8px; letter-spacing:1px; }
+}
+@media (max-width: 380px) and (orientation: portrait) {
+  .menu-grid { grid-template-columns:1fr; }
+  .mode-card { min-height:98px; }
+  .pitch { min-height:230px; }
+  .control-row { grid-template-columns:70px minmax(0,1fr); }
+  .joystick { width:68px; height:68px; min-width:68px; }
+}
+/* Stronger football broadcast framing for the match screen. */
+.game-panel { background:linear-gradient(155deg,#1c2421,#15191b 58%); border-color:#3c5145; }
+.scorebar { padding:8px 10px; background:#101713; border:1px solid #35483a; border-left:3px solid #d8f36a; }
+.pitch { box-shadow:inset 0 0 0 1px #ffffff24,0 12px 28px #0005; }
