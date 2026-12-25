@@ -152,7 +152,7 @@ function consumeMatchEvents(){
       const passer=sim.players.filter(p=>p.team===1).sort((a,b)=>Math.hypot(a.x-sim.ball.x,a.y-sim.ball.y)-Math.hypot(b.x-sim.ball.x,b.y-sim.ball.y))[0];
       if(passer?.el)triggerFootballerAction(passer.el,'pass');
     }else if(event.type==='substitution'){
-      const p=sim.players[event.playerId];if(p){p.name=event.name;p.number=event.number;p.stamina=100;p.el.title=(event.number?'#'+event.number+' ':'')+event.name;p.el.dataset.number=event.number??'';triggerFootballerAction(p.el,'jump');}
+      const p=sim.players[event.playerId];if(p){const previous=p.name;p.name=event.name;p.number=event.number;p.stamina=100;p.vx=0;p.vy=0;p.el.title=(event.number?'#'+event.number+' ':'')+event.name;p.el.dataset.number=event.number??'';if(network?.role==='guest'&&p.team===1){usedSubs[1]++;subsUsed[1].add(previous);subsUsed[1].add(event.name);refreshSubPanelIfOpen();}triggerFootballerAction(p.el,'jump');}
     }
   }
 }
@@ -182,6 +182,7 @@ function refreshSubPanel(){
  document.querySelector('#sub-status').textContent='Осталось замен: '+(5-usedSubs[team])+'.';
  document.querySelector('#sub-confirm').disabled=usedSubs[team]>=5||!bench.length;
 }
+function refreshSubPanelIfOpen(){if(!subPanel.hidden)refreshSubPanel();}
 function applySubstitution(team,playerId,name,notify=true){
  if(usedSubs[team]>=5)return false;
  const out=sim.players[playerId],incoming=benchFor(team).find(p=>p.name===name);
