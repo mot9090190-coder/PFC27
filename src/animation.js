@@ -131,6 +131,8 @@ function paintPixelFootballer(el){
  if(number)number.textContent=el.dataset.number||'';
  const surname=el.dataset.surname||'';
  model.setAttribute('aria-label',surname?('Footballer '+surname):'Footballer');
+ const torso=model.querySelector('.model-torso'); if(torso)torso.dataset.surname=surname.toUpperCase();
+ model.dataset.surname=surname;
  el.dataset.modelSignature=signature;
 }
 function stableHash(value) {
