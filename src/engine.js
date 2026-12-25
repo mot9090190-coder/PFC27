@@ -199,7 +199,7 @@ export class FootballMatch {
       b.x+=b.vx*dt;b.y+=b.vy*dt;
       b.vz-=18*dt;b.height=Math.max(0,b.height+b.vz*dt);
       if(b.height===0&&b.vz<0)b.vz=0;
-      const drag=Math.pow(.62,dt);b.vx*=drag;b.vy*=drag;
+      const drag=Math.pow(.92,dt);b.vx*=drag;b.vy*=drag;
       if(b.y<3||b.y>97){b.y=this.clamp(b.y,3,97);b.vy*=-.58;}
       const goalCrossed=(b.x>=98&&b.y>42&&b.y<58)||(b.x<=2&&b.y>42&&b.y<58);
       if(goalCrossed){
