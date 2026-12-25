@@ -4,6 +4,7 @@ import { leagueCatalog, clubsForSeason } from './data/leagues.js';
 import { importedRosters, importedSeasonClubs, importedLeagueNames } from './data/imported-rosters.js';
 import { createFootballerSprite, applyFootballerAppearance, setAppearanceDatabase, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
 import { FootballMatch } from './engine.js';
+import { startPFC27Trailer } from './trailer.js';
 import { openPeer, waitForFriend, joinFriend } from './online.js';
 // FC27 snapshot: expose every additional licensed league/club in the season selector.
 for (const [id, competition] of Object.entries(importedLeagueNames || {})) {
