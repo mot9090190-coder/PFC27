@@ -53,6 +53,10 @@ def norm(s):
 
 def group_for(position):
     p = norm(position)
+    if p in {"gk", "goalkeeper"}: return "GK"
+    if p in {"cb", "lb", "rb", "lwb", "rwb", "lcb", "rcb", "sw", "def"}: return "DEF"
+    if p in {"cdm", "cm", "cam", "lm", "rm", "mid"}: return "MID"
+    if p in {"st", "cf", "lw", "rw", "lf", "rf", "fwd"}: return "FWD"
     for label, group in POSITION_GROUPS.items():
         if norm(label) == p:
             return group
@@ -350,6 +354,207 @@ def main():
     except Exception as exc:
         print(f"Saudi current squads unavailable: {exc}")
 
+
+    # 2026/27: full EA FC 27 player database snapshot (12 Sep 2026).
+    # The public dataset is pulled from EA's public ratings API and contains
+    # current club, league, position, nationality, birth date and ratings.
+    # Replace earlier partial English/Saudi snapshots with this unified source.
+    rosters["2026/27"] = defaultdict(list)
+    season_clubs["2026/27"] = defaultdict(set)
+    fc27_leagues = {
+        "Premier League": "eng",
+        "LALIGA EA SPORTS": "esp",
+        "Bundesliga": "ger",
+        "Serie A Enilive": "ita",
+        "Ligue 1 McDonald's": "fra",
+        "Trendyol Süper Lig": "tur",
+        "Eredivisie": "ned",
+        "MLS": "mls",
+        "CSL": "chn",
+        "ROSHN Saudi League": "ksa",
+        "Ukrayina Liha": "ukr",
+        "Liga do Brasil": "bra",
+    }
+    fc27_aliases = {
+        "man utd": "Manchester United", "spurs": "Tottenham Hotspur",
+        "nott m forest": "Nottingham Forest", "newcastle utd": "Newcastle United",
+        "brighton": "Brighton & Hove Albion", "afc bournemouth": "Bournemouth",
+        "ipswich": "Ipswich Town",
+        "fc barcelona": "Barcelona", "villarreal cf": "Villarreal",
+        "ca osasuna": "Osasuna", "celta": "Celta Vigo", "getafe cf": "Getafe",
+        "rc deportivo": "Deportivo La Coruña", "levante ud": "Levante",
+        "sevilla fc": "Sevilla", "rcd espanyol": "Espanyol",
+        "r racing club": "Racing Santander", "valencia cf": "Valencia",
+        "d alaves": "Alavés", "malaga cf": "Málaga",
+        "fc bayern munchen": "Bayern Munich", "tsg hoffenheim": "Hoffenheim",
+        "leverkusen": "Bayer Leverkusen", "frankfurt": "Eintracht Frankfurt",
+        "1 fsv mainz 05": "Mainz 05", "m gladbach": "Borussia Mönchengladbach",
+        "sv werder bremen": "Werder Bremen", "1 fc koln": "1. FC Köln",
+        "fc schalke 04": "Schalke 04", "fc augsburg": "Augsburg",
+        "milano fc": "Milan", "lombardia fc": "Inter", "ssc napoli": "Napoli",
+        "bergamo calcio": "Atalanta", "as roma": "Roma", "latium": "Lazio",
+        "paris sg": "Paris Saint-Germain", "rc lens": "Lens", "ol": "Lyon",
+        "stade rennais fc": "Rennes", "as monaco": "Monaco",
+        "losc lille": "Lille", "om": "Marseille", "toulouse fc": "Toulouse",
+        "fc lorient": "Lorient", "stade brestois 29": "Brest",
+        "ogc nice": "Nice", "angers sco": "Angers", "aj auxerre": "Auxerre",
+        "havre ac": "Le Havre", "estac troyes": "Troyes",
+        "gaziantep": "Gaziantep FK", "corum futbol kulubu": "Çorum FK",
+        "amed sportif faaliyetler": "Amed Sportif Faaliyetler",
+        "erzurumspor futbol kulubu": "Erzurumspor FK",
+        "n e c nijmegen": "NEC", "sc heerenveen": "Heerenveen",
+        "sc telstar": "Telstar", "sc cambuur": "Cambuur",
+        "inter miami cf": "Inter Miami", "chicago fire fc": "Chicago Fire",
+        "lafc": "Los Angeles FC", "whitecaps fc": "Vancouver Whitecaps",
+        "new england": "New England Revolution", "sounders fc": "Seattle Sounders",
+        "red bulls": "New York Red Bulls", "sj earthquakes": "San Jose Earthquakes",
+        "philadelphia": "Philadelphia Union", "sporting kc": "Sporting Kansas City",
+        "al hilal": "Al-Hilal", "al nassr": "Al-Nassr",
+        "al qadsiah": "Al-Qadsiah", "al ahli": "Al-Ahli",
+        "al ittihad": "Al-Ittihad", "al shabab": "Al-Shabab",
+        "al fateh": "Al-Fateh", "al taawoun": "Al-Taawoun",
+        "al khaleej": "Al-Khaleej", "al faisaly": "Al-Faisaly",
+        "al riyadh": "Al-Riyadh", "al ettifaq": "Al-Ettifaq",
+        "al fayha": "Al-Fayha", "al hazem": "Al-Hazem",
+        "al kholood": "Al-Kholood",
+        "zhejiang pro": "Zhejiang", "henan fc": "Henan",
+        "beijing fc": "Beijing Guoan", "qingdao w coast": "Qingdao West Coast",
+        "sz peng city": "Shenzhen Peng City", "shanghai port fc": "Shanghai Port",
+        "tianjin jmt fc": "Tianjin Jinmen Tiger",
+    }
+    fc27_url = "https://raw.githubusercontent.com/LakshmiKanth11/EA_FC_ANALYSIS/main/EA_FC_PLAYERS_DATASET_AND_%20DASHBOARD/data/players.csv"
+    try:
+        fc27_reader = csv.DictReader(io.StringIO(download(fc27_url)))
+        added_by_league = defaultdict(int)
+        for row in fc27_reader:
+            if row.get("edition") != "fc27" or row.get("gender") != "Men's Football":
+                continue
+            league_id = fc27_leagues.get((row.get("league") or "").strip())
+            if not league_id:
+                continue
+            source_club = (row.get("club") or "").strip()
+            name = (row.get("common_name") or "").strip()
+            if not name:
+                name = " ".join(x for x in [
+                    (row.get("first_name") or "").strip(),
+                    (row.get("last_name") or "").strip()
+                ] if x)
+            if not source_club or not name:
+                continue
+            canonical = fc27_aliases.get(norm(source_club), source_club)
+            group = group_for(row.get("position") or "")
+            if not group:
+                continue
+            def as_int(value):
+                try: return int(float(value))
+                except (TypeError, ValueError): return None
+            birth = (row.get("birthdate") or "").strip()
+            birth_match = re.fullmatch(r"(\d{2})-(\d{2})-(\d{4})", birth)
+            if birth_match:
+                birth = f"{birth_match.group(3)}-{birth_match.group(2)}-{birth_match.group(1)}"
+            player = {
+                "id": (row.get("player_id") or "").strip(),
+                "name": name, "number": None, "group": group,
+                "position": (row.get("position") or "").strip(),
+                "alternatePositions": (row.get("alternate_positions") or "").strip(),
+                "nationality": (row.get("nationality") or "").strip(),
+                "dateOfBirth": birth,
+                "rating": as_int(row.get("overall_rating")),
+                "heightCm": as_int(row.get("height_cm")),
+                "weightKg": as_int(row.get("weight_kg")),
+                "preferredFoot": (row.get("preferred_foot") or "").strip(),
+                "skillMoves": as_int(row.get("skill_moves")),
+                "weakFoot": as_int(row.get("weak_foot")),
+                "playstyles": (row.get("playstyles") or "").strip(),
+            }
+            for stat in ("pace", "shooting", "passing", "dribbling", "defending", "physicality"):
+                player[stat] = as_int(row.get(stat))
+            bucket = rosters["2026/27"][canonical]
+            if not any(p.get("id") == player["id"] for p in bucket):
+                bucket.append(player)
+                season_clubs["2026/27"][league_id].add(canonical)
+                added_by_league[league_id] += 1
+        print("2026/27 FC27 imported: " + ", ".join(
+            f"{league}={count}" for league, count in sorted(added_by_league.items())
+        ))
+    except Exception as exc:
+        print(f"FC27 2026/27 source unavailable: {exc}")
+
+    # Kazakhstan Premier League 2026 squads from KAZ-Football.
+    # The index page links to all 16 club sheets; names/numbers/positions
+    # are read from the published squad blocks. Missing fields stay blank.
+    try:
+        from html.parser import HTMLParser
+        from urllib.parse import urljoin
+        class KplLinks(HTMLParser):
+            def __init__(self):
+                super().__init__(); self.links=[]; self.href=None; self.parts=[]
+            def handle_starttag(self, tag, attrs):
+                if tag == "a":
+                    self.href = dict(attrs).get("href"); self.parts=[]
+            def handle_data(self, data):
+                if self.href is not None: self.parts.append(data)
+            def handle_endtag(self, tag):
+                if tag == "a" and self.href:
+                    self.links.append((self.href, "".join(self.parts).strip()))
+                    self.href=None; self.parts=[]
+        index_url = "https://kaz-football.kz/26/ast26.shtml"
+        index_html = download(index_url)
+        link_parser = KplLinks(); link_parser.feed(index_html)
+        team_names = {
+            "кайрат": "Kairat", "астана": "Astana", "тобол": "Tobol",
+            "елимай": "Elimai", "актобе": "Aktobe", "женис": "Zhenis",
+            "ордабасы": "Ordabasy", "окжетпес": "Okzhetpes",
+            "кызылжар": "Kyzylzhar", "улытау": "Ulytau", "кайсар": "Kaisar",
+            "жетысу": "Zhetysu", "атырау": "Atyrau", "каспий": "Caspiy",
+            "иртыш": "Irtysh", "алтай": "Altai",
+        }
+        pages = {}
+        for href, label in link_parser.links:
+            url = urljoin(index_url, href)
+            key = norm(label)
+            if "/26/" in url and url.lower().endswith("26.shtml") and key in team_names:
+                pages[url] = team_names[key]
+        pages.setdefault(index_url, "Astana")
+        group_labels = [
+            ("Вратари", "GK"), ("Защитники", "DEF"),
+            ("Полузащитники", "MID"), ("Нападающие", "FWD"),
+        ]
+        added_kaz = 0
+        for page_url, club in pages.items():
+            try:
+                html = download(page_url)
+                class TextParser(HTMLParser):
+                    def __init__(self):
+                        super().__init__(); self.parts=[]
+                    def handle_data(self, data):
+                        self.parts.append(data)
+                parser = TextParser(); parser.feed(html)
+                page_text = " ".join(" ".join(parser.parts).split())
+                for label, group in group_labels:
+                    match = re.search(label + r"\s*:\s*(.*?)(?=(?:Вратари|Защитники|Полузащитники|Нападающие)\s*:|$)", page_text, re.I)
+                    if not match: continue
+                    section = match.group(1)
+                    entries = list(re.finditer(r"№\s*(\d+)?\s*[-–]\s*(.*?)(?=\s*\(|,\s*№\s*\d+\s*[-–]|$)", section))
+                    for entry in entries:
+                        name = " ".join(entry.group(2).split()).strip(" ,.;")
+                        if len(name) < 3: continue
+                        number = as_int(entry.group(1))
+                        player = {
+                            "name": name.title(), "number": number, "group": group,
+                            "position": label, "nationality": "", "dateOfBirth": "",
+                        }
+                        bucket = rosters["2026/27"][club]
+                        if not any(norm(p["name"]) == norm(player["name"]) for p in bucket):
+                            bucket.append(player)
+                            season_clubs["2026/27"]["kaz"].add(club)
+                            added_kaz += 1
+            except Exception as exc:
+                print(f"KAZ squad page skipped {page_url}: {exc}")
+        print(f"2026/27 kaz: {len(season_clubs['2026/27']['kaz'])} clubs, {added_kaz} players")
+    except Exception as exc:
+        print(f"Kazakhstan 2026 squads unavailable: {exc}")
+
     # Keep clubs only when a usable squad of at least 12 distinct players exists.
     for season in list(season_clubs):
         for league_id in list(season_clubs[season]):
@@ -367,10 +572,10 @@ def main():
                    for season, leagues in season_clubs.items()}
     OUT.write_text(
         "// Generated by scripts/import-openfootballbase.py. Do not edit by hand.\n"
-        "// Sources: ewenme/squads and footballcsv/cache.footballsquads (historical squad data).\n"
+        "// Sources: ewenme/squads + footballcsv/cache.footballsquads (historical), EA FC 27 public ratings API snapshot (2026/27), and KAZ-Football (Kazakhstan 2026).\n"
         f"export const importedRosters = {json.dumps(clean_rosters, ensure_ascii=False, separators=(',', ':'))};\n"
         f"export const importedSeasonClubs = {json.dumps(clean_clubs, ensure_ascii=False, separators=(',', ':'))};\n"
-        "export const importedRosterMeta = { generatedAt: new Date().toISOString(), source: 'ewenme/squads + footballcsv/cache.footballsquads + Saudi SPL squad datasets', seasons: ['2007/08','2016/17','2026/27'] };\n",
+        "export const importedRosterMeta = { generatedAt: new Date().toISOString(), source: 'ewenme/squads + footballcsv/cache.footballsquads + EA FC 27 public ratings API + KAZ-Football', seasons: ['2007/08','2016/17','2026/27'] };\n",
         encoding="utf-8"
     )
     club_count = sum(len(v) for leagues in clean_clubs.values() for v in leagues.values())
