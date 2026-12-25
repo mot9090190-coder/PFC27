@@ -2,6 +2,7 @@ import { season2026_27, getStartingXI, validateSeasonDatabase } from './data/sea
 import { season2025_26, getStartingXI2025_26, validateSeason2025_26 } from './data/season-2025-26.js';
 import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from './data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from './data/leagues.js';
+import { importedRosters } from './data/imported-rosters.js';
 import { createFootballerSprite, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
 import { FootballMatch } from './engine.js';
 import { openPeer, waitForFriend, joinFriend } from './online.js';
@@ -77,6 +78,8 @@ function setup(){
  }
  let lineupTeam='home';
  function squadFor(club){
+  const imported=importedRosters[state.season]?.[club];
+  if(imported?.length)return [...imported].sort((a,b)=>({GK:0,DEF:1,MID:2,FWD:3}[a.group]??4)-({GK:0,DEF:1,MID:2,FWD:3}[b.group]??4));
   if(state.season==='2026/27'){
    const full=season2026_27.clubs.find(c=>c.name===club)?.players;
    if(full?.length)return [...full].sort((a,b)=>({GK:0,DEF:1,MID:2,FWD:3}[a.group]??4)-({GK:0,DEF:1,MID:2,FWD:3}[b.group]??4));
@@ -130,6 +133,7 @@ const field=document.querySelector('#players'),ball=document.querySelector('#bal
 const usedSubs=[0,0];
 const subsUsed=[new Set(),new Set()];
 function fullRoster(club){
+ const imported=importedRosters[state.season]?.[club];if(imported?.length)return imported;
  if(state.season==='2026/27')return season2026_27.clubs.find(c=>c.name===club)?.players||[];
  if(state.season==='2025/26')return season2025_26.clubs.find(c=>c.name===club)?.players||[];
  return season2016_17.clubs.find(c=>c.name===club)?.players||[];
