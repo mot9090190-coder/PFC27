@@ -52,8 +52,7 @@ Kevin De Bruyne|88
 İlkay Gündoğan|84
 Fabian Delph|78
 Fernando|80
-Yaya Touré|85
-Aleksandar Kolarov|82`,
+Yaya Touré|85`,
  FWD:`Sergio Agüero|89
 Nolito|82
 Kelechi Iheanacho|78
