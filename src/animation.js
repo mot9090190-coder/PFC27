@@ -1,5 +1,5 @@
 // PFC27 animation state controller. Procedural pixel-art body parts are animated in CSS.
-const spriteMarkup = '<i class="sprite-shadow"></i><i class="sprite-leg leg-left"></i><i class="sprite-leg leg-right"></i><i class="sprite-boot boot-left"></i><i class="sprite-boot boot-right"></i><i class="sprite-body"></i><i class="sprite-arm arm-left"></i><i class="sprite-arm arm-right"></i><i class="sprite-neck"></i><i class="sprite-head"></i><i class="sprite-face"></i><i class="sprite-hair"></i><i class="sprite-kit-stripe"></i>';
+const spriteMarkup = '<i class="sprite-shadow"></i><i class="sprite-leg leg-left"></i><i class="sprite-leg leg-right"></i><i class="sprite-boot boot-left"></i><i class="sprite-boot boot-right"></i><i class="sprite-body"></i><i class="sprite-arm arm-left"></i><i class="sprite-arm arm-right"></i><i class="sprite-neck"></i><i class="sprite-head"></i><i class="sprite-face"></i><i class="sprite-eyebrows"></i><i class="sprite-beard"></i><i class="sprite-hair"></i><i class="sprite-kit-stripe"></i><i class="sprite-sleeve sleeve-left"></i><i class="sprite-sleeve sleeve-right"></i>';
 const ACTIONS = new Set(['kick', 'tackle', 'jump', 'pass', 'cross', 'dive', 'header', 'feint', 'fall']);
 const ACTIVE_ACTIONS = [...ACTIONS].map(name => 'action-' + name);
 const ACTION_CLIP_MAP = { kick:'shoot', tackle:'tackle', jump:'jump', pass:'pass', cross:'cross', dive:'keeper-dive', header:'header', fall:'land' };
@@ -67,18 +67,53 @@ export function playAnimationClip(el, id) {
 }
 
 
-export function createFootballerSprite(team, index = 0) {
+const PLAYER_APPEARANCE_HINTS = [
+  [/messi/i,{hair:2,beard:2,skin:1,build:0}],
+  [/ronaldo|cristiano/i,{hair:1,beard:0,skin:0,build:1}],
+  [/mbapp/i,{hair:0,beard:0,skin:2,build:1}],
+  [/haaland/i,{hair:4,beard:0,skin:0,build:2}],
+  [/salah/i,{hair:5,beard:2,skin:2,build:1}],
+  [/neymar/i,{hair:6,beard:1,skin:1,build:0}],
+  [/vin[ií]cius/i,{hair:0,beard:0,skin:2,build:0}],
+  [/bellingham/i,{hair:3,beard:0,skin:2,build:1}],
+  [/kane/i,{hair:1,beard:1,skin:0,build:2}],
+  [/de bruyne/i,{hair:4,beard:1,skin:0,build:1}],
+  [/modri[cć]/i,{hair:2,beard:0,skin:0,build:0}],
+  [/griezmann/i,{hair:3,beard:1,skin:0,build:0}],
+  [/lewandowski/i,{hair:1,beard:0,skin:0,build:2}],
+  [/van dijk/i,{hair:5,beard:1,skin:2,build:2}],
+  [/courtois/i,{hair:1,beard:0,skin:0,build:2}],
+  [/buffon/i,{hair:1,beard:0,skin:0,build:2}],
+  [/ronaldinho/i,{hair:7,beard:1,skin:2,build:0}],
+  [/zlatan|ibrahimovic/i,{hair:3,beard:1,skin:0,build:2}]
+];
+function stableHash(value) {
+  let hash=2166136261;
+  for(const char of String(value||'')){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
+  return hash>>>0;
+}
+export function createFootballerSprite(team, index = 0, player = null) {
   const el = document.createElement('div');
   el.className = 'footballer ' + (team ? 'team-away' : 'team-home') + ' is-idle';
   el.innerHTML = spriteMarkup;
   el.dataset.playerIndex = String(index);
-  const skinTones = ['#efc49b','#c98f6b','#a96f50','#e0ad82','#8f5d43','#d69b76'];
-  const hairTones = ['#201a18','#35251e','#6b482c','#17191d','#a47b45','#4a3025'];
-  const look = (index + (team ? 3 : 0)) % skinTones.length;
-  el.dataset.look = String(look);
-  el.style.setProperty('--skin', skinTones[look]);
-  el.style.setProperty('--hair', hairTones[(look + index % 3) % hairTones.length]);
-  el.dataset.direction = team ? 'south' : 'north';
+  const name=player?.name||player?.bio?.name||'';
+  const seed=stableHash(name||('player-'+index+'-'+team));
+  const hinted=PLAYER_APPEARANCE_HINTS.find(([pattern])=>pattern.test(name))?.[1];
+  const look=hinted||{hair:seed%8,beard:(seed>>>4)%4,skin:(seed>>>7)%6,build:(seed>>>11)%3};
+  const skinTones=['#efc49b','#c98f6b','#a96f50','#e0ad82','#8f5d43','#d69b76'];
+  const hairTones=['#201a18','#35251e','#6b482c','#17191d','#a47b45','#4a3025','#d0b16c','#211b19'];
+  const kitDetails=['stripe','plain','hoops','center','sash'][(seed>>>14)%5];
+  el.dataset.look=String(look.skin);
+  el.dataset.hair=String(look.hair);
+  el.dataset.beard=String(look.beard);
+  el.dataset.build=String(look.build);
+  el.dataset.kitDetail=kitDetails;
+  el.style.setProperty('--skin',skinTones[look.skin]);
+  el.style.setProperty('--hair',hairTones[look.hair]);
+  el.dataset.direction=team?'south':'north';
+  if(player?.number!=null)el.dataset.number=String(player.number);
+  if(name)el.title=(player?.number?'#'+player.number+' ':'')+name;
   return el;
 }
 
