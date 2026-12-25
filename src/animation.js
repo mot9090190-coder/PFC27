@@ -2,6 +2,8 @@
 const spriteMarkup = '<i class="sprite-shadow"></i><i class="sprite-leg leg-left"></i><i class="sprite-leg leg-right"></i><i class="sprite-boot boot-left"></i><i class="sprite-boot boot-right"></i><i class="sprite-body"></i><i class="sprite-arm arm-left"></i><i class="sprite-arm arm-right"></i><i class="sprite-neck"></i><i class="sprite-head"></i><i class="sprite-face"></i><i class="sprite-hair"></i><i class="sprite-kit-stripe"></i>';
 const ACTIONS = new Set(['kick', 'tackle', 'jump', 'pass', 'cross', 'dive', 'header', 'feint', 'fall']);
 const ACTIVE_ACTIONS = [...ACTIONS].map(name => 'action-' + name);
+const ACTION_CLIP_MAP = { kick:'shoot', tackle:'tackle', jump:'jump', pass:'pass', cross:'cross', dive:'keeper-dive', header:'header', fall:'land' };
+const actionSequences = Object.create(null);
 /*
  * PFC27 clip library: 120 match actions, 80 skill-move variants and
  * 100 celebrations. Clips are deterministic procedural variants built from
@@ -87,7 +89,7 @@ export function updateFootballerAnimation(el, dx, dy, dt, sprinting = false, has
   el.classList.toggle('is-sprinting', state === 'sprint');
   el.classList.toggle('is-idle', state === 'idle');
 
-  const acting = ACTIVE_ACTIONS.some(name => el.classList.contains(name));
+  const acting = el.classList.contains('clip-playing') || ACTIVE_ACTIONS.some(name => el.classList.contains(name));
   el.classList.toggle('is-dribbling', Boolean(hasBall) && state !== 'idle' && !acting);
 
   if (Math.abs(dx) + Math.abs(dy) > 0.001) {
@@ -106,6 +108,13 @@ export function triggerFootballerAction(el, action = 'kick') {
     const clip = FEINT_CLIPS[feintSequence++ % FEINT_CLIPS.length];
     playAnimationClip(el, clip.id);
     return;
+  }
+  const base = ACTION_CLIP_MAP[action];
+  if (base) {
+    const clips = MATCH_ACTION_CLIPS.filter(clip => clip.base === base);
+    const sequence = actionSequences[base] || 0;
+    actionSequences[base] = sequence + 1;
+    if (clips.length) { playAnimationClip(el, clips[sequence % clips.length].id); return; }
   }
   // Clear every previous action so two clips cannot fight over the same limbs.
   el.classList.remove(...ACTIVE_ACTIONS);
