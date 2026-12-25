@@ -22,7 +22,7 @@ const ROLE_OPTIONS={
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rating=p=>Math.max(50,Math.min(99,Number(p.rating||p.overall||p.ovr||p.attributes?.overall)||Math.round((Number(p.pace||70)+Number(p.shooting||70)+Number(p.passing||70)+Number(p.dribbling||70)+Number(p.defending||60)+Number(p.physical||70))/6)));
 export function renderTactics({state,players,onStart,onBack}){
- const root=document.querySelector('#screen'),key=state.season+'|'+state.home';
+ const root=document.querySelector('#screen'),key=state.season+'|'+state.home;
  let lineup=(state.lineups[key]||players||[]).slice(0,11).map(p=>({...p}));
  while(lineup.length<11)lineup.push({name:'Игрок '+(lineup.length+1),number:lineup.length+1,position:'CM'});
  state.formation=state.formation||'4-3-3';
