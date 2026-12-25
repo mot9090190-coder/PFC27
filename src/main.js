@@ -2,7 +2,7 @@ import { season2026_27, getStartingXI, validateSeasonDatabase } from './data/sea
 import { season2025_26, getStartingXI2025_26, validateSeason2025_26 } from './data/season-2025-26.js';
 import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from './data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from './data/leagues.js';
-import { createFootballerSprite, updateFootballerAnimation, triggerFootballerAction } from './animation.js';
+import { createFootballerSprite, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
 import { FootballMatch } from './engine.js';
 import { openPeer, waitForFriend, joinFriend } from './online.js';
 const root=document.querySelector('#screen');
@@ -147,8 +147,9 @@ function consumeMatchEvents(){
   if(network?.role==='host')pendingNetworkEvents.push(...pendingEvents);
   for(const event of pendingEvents){
     if(event.type==='goal'){
-      const scoringTeam=event.text.startsWith('ГОЛ')?0:1;
-      sim.players.filter(p=>p.team===scoringTeam).forEach(p=>triggerFootballerAction(p.el,'jump'));
+      const scoringTeam=Number.isInteger(event.team)?event.team:(event.text.startsWith('ГОЛ')?0:1);
+      const celebrating=sim.players.filter(p=>p.team===scoringTeam);
+      celebrating.forEach((p,index)=>{setTimeout(()=>playGoalCelebration(p.el),index*55);});
     }else if(event.type==='save'){const keeper=sim.players[event.keeperId];if(keeper?.el)triggerFootballerAction(keeper.el,'dive');}else if(event.type==='header'){const player=sim.players[event.playerId];if(player?.el)triggerFootballerAction(player.el,'header');}else if(event.type==='opponent-feint'){const player=sim.players[event.playerId];if(player?.el)triggerFootballerAction(player.el,'feint');}else if(event.type==='opponent-pass'){
       const passer=sim.players.filter(p=>p.team===1).sort((a,b)=>Math.hypot(a.x-sim.ball.x,a.y-sim.ball.y)-Math.hypot(b.x-sim.ball.x,b.y-sim.ball.y))[0];
       if(passer?.el)triggerFootballerAction(passer.el,'pass');
