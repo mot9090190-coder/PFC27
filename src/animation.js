@@ -14,7 +14,8 @@ export function updateFootballerAnimation(el, dx, dy, dt, sprinting = false, has
   el.classList.toggle('is-running', state === 'run');
   el.classList.toggle('is-sprinting', state === 'sprint');
   el.classList.toggle('is-idle', state === 'idle');
-  el.classList.toggle('is-dribbling', hasBall && state !== 'idle');
+  const acting = ['kick','tackle','jump','pass','cross','dive','header'].some(name => el.classList.contains('action-' + name));
+  el.classList.toggle('is-dribbling', hasBall && state !== 'idle' && !acting);
   if (Math.abs(dx) + Math.abs(dy) > 0.001) {
     const facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? -90 : 90) : (dy < 0 ? 0 : 180);
     el.style.setProperty('--facing', facing + 'deg');
@@ -27,4 +28,5 @@ export function triggerFootballerAction(el, action = 'kick') {
   // Restart the CSS animation without timers.
   void el.offsetWidth;
   el.classList.add('action-' + action);
+  el.addEventListener('animationend', () => el.classList.remove('action-' + action), { once: true });
 }
