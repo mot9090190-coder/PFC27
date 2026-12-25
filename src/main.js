@@ -119,6 +119,7 @@ function spritePreview(){
  const stage=document.querySelector('#messi-stage');
  const player=createFootballerSprite(0,0,{name:'Lionel Messi',number:10,season:'2016/17',club:'Barcelona'});
  player.classList.add('preview-footballer');
+ Object.assign(player.dataset,{hair:'3',hairTone:'0',beard:'2',look:'0',build:'1',face:'1',hairStyle:'1',hairLength:'0',headShape:'2'});
  player.style.setProperty('--sprite-scale','2.5');
  player.style.setProperty('--shirt','#a50044');
  stage.appendChild(player);
