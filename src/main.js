@@ -196,4 +196,3 @@ document.querySelector('#finish').onclick=()=>{ended=true;cancelAnimationFrame(f
 render();frame=requestAnimationFrame(tick);
 }
 home();
-startPFC27Trailer();
