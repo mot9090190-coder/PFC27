@@ -102,10 +102,10 @@ export class FootballMatch {
     this.ball.vx = dx / travel;
     this.ball.vy = dy / travel;
     this.ball.vz = lofted ? 8 : 0;
-    this.passTarget = targetId;
+    this.passTarget = receiver.id;
     this.emit(lofted ? 'cross' : through ? 'through-pass' : 'pass',
       lofted ? 'Навес в штрафную' : through ? 'Передача вразрез' : 'Короткий пас',
-      { playerId, targetId });
+      { playerId, targetId: receiver.id });
     return true;
   }
 
