@@ -893,4 +893,4 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @keyframes png-player-run{from{translate:0 0}to{translate:0 -2px}}
 @keyframes png-player-sprint{from{translate:0 0}to{translate:0 -3px}}
 @keyframes png-player-kick{0%{rotate:0deg}45%{rotate:-18deg}100%{rotate:0deg}}
-@media(max-width:600px){.footballer{width:16px;height:32px;transform:translate(-50%,-58%)}.footballer.dir-east{transform:translate(-50%,-58%) scaleX(-1)}}
+@media(max-width:600px){.footballer{width:24px;height:48px;transform:translate(-50%,-58%)}.footballer.dir-east{transform:translate(-50%,-58%) scaleX(-1)}}
