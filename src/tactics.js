@@ -26,6 +26,7 @@ function positionOf(p){
  if(['GK','G','GOALKEEPER','KEEPER'].includes(raw)||raw.includes('GOALKEEPER'))return'GK';
  if(raw.includes('LEFT')&&/BACK|WINGBACK/.test(raw))return'LB';if(raw.includes('RIGHT')&&/BACK|WINGBACK/.test(raw))return'RB';
  if(raw.includes('LEFT')&&raw.includes('WING'))return'LW';if(raw.includes('RIGHT')&&raw.includes('WING'))return'RW';
+ if(/DEFENSIVE.*MIDFIELD/.test(raw))return'CDM';if(/ATTACKING.*MIDFIELD/.test(raw))return'CAM';if(/CENTRAL.*MIDFIELD/.test(raw))return'CM';if(/LEFT.*MIDFIELD/.test(raw))return'LM';if(/RIGHT.*MIDFIELD/.test(raw))return'RM';
  if(['LB','LWB','CB','RCB','LCB','RB','RWB','SW','DEF','DF'].includes(raw)||/DEFENDER|BACK|STOPPER/.test(raw))return raw==='LB'||raw==='LWB'||raw==='RB'||raw==='RWB'?raw:'CB';
  if(['CDM','DM','CM','CAM','AM','LM','RM','MF','MID'].includes(raw)||/MIDFIELD|PLAYMAKER/.test(raw))return raw==='DM'?'CDM':raw==='AM'?'CAM':raw==='MF'||raw==='MID'?'CM':raw;
  if(['ST','CF','LW','RW','SS','FW','FWD'].includes(raw)||/FORWARD|STRIKER|WINGER/.test(raw))return raw==='CF'||raw==='FW'||raw==='FWD'||/FORWARD|STRIKER/.test(raw)?'ST':raw;
