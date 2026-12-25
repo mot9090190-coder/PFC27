@@ -84,8 +84,14 @@ export function updateFootballerAnimation(el, dx, dy, dt, sprinting = false, has
   }
 }
 
+let feintSequence = 0;
 export function triggerFootballerAction(el, action = 'kick') {
   if (!el || !ACTIONS.has(action)) return;
+  if (action === 'feint') {
+    const clip = FEINT_CLIPS[feintSequence++ % FEINT_CLIPS.length];
+    playAnimationClip(el, clip.id);
+    return;
+  }
   // Clear every previous action so two clips cannot fight over the same limbs.
   el.classList.remove(...ACTIVE_ACTIONS);
   void el.offsetWidth;
