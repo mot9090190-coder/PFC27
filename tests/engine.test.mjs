@@ -164,3 +164,12 @@ test('defending goalkeeper tracks the ball laterally along the goal line', () =>
   assert.ok(awayKeeper.y > startY, 'keeper should shift toward the ball');
   assert.ok(awayKeeper.y <= 63, 'keeper stays inside the goal-mouth tracking range');
 });
+
+test('player spacing gently resolves overlapping outfield players', () => {
+  const match = new FootballMatch();
+  const a = match.players[5], b = match.players[6];
+  a.x = 40; a.y = 50; b.x = 40.2; b.y = 50;
+  match.resolvePlayerSpacing(1 / 30);
+  assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 0.2);
+  assert.ok(match.players.every(p => p.x >= 2 && p.x <= 98 && p.y >= 3 && p.y <= 97));
+});
