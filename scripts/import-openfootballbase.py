@@ -206,7 +206,7 @@ def main():
                         lines = raw_text.splitlines()
                         if not lines:
                             continue
-                        title_match = re.match(r"=\\s*(.*?)\\s+-\\s+", lines[0])
+                        title_match = re.match(r"=\s*(.*?)\s+-\s+", lines[0])
                         if not title_match:
                             continue
                         raw_club = title_match.group(1).strip()
