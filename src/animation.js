@@ -161,26 +161,27 @@ function renderVoxelSheet(look,shirt,number,surname){
   const side=kind===1||kind===3,back=kind===2;
   // ground shadow
   rect(v,8,68,24,1,[48,48,48]);
-  // boots and legs, with separate voxel highlights
-  if(side){box(v,16,55,8,11,skin);box(v,16,64,9,4,boot);rect(v,17,64,5,1,[115,121,130]);}
+  // Compact athletic lower body: defined thighs and calves, not oversized blocks.
+  const iconicMessi=look.iconic==='messi';
+  if(side){box(v,iconicMessi?15:16,55,iconicMessi?9:8,11,skin);box(v,16,64,9,4,boot);rect(v,17,64,5,1,[115,121,130]);}
   else{
-   box(v,11,53,7,13,skin);box(v,22,53,7,13,skin);
+   box(v,iconicMessi?10:11,53,iconicMessi?8:7,13,skin);box(v,iconicMessi?22:22,53,iconicMessi?8:7,13,skin);
    rect(v,11,53,7,3,sock);rect(v,22,53,7,3,sock);
    rect(v,11,59,7,2,shade(kit,.92));rect(v,22,59,7,2,shade(kit,.92));
    box(v,9,65,10,4,boot);box(v,21,65,10,4,boot);
    rect(v,11,65,6,1,[155,160,166]);rect(v,23,65,6,1,[155,160,166]);
   }
   // shorts with beveled edges
-  if(side)box(v,15,43,11,12,shorts);
-  else{box(v,10,42,20,13,shorts);rect(v,19,43,1,10,shade(shorts,.72));}
-  // torso, arms and neck
+  if(side)box(v,iconicMessi?14:15,43,iconicMessi?13:11,12,shorts);
+  else{box(v,iconicMessi?9:10,42,iconicMessi?22:20,13,shorts);rect(v,19,43,1,10,shade(shorts,.72));}
+  // Torso silhouette: compact frame, defined shoulders, tapered waist and arms.
   if(side){
-   box(v,15,25,12,20,kit);rect(v,17,27,2,15,shade(kit,1.2));
-   box(v,12,28,5,16,skin);box(v,25,29,4,14,shade(skin,.8));
+   box(v,iconicMessi?14:15,25,iconicMessi?14:12,20,kit);rect(v,17,27,2,15,shade(kit,1.2));
+   box(v,iconicMessi?11:12,28,iconicMessi?6:5,16,skin);box(v,25,29,iconicMessi?5:4,14,shade(skin,.8));
    rect(v,18,25,6,2,shade(kit,1.3));
   }else{
-   box(v,8,25,24,19,kit);rect(v,9,26,5,17,shade(kit,1.2));rect(v,26,26,4,17,shade(kit,.72));
-   box(v,5,27,5,17,skin);box(v,30,27,5,17,shade(skin,.82));
+   box(v,iconicMessi?7:8,25,iconicMessi?26:24,19,kit);rect(v,9,26,5,17,shade(kit,1.2));rect(v,26,26,4,17,shade(kit,.72));
+   box(v,iconicMessi?4:5,27,iconicMessi?6:5,17,skin);box(v,iconicMessi?30:30,27,iconicMessi?6:5,17,shade(skin,.82));
    rect(v,6,28,3,2,shade(skin,1.15));rect(v,31,29,2,2,shade(skin,1.12));
    // jersey style details and crest
    if(look.style%5===1){rect(v,13,26,3,17,shade(kit,.58));rect(v,23,26,3,17,shade(kit,.58));}
