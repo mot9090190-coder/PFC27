@@ -67,6 +67,11 @@ def download(url):
     with urllib.request.urlopen(req, timeout=90) as response:
         return response.read().decode("utf-8-sig")
 
+def download_bytes(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "PFC27-roster-import/1.0"})
+    with urllib.request.urlopen(req, timeout=180) as response:
+        return response.read()
+
 def main():
     rosters = defaultdict(lambda: defaultdict(list))
     season_clubs = defaultdict(lambda: defaultdict(set))
@@ -156,6 +161,98 @@ def main():
         print(f"2026/27 eng: {len(season_clubs['2026/27']['eng'])} clubs")
     except Exception as exc:
         print(f"2026/27 English squads unavailable: {exc}")
+
+
+    # Supplement the CSV archive with real club squad sheets from footballcsv.
+    # This source covers several additional top-flight leagues and includes shirt numbers.
+    import zipfile
+    import io as _io
+    source_zip_url = "https://codeload.github.com/footballcsv/cache.footballsquads/zip/refs/heads/master"
+    source_folders = {
+        "eng": "faprem", "esp": "laliga", "ita": "seriea", "fra": "ligue1",
+        "ned": "ere", "rus": "rfpl", "tur": "superl", "ukr": "upl",
+    }
+    source_roots = {
+        "eng": "eng", "esp": "spain", "ita": "italy", "fra": "france",
+        "ned": "netherl", "rus": "russia", "tur": "turkey", "ukr": "ukraine",
+    }
+    extra_aliases = {
+        "athletic bilbao": "Athletic Club", "atletico madrid": "Atlético de Madrid",
+        "deportivo la coruna": "Deportivo La Coruña", "real sociedad": "Real Sociedad",
+        "real betis": "Real Betis", "manchester city": "Manchester City",
+        "manchester united": "Manchester United", "west bromwich albion": "West Bromwich Albion",
+        "west ham united": "West Ham United", "tottenham hotspur": "Tottenham Hotspur",
+        "newcastle united": "Newcastle United", "stoke city": "Stoke City",
+        "swansea city": "Swansea City", "west ham": "West Ham United",
+        "paris saint germain": "Paris Saint-Germain", "saint etienne": "Saint-Étienne",
+        "olympique lyonnais": "Lyon", "olympique marseille": "Marseille",
+        "internazionale": "Inter", "ac milan": "Milan", "as roma": "Roma",
+        "ss lazio": "Lazio", "fenerbahce": "Fenerbahçe", "besiktas": "Beşiktaş",
+        "galatasaray": "Galatasaray", "trabzonspor": "Trabzonspor",
+        "metalist kharkiv": "Metalist Kharkiv", "dynamo kyiv": "Dynamo Kyiv",
+        "shakhtar donetsk": "Shakhtar Donetsk",
+    }
+    try:
+        archive = download_bytes(source_zip_url)
+        with zipfile.ZipFile(_io.BytesIO(archive)) as zf:
+            for season, year_folder in (("2007/08", "2007-2008"), ("2016/17", "2016-2017")):
+                for league_id, folder in source_folders.items():
+                    root = source_roots[league_id]
+                    prefix = f"cache.footballsquads-master/{root}/{year_folder}/{folder}/"
+                    for member in zf.namelist():
+                        if not member.startswith(prefix) or not member.endswith(".txt") or member.endswith("/README.md"):
+                            continue
+                        raw_text = zf.read(member).decode("utf-8-sig", errors="replace")
+                        lines = raw_text.splitlines()
+                        if not lines:
+                            continue
+                        title_match = re.match(r"=\\s*(.*?)\\s+-\\s+", lines[0])
+                        if not title_match:
+                            continue
+                        raw_club = title_match.group(1).strip()
+                        club = extra_aliases.get(norm(raw_club), ALIASES.get(norm(raw_club), raw_club))
+                        reader_lines = []
+                        for line in lines[1:]:
+                            if line.strip().lower().startswith("== past players"):
+                                break
+                            if line.strip() and not line.strip().startswith("="):
+                                reader_lines.append(line)
+                        if not reader_lines:
+                            continue
+                        rows = csv.reader(reader_lines, skipinitialspace=True)
+                        try:
+                            headers = [h.strip().lower() for h in next(rows)]
+                        except StopIteration:
+                            continue
+                        added = 0
+                        for cols in rows:
+                            if len(cols) < 3:
+                                continue
+                            row = {headers[i]: (cols[i].strip() if i < len(cols) else "") for i in range(len(headers))}
+                            name = row.get("name", "").strip()
+                            pos = row.get("pos", row.get("position", "")).strip().upper()
+                            group = {"G":"GK","D":"DEF","M":"MID","F":"FWD"}.get(pos)
+                            if not name or not group:
+                                continue
+                            try:
+                                number = int(row.get("number", ""))
+                            except (TypeError, ValueError):
+                                number = None
+                            nationality = row.get("nat", row.get("nationality", "")).strip()
+                            dob = row.get("date of birth", row.get("dob", "")).strip()
+                            player = {
+                                "name": name, "number": number, "group": group,
+                                "position": pos, "nationality": nationality, "dateOfBirth": dob,
+                            }
+                            bucket = rosters[season][club]
+                            if not any(norm(p["name"]) == norm(name) for p in bucket):
+                                bucket.append(player)
+                                added += 1
+                        if added:
+                            season_clubs[season][league_id].add(club)
+            print("footballcsv supplement imported")
+    except Exception as exc:
+        print(f"footballcsv supplement unavailable: {exc}")
 
     # Keep clubs only when a usable squad of at least 12 distinct players exists.
     for season in list(season_clubs):
