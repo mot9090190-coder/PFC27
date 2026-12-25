@@ -193,13 +193,27 @@ function renderVoxelSheet(look,shirt,number,surname){
   if(side){box(v,18,19,7,8,skin);box(v,15,8,14,17,skin);rect(v,26,14,4,4,shade(skin,.78));}
   else{box(v,16,19,8,8,skin);box(v,11,7,18,19,skin);rect(v,10,14,2,6,shade(skin,.8));rect(v,29,14,2,6,shade(skin,.8));}
   // hair cap and signature silhouette
+  const hairId=Number(look.hair)||0, hairStyle=Number(look.style)||0;
   if(side){
    rect(v,14,7,16,5,hair);rect(v,14,10,4,9,hair);rect(v,25,8,5,6,shade(hair,.75));
+   if(hairId===1){rect(v,15,6,13,3,hair);rect(v,15,9,2,5,shade(hair,.8));}
+   if(hairId===4){rect(v,16,5,12,4,hair);rect(v,14,8,5,4,hair);}
+   if(hairId===5||hairId===7){rect(v,13,8,4,8,hair);rect(v,26,10,4,9,hair);rect(v,17,5,10,3,hair);}
+   if(hairId===6){rect(v,14,5,16,3,shade(hair,1.2));rect(v,15,8,13,2,hair);}
   }else{
    rect(v,10,6,20,7,hair);rect(v,10,10,3,8,hair);rect(v,27,10,3,7,hair);
    if(look.hairLength>=2){rect(v,10,16,3,7,hair);rect(v,27,15,3,8,hair);}
-   if(look.hair===2||look.hair===5||look.hair===7){for(let q=0;q<6;q++)rect(v,11+q*3,5+(q%2),2,3,shade(hair,1.22));}
-   if(look.hair===6){rect(v,12,4,16,4,shade(hair,1.25));}
+   if(hairId===0){rect(v,12,5,16,3,hair);rect(v,10,8,4,5,hair);rect(v,26,8,4,5,hair);}
+   if(hairId===1){rect(v,12,4,16,3,shade(hair,1.12));rect(v,13,7,14,2,hair);rect(v,11,9,3,5,hair);}
+   if(hairId===2){for(let q=0;q<7;q++){rect(v,10+q*3,4+(q%2),3,5,shade(hair,q%2?1.18:.92));rect(v,10+q*3,8,2,3,hair);}}
+   if(hairId===3){rect(v,12,5,16,3,hair);rect(v,11,8,18,3,hair);rect(v,10,11,3,4,hair);}
+   if(hairId===4){rect(v,11,4,18,4,hair);rect(v,13,3,14,2,shade(hair,1.18));rect(v,10,8,4,4,hair);}
+   if(hairId===5){for(let q=0;q<6;q++)rect(v,11+q*3,4+(q%2),3,6,shade(hair,q%2?1.16:.9));rect(v,10,10,4,9,hair);rect(v,27,10,4,9,hair);}
+   if(hairId===6){rect(v,12,3,16,4,shade(hair,1.22));rect(v,11,7,18,4,hair);rect(v,10,11,3,4,hair);}
+   if(hairId===7){rect(v,10,5,20,7,hair);for(let q=0;q<5;q++)rect(v,11+q*4,3+(q%2),3,4,shade(hair,1.18));}
+   if(hairStyle===2){rect(v,10,7,20,2,shade(hair,.72));}
+   if(hairStyle===3){rect(v,12,4,16,2,shade(hair,1.25));}
+   if(hairStyle===4){rect(v,10,11,4,9,hair);rect(v,26,11,4,9,hair);}
   }
   if(!back){
    if(side){rect(v,25,15,2,2,dark);rect(v,29,17,3,2,shade(skin,.72));}
