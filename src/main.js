@@ -6,7 +6,7 @@ import { createFootballerSprite, updateFootballerAnimation, triggerFootballerAct
 import { FootballMatch } from './engine.js';
 import { openPeer, waitForFriend, joinFriend } from './online.js';
 const root=document.querySelector('#screen');
-const state={player:{name:'New Player',position:'ST',hair:'Dark',kit:'#bd3038',height:180},home:'Manchester City',away:'Arsenal',score:[0,0],active:0,difficulty:1,matchDuration:360,season:'2026/27',league:'eng',fuzUnlocked:false,onlinePeer:null};
+const state={player:{name:'New Player',position:'ST',hair:'Dark',kit:'#bd3038',height:180},home:'Manchester City',away:'Arsenal',score:[0,0],active:0,difficulty:1,matchDuration:360,season:'2026/27',league:'eng',fuzUnlocked:false,onlinePeer:null,lineups:{}};
 const squads=Object.fromEntries(season2026_27.clubs.map(club=>[club.name,club.players]));
 const clubKits={'Arsenal':'#ef0107','Manchester City':'#6cabdd','Liverpool':'#c8102e','Barcelona':'#a50044','Real Madrid':'#f5f2e9','Bayern Munich':'#dc052d'};
 const databaseCheck=validateSeasonDatabase();
@@ -42,7 +42,7 @@ function setup(){
  <label class="field">DIFFICULTY<select id="difficulty"><option value="0">Casual</option><option value="1" selected>Balanced</option><option value="2">Competitive</option><option value="3">Hard</option></select></label>
  <label class="field">MATCH LENGTH<select id="match-length"><option value="360">6 minutes</option><option value="600">10 minutes</option><option value="720">12 minutes</option></select></label>
  <label class="field">WEATHER<select id="weather"><option>Clear</option><option>Rain</option><option>Cloudy</option></select></label>
- </div><button class="action" id="kickoff">KICK OFF →</button><p class="note" id="league-note">14 лиг доступны для выбора. В сезоне 2016/17 шесть клубов имеют отдельные исторические составы; остальные используют базовые составы матча до импорта данных.</p></div>`);
+ </div><div class="lineup-editor"><div class="lineup-head"><h3>СТАРТОВЫЙ СОСТАВ</h3><span>11 игроков · выбери порядок выхода</span></div><div class="lineup-team-tabs"><button type="button" class="lineup-tab active" data-lineup-team="home">ДОМА</button><button type="button" class="lineup-tab" data-lineup-team="away">ГОСТИ</button></div><div id="lineup-slots" class="lineup-slots"></div><p class="note">Можно менять игроков местами перед матчем. Доступные футболисты зависят от выбранного сезона и клуба.</p></div><button class="action" id="kickoff">KICK OFF →</button><p class="note" id="league-note">14 лиг доступны для выбора. В сезоне 2016/17 шесть клубов имеют отдельные исторические составы; остальные используют базовые составы матча до импорта данных.</p></div>`);
  const league=document.querySelector('#league'),season=document.querySelector('#season'),homeSelect=document.querySelector('#home'),awaySelect=document.querySelector('#away');
  season.value=state.season;
  function fillClubs(){
@@ -55,7 +55,35 @@ function setup(){
   awaySelect.value=clubs.includes(priorAway)&&priorAway!==homeSelect.value?priorAway:(clubs.find(x=>x!==homeSelect.value)||clubs[1]||'');
   document.querySelector('#league-note').textContent=state.season==='2016/17'?'Архивный сезон: исторические составы PFC27 доступны для Arsenal, Manchester City, Liverpool, Barcelona, Real Madrid и Bayern Munich. Для остальных клубов пока используются базовые игровые составы.':'Составы 2025/26 и 2026/27 загружены для шести основных клубов; остальные клубы доступны с базовым составом матча.';
  }
- league.onchange=fillClubs;season.onchange=fillClubs;fillClubs();
+ let lineupTeam='home';
+ function squadFor(club){
+  if(state.season==='2026/27'){
+   const full=season2026_27.clubs.find(c=>c.name===club)?.players;
+   if(full?.length)return [...full].sort((a,b)=>({GK:0,DEF:1,MID:2,FWD:3}[a.group]??4)-({GK:0,DEF:1,MID:2,FWD:3}[b.group]??4));
+  }
+  return (state.season==='2016/17'?getStartingXI2016_17(club):state.season==='2025/26'?getStartingXI2025_26(club):getStartingXI(club)).map(p=>({...p,group:p.group||'SQUAD'}));
+ }
+ function drawLineup(){
+  const club=lineupTeam==='home'?homeSelect.value:awaySelect.value;
+  const roster=squadFor(club);
+  const defaultXI=(state.season==='2016/17'?getStartingXI2016_17(club):state.season==='2025/26'?getStartingXI2025_26(club):getStartingXI(club));
+  const saved=state.lineups[state.season+'|'+club]||defaultXI;
+  const slots=document.querySelector('#lineup-slots');
+  slots.innerHTML=Array.from({length:11},(_,i)=>{
+   const current=saved[i]||defaultXI[i]||roster[i];
+   return '<label class="lineup-slot"><span>'+String(i+1).padStart(2,'0')+'</span><select data-lineup-slot="'+i+'">'+roster.map(p=>'<option value="'+p.number+'|'+p.name.replace(/"/g,'&quot;')+'" '+(p.name===current?.name?'selected':'')+'>'+(p.number?'#'+p.number+' ':'')+p.name+'</option>').join('')+'</select></label>';
+  }).join('');
+  slots.querySelectorAll('select').forEach(sel=>sel.onchange=()=>{
+   const picks=[...slots.querySelectorAll('select')].map(x=>{const [number,...name]=x.value.split('|');return {number:Number(number)||0,name:name.join('|'),group:roster.find(p=>p.name===name.join('|'))?.group||'SQUAD'};});
+   state.lineups[state.season+'|'+club]=picks;
+   const names=picks.map(p=>p.name);
+   if(new Set(names).size!==names.length){sel.value='';drawLineup();}
+  });
+ }
+ document.querySelectorAll('[data-lineup-team]').forEach(b=>b.onclick=()=>{lineupTeam=b.dataset.lineupTeam;document.querySelectorAll('[data-lineup-team]').forEach(x=>x.classList.toggle('active',x===b));drawLineup();});
+ homeSelect.onchange=()=>{state.home=homeSelect.value;drawLineup();};
+ awaySelect.onchange=()=>{state.away=awaySelect.value;if(lineupTeam==='away')drawLineup();};
+ league.onchange=fillClubs;season.onchange=fillClubs;fillClubs();drawLineup();
  document.querySelector('#kickoff').onclick=()=>{
   state.home=homeSelect.value;state.away=awaySelect.value;state.season=season.value;
   state.difficulty=Number(document.querySelector('#difficulty').value);state.matchDuration=Number(document.querySelector('#match-length').value);
@@ -75,7 +103,7 @@ function match(network=null){
 root.classList.add('in-match');
 const online=Boolean(network),localTeam=network?.role==='guest'?1:0;
 const sim=new FootballMatch({duration:state.matchDuration, difficulty:state.difficulty, home:state.home, away:state.away, fuzMode:state.fuzUnlocked&&!online, multiplayer:online});
-const rosterFor=(club)=>state.season==='2016/17'?getStartingXI2016_17(club):state.season==='2025/26'?getStartingXI2025_26(club):getStartingXI(club);const homeXI=rosterFor(state.home);const awayXI=rosterFor(state.away);
+const rosterFor=(club)=>state.lineups[state.season+'|'+club]||(state.season==='2016/17'?getStartingXI2016_17(club):state.season==='2025/26'?getStartingXI2025_26(club):getStartingXI(club));const homeXI=rosterFor(state.home);const awayXI=rosterFor(state.away);
 sim.players.forEach((p,i)=>{const bio=i<11?homeXI[i]:awayXI[i-11];if(bio){p.bio=bio;p.name=bio.name;p.number=bio.number;}});
 shell('MATCH DAY','<div class="panel game-panel"><div class="scorebar"><span>'+state.home+'</span><strong id="score">0 — 0</strong><span>'+state.away+'</span><b id="clock">00:00</b></div><div class="pitch" id="pitch"><div class="pitch-center"></div><div class="players" id="players"></div><div class="ball" id="ball"></div></div><div class="control-row"><button class="shoulder shoulder-left" data-act="tackle" aria-label="Отбор">L</button><div class="joystick" id="joystick" aria-label="Движение"><div class="joy-knob" id="joy-knob"></div></div><div class="match-actions"><button data-act="pass" aria-label="Пас">×</button><button data-act="through" aria-label="Пас вразрез">△</button><button data-act="shoot" aria-label="Удар">○</button><button data-act="cross" aria-label="Навес">□</button></div><button class="shoulder shoulder-right" data-act="switch" aria-label="Смена игрока">R</button></div><p class="note" id="match-note">Управляй джойстиком. WASD/стрелки тоже работают. Передачи и удары — кнопками.</p><button class="back" id="finish">ЗАВЕРШИТЬ МАТЧ</button></div>');
 const field=document.querySelector('#players'),ball=document.querySelector('#ball'),note=document.querySelector('#match-note');
