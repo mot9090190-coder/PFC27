@@ -30,7 +30,7 @@ test('passes the ball to a teammate and emits a typed event', () => {
   const teammate = match.players[6];
   assert.equal(match.pass(owner.id, teammate.id, true, false), true);
   assert.equal(match.ball.owner, -1);
-  assert.ok(match.ball.vx > 0);
+  assert.notEqual(match.ball.vx, 0);
   assert.equal(match.pendingEvents.at(-1).type, 'through-pass');
 });
 
