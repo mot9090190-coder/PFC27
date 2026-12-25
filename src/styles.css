@@ -853,3 +853,26 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .footballer.is-running .model-torso{animation:torsoBob .34s infinite alternate}
 .footballer.is-sprinting .model-torso{animation-duration:.2s}
 @keyframes torsoBob{from{transform:translateY(0) scaleX(var(--shoulder-scale,1))}to{transform:translateY(-1px) scaleX(var(--shoulder-scale,1))}}
+
+
+/* Additional per-identity hair silhouettes and facial proportions from the 900-profile registry. */
+.model-3d[data-hairlength="0"] .model-hair{height:4px;top:0}
+.model-3d[data-hairlength="1"] .model-hair{height:7px;top:-2px}
+.model-3d[data-hairlength="2"] .model-hair{height:10px;top:-3px;left:7px;width:18px}
+.model-3d[data-hairlength="3"] .model-hair{height:12px;top:-4px;left:6px;width:20px;border-radius:50% 50% 28% 28%}
+.model-3d[data-hair="1"] .model-hair{clip-path:polygon(0 35%,10% 0,85% 0,100% 35%,90% 100%,10% 100%)}
+.model-3d[data-hair="2"] .model-hair{clip-path:polygon(0 40%,8% 8%,22% 0,32% 12%,45% 0,57% 10%,70% 0,88% 14%,100% 40%,94% 100%,5% 100%)}
+.model-3d[data-hair="3"] .model-hair{clip-path:polygon(0 30%,20% 0,80% 0,100% 30%,90% 100%,10% 100%)}
+.model-3d[data-hair="5"] .model-hair{clip-path:polygon(0 25%,12% 0,26% 18%,38% 0,52% 18%,67% 0,82% 12%,100% 25%,96% 100%,4% 100%)}
+.model-3d[data-beard="1"] .model-beard{opacity:.55;clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}
+.model-3d[data-beard="2"] .model-beard{opacity:.9;clip-path:polygon(0 0,100% 0,100% 70%,72% 100%,28% 100%,0 70%)}
+.model-3d[data-beard="3"] .model-beard{opacity:.72;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.model-3d[data-face="0"] .model-eye{width:2px}
+.model-3d[data-face="1"] .model-eye{width:3px}
+.model-3d[data-face="2"] .model-eye{width:2px;height:2px}
+.model-3d[data-face="3"] .model-mouth{height:2px}
+.model-3d[data-head="0"] .model-head{border-radius:44% 44% 35% 35%}
+.model-3d[data-head="1"] .model-head{border-radius:34% 34% 42% 42%}
+.model-3d[data-head="2"] .model-head{border-radius:50% 50% 30% 30%}
+.model-3d[data-head="3"] .model-head{border-radius:38% 38% 48% 48%}
+.model-3d[data-head="4"] .model-head{border-radius:28% 28% 40% 40%}
