@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FootballMatch } from '../src/engine.js';
+import { season2026_27, getStartingXI, validateSeasonDatabase } from '../src/data/season-2026-27.js';
 
 test('creates two complete teams and starts with a kickoff owner', () => {
   const match = new FootballMatch();
@@ -86,5 +87,16 @@ test('a central shot can travel to goal and update the score', () => {
     assert.ok(match.events.some(event => event.type === 'goal'));
   } finally {
     Math.random = originalRandom;
+  }
+});
+
+test('2026/27 roster pack passes integrity checks and can form an XI', () => {
+  const validation = validateSeasonDatabase(season2026_27);
+  assert.equal(validation.valid, true, validation.issues.join('; '));
+  assert.equal(season2026_27.clubs.length, 6);
+  for (const club of season2026_27.clubs) {
+    const xi = getStartingXI(club.name);
+    assert.equal(xi.length, 11, club.name + ' must provide a full starting XI');
+    assert.equal(new Set(xi.map(player => player.number)).size, 11);
   }
 });
