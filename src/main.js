@@ -2,7 +2,7 @@ import { season2026_27, getStartingXI, validateSeasonDatabase } from './data/sea
 import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from './data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from './data/leagues.js';
 import { importedRosters, importedSeasonClubs, importedLeagueNames } from './data/imported-rosters.js';
-import { createFootballerSprite, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
+import { createFootballerSprite, setAppearanceDatabase, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
 import { FootballMatch } from './engine.js';
 import { openPeer, waitForFriend, joinFriend } from './online.js';
 // FC27 snapshot: expose every additional licensed league/club in the season selector.
@@ -12,6 +12,8 @@ for (const [id, competition] of Object.entries(importedLeagueNames || {})) {
     leagueCatalog.push({id, name: competition, competition, country: 'INT', clubs});
   }
 }
+const appearanceCounts=setAppearanceDatabase(importedRosters);
+for(const [season,count] of Object.entries(appearanceCounts))if(count<300)console.warn('PFC27 appearance profiles below target:',season,count);
 const root=document.querySelector('#screen');
 const state={player:{name:'New Player',position:'ST',hair:'Dark',kit:'#bd3038',height:180},home:'Manchester City',away:'Arsenal',score:[0,0],active:0,difficulty:1,matchDuration:360,season:'2026/27',league:'eng',fuzUnlocked:false,onlinePeer:null,lineups:{}};
 const squads=Object.fromEntries(season2026_27.clubs.map(club=>[club.name,club.players]));
@@ -185,7 +187,7 @@ function benchFor(team){
  const selected=new Set(xi.map(p=>p?.name));
  return fullRoster(club).filter(p=>!selected.has(p.name));
 }
-sim.players.forEach(p=>{const el=createFootballerSprite(p.team,p.index,p.bio||{name:p.name,number:p.number});el.style.setProperty('--shirt',p.team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));el.dataset.id=p.id;if(p.bio){if(Number.isInteger(p.bio.number))el.dataset.number=p.bio.number;el.title=(Number.isInteger(p.bio.number)?'#'+p.bio.number+' ':'')+p.bio.name;}field.appendChild(el);p.el=el;p._lastX=p.x;p._lastY=p.y;});
+sim.players.forEach(p=>{const el=createFootballerSprite(p.team,p.index,{...(p.bio||{name:p.name,number:p.number}),season:state.season});el.style.setProperty('--shirt',p.team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));el.dataset.id=p.id;if(p.bio){if(Number.isInteger(p.bio.number))el.dataset.number=p.bio.number;el.title=(Number.isInteger(p.bio.number)?'#'+p.bio.number+' ':'')+p.bio.name;}field.appendChild(el);p.el=el;p._lastX=p.x;p._lastY=p.y;});
 let active=localTeam*11+9,joy={x:0,y:0},sprint=false,sprintToggle=false,paused=false,last=performance.now(),frame=0,ended=false,lastInputSend=0,lastSnapshot=0,remoteActive=20;const pendingNetworkEvents=[];const sendNetwork=data=>{if(network?.connection?.open)network.connection.send(data);};
 function say(t){note.textContent=t;}
 function consumeMatchEvents(){
