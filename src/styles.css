@@ -209,3 +209,15 @@ body:has(.in-match) { overflow:hidden; }
 body:has(.in-match) .topbar{display:none}
 body:has(.in-match) #screen{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;padding:0;margin:0;overflow:hidden}
 body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-radius:5px}
+
+
+@media (orientation:portrait){
+ .in-match .pitch{width:68%;height:76%;max-height:none;min-height:0}
+ .in-match .joystick{left:6.5%;bottom:7%;width:clamp(92px,15vh,180px);height:clamp(92px,15vh,180px)}
+ .in-match .match-actions{right:6%;bottom:5%;width:clamp(190px,25vh,310px);height:clamp(190px,25vh,310px)}
+ .in-match .shoulder{top:5%;width:clamp(82px,17vh,220px);height:clamp(40px,9vw,76px)}
+ .in-match .shoulder-left{left:6%}.in-match .shoulder-right{right:6%}
+ .in-match .scorebar{width:54%;top:2%}
+ .in-match #finish{top:2%;left:2%}
+ .in-match .note{bottom:1%;max-width:42%}
+}
