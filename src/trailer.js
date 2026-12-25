@@ -51,7 +51,7 @@ function renderScene(stage,scene,index){
  stage.innerHTML='';
  const stadium=document.createElement('div');stadium.className='trailer-stadium';
  stadium.innerHTML='<div class="trailer-roof"></div><div class="trailer-crowd"></div><div class="trailer-lights"></div><div class="trailer-pitch"><i class="trailer-line"></i><i class="trailer-circle"></i><i class="trailer-box"></i><i class="trailer-ball"></i></div>';
- const left=makePlayer(scene.left,index%2,'2016/17');left.classList.add('trailer-star');
+ const left=makePlayer(scene.left,index%2,'2016/17');left.classList.add('trailer-star','move-'+scene.move);
  const right=makePlayer(scene.right,1-index%2,'2016/17');right.classList.add('trailer-opponent','opp-'+scene.move);
  stadium.append(left,right);
  const ball=stadium.querySelector('.trailer-ball');
