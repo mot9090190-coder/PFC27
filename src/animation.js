@@ -52,6 +52,7 @@ export function playAnimationClip(el, id) {
   el.style.setProperty('--clip-intensity', String(clip.intensity));
   el.style.setProperty('--clip-phase', String(clip.phase));
   el.dataset.clip = clip.id;
+  el.dataset.clipBase = clip.base;
   el.dataset.clipDirection = clip.direction;
   el.classList.remove('clip-playing');
   void el.offsetWidth;
@@ -60,6 +61,7 @@ export function playAnimationClip(el, id) {
   el._pfcClipTimer = setTimeout(() => {
     el.classList.remove('clip-playing','clip-'+clip.category);
     delete el.dataset.clip;
+    delete el.dataset.clipBase;
   }, clip.duration);
   return true;
 }
