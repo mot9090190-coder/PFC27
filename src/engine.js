@@ -1,9 +1,10 @@
 // PFC27 original match simulation core.
 export class FootballMatch {
-  constructor({ duration = 300, difficulty = 1, home = 'Home', away = 'Away', fuzMode = false } = {}) {
+  constructor({ duration = 300, difficulty = 1, home = 'Home', away = 'Away', fuzMode = false, multiplayer = false } = {}) {
     this.duration = duration;
     this.difficulty = difficulty;
     this.fuzMode = Boolean(fuzMode);
+    this.multiplayer = Boolean(multiplayer);
     this.teams = [home, away];
     this.clock = 0;
     this.score = [0, 0];
@@ -64,8 +65,12 @@ export class FootballMatch {
   }
 
   movePlayer(playerId, dx, dy, sprint = false, dt = 1/60) {
+    return this.movePlayerForTeam(playerId,dx,dy,sprint,dt,0);
+  }
+
+  movePlayerForTeam(playerId, dx, dy, sprint = false, dt = 1/60, allowedTeam = 0) {
     const p = this.players[playerId];
-    if (!p || p.team !== 0 || this.phase !== 'playing') return;
+    if (!p || p.team !== allowedTeam || this.phase !== 'playing') return;
     const length = Math.hypot(dx, dy);
     if (length < .001) return;
     const canSprint = sprint && p.stamina > 0;
@@ -123,7 +128,7 @@ export class FootballMatch {
 
   tackle(playerId) {
     const p = this.players[playerId], owner = this.owner;
-    if (!p || p.team !== 0 || !owner || owner.team === 0) return false;
+    if (!p || !owner || owner.team === p.team) return false;
     const distance = Math.hypot(p.x-owner.x,p.y-owner.y);
     if (distance > 5.5 || p.actionCooldown > 0) return false;
     p.actionCooldown = .55;
@@ -178,7 +183,7 @@ export class FootballMatch {
     }
     const b=this.ball, owner=this.owner;
     b.headerCooldown=Math.max(0,b.headerCooldown-dt);
-    if (owner?.team===1) this.opponentDecision(owner,dt);
+    if (owner?.team===1&&!this.multiplayer) this.opponentDecision(owner,dt);
     else if (owner?.team===0) {
       // Opponents close passing lanes and pressure the carrier without teleporting.
       const nearestDefender=this.nearest(owner.x,owner.y,1)?.player;
