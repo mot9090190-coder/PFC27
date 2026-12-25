@@ -1,18 +1,23 @@
 # PFC27 squad data sources
 
-The importer keeps the source season and source dataset explicit. Missing shirt numbers, ratings, positions or personal details are left blank rather than invented.
+The importer keeps source season and source dataset explicit. Missing shirt numbers, ratings, positions or personal details are left blank rather than invented.
 
-- **SoFIFA API (FC 26 latest roster)** — primary player ratings and squad source for the 2026/27 game season. Imports the latest available FC 26 roster, player identities, clubs, positions, nationality, birth date, overall rating, physical profile, foot, skill moves and core attributes. The API documents roster, league, team and player endpoints. PFC27 links to SoFIFA in the game footer for attribution.
-- **KAZ-Football** — 2026 Kazakhstan Premier League club squad sheets, including shirt numbers and position groups where published. Kazakhstan is not represented as a licensed domestic league in the SoFIFA roster, so it remains a separately sourced real-world league.
+- **EA SPORTS FC 27 player database snapshot — 12 September 2026** — primary source for the 2026/27 player identities, club assignments, positions, nationality, birth dates, overall ratings, height/weight, preferred foot, skill moves and core attributes. The source CSV identifies the edition as `fc27` and includes both men's and women's rows; PFC27 imports the men's data.
+- **KAZ-Football** — 2026 Kazakhstan Premier League club squad sheets, including shirt numbers and position groups where published. Kazakhstan is not included as a licensed domestic league in the FC27 database, so its real-world squads are imported separately.
 - **ewenme/squads** — historical European club squads, including England, Spain, Germany, Italy, France, Netherlands and Russia.
 - **footballcsv/cache.footballsquads** — historical club squad sheets for the 2007/08 and 2016/17 imports, including Brazil, China and MLS.
-- **Saudi Pro League squad history / SPL player dataset** — historical 2016/17 and current Saudi player records where available; current SoFIFA squad data takes priority for 2026/27.
+- **Saudi Pro League squad history / SPL player dataset** — historical 2016/17 and current Saudi player records where available; the FC27 snapshot takes priority for 2026/27.
+
+## SoFIFA availability
+
+SoFIFA documents a partner API for league, team and squad data at https://sofifa.com/document. The API returned HTTP 403 from the automated import runner, so it is **not** treated as a successfully imported source and no SoFIFA data is claimed in the generated roster. The FC27 snapshot dated 12 September 2026 is used instead because it is the newer season-matched database available to the importer.
 
 ## Coverage caveats
 
-SoFIFA reflects the clubs and players included in its FC 26 roster, not every real-world 2026/27 domestic league. The 2026/27 selector uses SoFIFA for the licensed competitions represented in the database; Kazakhstan remains sourced from KAZ-Football. Russia, Ukraine and China may require separate real-world squad sources where they are absent from the FC roster. The importer records only teams with at least 12 distinct players with usable position data.
+The FC27 player database contains the licensed competitions represented in the game, not every real-world 2026/27 domestic league. Kazakhstan remains sourced from KAZ-Football. Russia and any other absent competitions require separate current squad sources. The importer counts a club as having a usable squad only when at least 12 distinct players with position data are present.
 
-Club lists and verified player-roster coverage are tracked separately. The calendar-year Kazakhstan squads are mapped to PFC27's 2026/27 selector label.
+Club lists and verified player-roster coverage are tracked separately. Calendar-year Kazakhstan squads are mapped to PFC27's 2026/27 selector label.
 
-API documentation: https://sofifa.com/document
-SoFIFA: https://sofifa.com
+Data source repository: https://github.com/LakshmiKanth11/EA_FC_ANALYSIS
+Kazakhstan squad source: https://kaz-football.kz/26/ast26.shtml
+Historical squad sources: https://github.com/ewenme/squads and https://github.com/footballcsv/cache.footballsquads
