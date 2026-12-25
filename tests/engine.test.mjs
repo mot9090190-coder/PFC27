@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FootballMatch } from '../src/engine.js';
+
+test('creates two complete teams and starts with a kickoff owner', () => {
+  const match = new FootballMatch();
+  assert.equal(match.players.length, 22);
+  assert.equal(match.score.length, 2);
+  assert.equal(match.owner.id, 9);
+  assert.equal(match.events[0].type, 'kickoff');
+});
+
+test('moves only the controlled home player and keeps the ball attached', () => {
+  const match = new FootballMatch();
+  const player = match.players[9];
+  const startX = player.x;
+  match.movePlayer(player.id, 1, 0, false, 0.1);
+  assert.ok(player.x > startX);
+  assert.equal(match.ball.owner, player.id);
+  assert.ok(match.ball.x > player.x);
+  const away = match.players[20];
+  const awayX = away.x;
+  match.movePlayer(away.id, -1, 0, false, 0.1);
+  assert.equal(away.x, awayX);
+});
+
+test('passes the ball to a teammate and emits a typed event', () => {
+  const match = new FootballMatch();
+  const owner = match.owner;
+  const teammate = match.players[6];
+  assert.equal(match.pass(owner.id, teammate.id, true, false), true);
+  assert.equal(match.ball.owner, -1);
+  assert.ok(match.ball.vx > 0);
+  assert.equal(match.pendingEvents.at(-1).type, 'through-pass');
+});
+
+test('supports shots toward opposite goals for both teams', () => {
+  const match = new FootballMatch();
+  assert.equal(match.shoot(9), true);
+  assert.ok(match.ball.vx > 0, 'home team attacks to the right');
+  match.giveBall(20);
+  assert.equal(match.shoot(20), true);
+  assert.ok(match.ball.vx < 0, 'away team attacks to the left');
+});
+
+test('consumes time and ends at configured duration', () => {
+  const match = new FootballMatch({ duration: 0.1 });
+  match.step(0.05);
+  assert.equal(match.phase, 'playing');
+  match.step(0.05);
+  assert.equal(match.phase, 'finished');
+  assert.equal(match.events.at(-1).type, 'full-time');
+});
+
+test('pending event queue remains independent from the visible event history', () => {
+  const match = new FootballMatch();
+  for (let i = 0; i < 50; i++) match.emit('test', String(i));
+  assert.equal(match.events.length, 40);
+  assert.ok(match.pendingEvents.length >= 50);
+});
