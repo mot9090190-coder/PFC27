@@ -128,7 +128,7 @@ function renderVoxelSheet(look,shirt,number,surname){
  if(voxelPngCache.has(key))return voxelPngCache.get(key);
  const W=160,H=72,rgba=new Uint8Array(W*H*4),skin=hexRgb(SKIN_TONES[look.skin%SKIN_TONES.length]),hair=hexRgb(HAIR_TONES[look.hairTone%HAIR_TONES.length]),kit=hexRgb(shirt);
  const dark=[25,23,25],white=[235,232,220],shorts=shade(kit,.58),sock=shade(kit,.78),boot=[34,36,42],gold=[244,197,65];
- function rect(view,x,y,w,h,c){const ox=view*40;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(40,x+w);xx++){const i=((yy*W+ox+xx)*4);rgba[i]=c[0];rgba[i+1]=c[1];rgba[i+2]=c[2];rgba[i+3]=255;}}
+ function rect(view,x,y,w,h,c){if(view===3)x=40-x-w;const ox=view*40;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(40,x+w);xx++){const i=((yy*W+ox+xx)*4);rgba[i]=c[0];rgba[i+1]=c[1];rgba[i+2]=c[2];rgba[i+3]=255;}}
  function box(v,x,y,w,h,c){rect(v,x,y,w,h,dark);rect(v,x+1,y+1,w-2,h-2,c);rect(v,x+1,y+1,Math.max(1,w>>2),Math.max(1,h-2),shade(c,1.18));}
  function person(v,kind){
   const side=kind===1||kind===3,back=kind===2;
