@@ -443,6 +443,7 @@ def main():
         fc27_reader = csv.DictReader(io.StringIO(download(fc27_url)))
         added_by_league = defaultdict(int)
         all_fc27_leagues = defaultdict(lambda: {"players": 0, "clubs": set()})
+        fc27_league_names = {}
         for row in fc27_reader:
             if row.get("edition") != "fc27" or row.get("gender") != "Men's Football":
                 continue
@@ -452,8 +453,10 @@ def main():
                 all_fc27_leagues[source_league]["players"] += 1
                 all_fc27_leagues[source_league]["clubs"].add(source_club)
             league_id = fc27_leagues.get(source_league)
-            if not league_id:
-                continue
+            if not league_id and source_league:
+                slug = re.sub(r"[^a-z0-9]+", "-", source_league.casefold()).strip("-")
+                league_id = "fc27-" + slug
+                fc27_league_names[league_id] = source_league
             source_club = (row.get("club") or "").strip()
             name = (row.get("common_name") or "").strip()
             if not name:
@@ -614,6 +617,7 @@ def main():
         "// Sources: ewenme/squads + footballcsv/cache.footballsquads (historical), SoFIFA FC 26 latest-roster API snapshot (2026/27), and KAZ-Football (Kazakhstan 2026).\n"
         f"export const importedRosters = {json.dumps(clean_rosters, ensure_ascii=False, separators=(',', ':'))};\n"
         f"export const importedSeasonClubs = {json.dumps(clean_clubs, ensure_ascii=False, separators=(',', ':'))};\n"
+        f"export const importedLeagueNames = {json.dumps(fc27_league_names, ensure_ascii=False, separators=(',', ':'))};\n"
         "export const importedRosterMeta = { generatedAt: new Date().toISOString(), source: 'ewenme/squads + footballcsv/cache.footballsquads + SoFIFA FC 26 API + KAZ-Football', seasons: ['2007/08','2016/17','2026/27'] };\n",
         encoding="utf-8"
     )
