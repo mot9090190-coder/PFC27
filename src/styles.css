@@ -387,3 +387,58 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
  28%{rotate:calc(var(--clip-x,0)*-55deg)}
  60%{rotate:calc(var(--clip-x,0)*65deg)}
 }
+
+
+/* Distinct silhouettes for the named feints and celebrations. */
+.footballer.clip-feint[data-clip-base="stepover"] .sprite-leg,
+.footballer.clip-feint[data-clip-base="double-stepover"] .sprite-leg,
+.footballer.clip-feint[data-clip-base="scissors"] .sprite-leg,
+.footballer.clip-feint[data-clip-base="reverse-scissors"] .sprite-leg{animation:feint-scissors var(--clip-duration,420ms) ease-in-out both}
+.footballer.clip-feint[data-clip-base="body-feint"] .sprite-body,
+.footballer.clip-feint[data-clip-base="shoulder-drop"] .sprite-body,
+.footballer.clip-feint[data-clip-base="elastico"] .sprite-body,
+.footballer.clip-feint[data-clip-base="reverse-elastico"] .sprite-body{animation:feint-body-dip var(--clip-duration,420ms) ease-in-out both}
+.footballer.clip-feint[data-clip-base="roulette"] .sprite-body,
+.footballer.clip-feint[data-clip-base="cruyff-turn"] .sprite-body,
+.footballer.clip-feint[data-clip-base="inside-cut"] .sprite-body,
+.footballer.clip-feint[data-clip-base="outside-cut"] .sprite-body{animation:feint-turn var(--clip-duration,420ms) ease-in-out both}
+.footballer.clip-feint[data-clip-base="drag-back"] .sprite-leg,
+.footballer.clip-feint[data-clip-base="heel-to-heel"] .sprite-leg,
+.footballer.clip-feint[data-clip-base="la-croqueta"] .sprite-leg{animation:feint-drag var(--clip-duration,420ms) ease-in-out both}
+.footballer.clip-feint[data-clip-base="rainbow"] .sprite-leg,
+.footballer.clip-feint[data-clip-base="sombrero"] .sprite-leg{animation:feint-flick var(--clip-duration,420ms) ease-in-out both}
+.footballer.clip-feint[data-clip-base="nutmeg"] .sprite-leg,
+.footballer.clip-feint[data-clip-base="fake-shot"] .sprite-leg,
+.footballer.clip-feint[data-clip-base="fake-pass"] .sprite-leg{animation:feint-fake var(--clip-duration,420ms) ease-in-out both}
+.footballer.clip-celebration[data-clip-base="arms-wide"] .sprite-arm,
+.footballer.clip-celebration[data-clip-base="run-to-crowd"] .sprite-arm,
+.footballer.clip-celebration[data-clip-base="corner-flag"] .sprite-arm{animation:celebrate-wide var(--clip-duration,900ms) ease-out both}
+.footballer.clip-celebration[data-clip-base="knee-slide"] .sprite-leg,
+.footballer.clip-celebration[data-clip-base="one-knee"] .sprite-leg,
+.footballer.clip-celebration[data-clip-base="both-knees"] .sprite-leg{animation:celebrate-kneel var(--clip-duration,900ms) ease-out both}
+.footballer.clip-celebration[data-clip-base="fist-pump"] .sprite-arm,
+.footballer.clip-celebration[data-clip-base="muscle-flex"] .sprite-arm,
+.footballer.clip-celebration[data-clip-base="chest-tap"] .sprite-arm{animation:celebrate-pump var(--clip-duration,900ms) ease-in-out both}
+.footballer.clip-celebration[data-clip-base="point-to-sky"] .sprite-arm,
+.footballer.clip-celebration[data-clip-base="salute"] .sprite-arm,
+.footballer.clip-celebration[data-clip-base="wrist-tap"] .sprite-arm{animation:celebrate-point var(--clip-duration,900ms) ease-in-out both}
+.footballer.clip-celebration[data-clip-base="arms-crossed"] .sprite-arm,
+.footballer.clip-celebration[data-clip-base="calm-down"] .sprite-arm,
+.footballer.clip-celebration[data-clip-base="finger-to-lips"] .sprite-arm{animation:celebrate-calm var(--clip-duration,900ms) ease-in-out both}
+.footballer.clip-celebration[data-clip-base="jump-turn"] .sprite-leg,
+.footballer.clip-celebration[data-clip-base="backflip-pose"] .sprite-leg{animation:celebrate-jump var(--clip-duration,900ms) ease-in-out both}
+.footballer.clip-celebration[data-clip-base="heart-hands"] .sprite-arm,
+.footballer.clip-celebration[data-clip-base="group-point"] .sprite-arm{animation:celebrate-heart var(--clip-duration,900ms) ease-in-out both}
+@keyframes feint-scissors{0%,100%{rotate:0deg}25%{rotate:70deg}55%{rotate:-75deg}78%{rotate:35deg}}
+@keyframes feint-body-dip{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(-24deg) translateY(2px)}68%{transform:rotate(20deg) translateY(-1px)}}
+@keyframes feint-turn{0%,100%{transform:rotate(0)}45%{transform:rotate(85deg)}75%{transform:rotate(-35deg)}}
+@keyframes feint-drag{0%,100%{translate:0 0;rotate:0deg}35%{translate:-4px 0;rotate:-50deg}70%{translate:4px -1px;rotate:45deg}}
+@keyframes feint-flick{0%,100%{rotate:0deg}45%{rotate:-95deg}75%{rotate:55deg}}
+@keyframes feint-fake{0%,100%{rotate:0deg}30%{rotate:45deg}55%{rotate:-15deg}75%{rotate:0deg}}
+@keyframes celebrate-wide{0%,100%{rotate:0deg}30%,70%{rotate:75deg}}
+@keyframes celebrate-kneel{0%,100%{rotate:0deg}45%{rotate:95deg}75%{rotate:70deg}}
+@keyframes celebrate-pump{0%,100%{rotate:0deg}35%{rotate:-105deg}65%{rotate:-65deg}}
+@keyframes celebrate-point{0%,100%{rotate:0deg}35%,70%{rotate:-125deg}}
+@keyframes celebrate-calm{0%,100%{rotate:0deg}35%{rotate:35deg}70%{rotate:-25deg}}
+@keyframes celebrate-jump{0%,100%{translate:0 0;rotate:0deg}40%{translate:0 -9px;rotate:120deg}70%{translate:0 -3px;rotate:190deg}}
+@keyframes celebrate-heart{0%,100%{rotate:0deg}35%{rotate:-45deg}65%{rotate:45deg}}
