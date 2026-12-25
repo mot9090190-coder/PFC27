@@ -4,46 +4,87 @@ const SHAPES={
  '4-3-3':[[9,50],[25,16],[25,39],[25,61],[25,84],[47,28],[47,50],[47,72],[70,16],[70,50],[70,84]],
  '4-4-2':[[9,50],[25,14],[25,38],[25,62],[25,86],[49,14],[49,38],[49,62],[49,86],[73,36],[73,64]],
  '3-5-2':[[9,50],[25,20],[25,50],[25,80],[48,10],[48,30],[48,50],[48,70],[48,90],[73,38],[73,62]],
- '4-2-3-1':[[9,50],[25,14],[25,38],[25,62],[25,86],[43,36],[43,64],[62,18],[64,50],[62,82],[80,50]]
+ '4-2-3-1':[[9,50],[25,14],[25,38],[25,62],[25,86],[43,36],[43,64],[62,18],[64,50],[62,82],[80,50]],
+ '4-1-2-1-2':[[9,50],[25,14],[25,38],[25,62],[25,86],[42,50],[57,30],[57,70],[72,50],[84,37],[84,63]],
+ '5-3-2':[[9,50],[23,10],[23,30],[23,50],[23,70],[23,90],[49,28],[49,50],[49,72],[75,38],[75,62]]
 };
-const ROLES=[['captain','Капитан'],['penalty','Пенальти'],['freeKick','Штрафные'],['leftCorner','Угловой слева'],['rightCorner','Угловой справа']];
+const ASSIGNMENTS=[['captain','Капитан'],['penalty','Пенальти'],['freeKick','Штрафные'],['longFreeKick','Дальний штрафной'],['leftCorner','Угловой слева'],['rightCorner','Угловой справа']];
+const ROLE_OPTIONS={
+ GK:['Вратарь','Вратарь-либеро'],
+ CB:['Центральный защитник','Стоппер','Защитник с пасом'],
+ LB:['Крайний защитник','Фулбек','Вингбек'],RB:['Крайний защитник','Фулбек','Вингбек'],
+ CDM:['Опорник','Разрушитель','Глубинный плеймейкер'],CM:['Центральный полузащитник','Бокс-ту-бокс','Плеймейкер'],
+ CAM:['Атакующий полузащитник','Свободная роль','Второй нападающий'],
+ LM:['Широкий полузащитник','Вингер'],RM:['Широкий полузащитник','Вингер'],
+ LW:['Инсайд-форвард','Вингер','Созидатель'],RW:['Инсайд-форвард','Вингер','Созидатель'],
+ ST:['Центрфорвард','Ложная девятка','Таранный форвард']
+};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rating=p=>Math.max(50,Math.min(99,Number(p.rating||p.overall||p.ovr||p.attributes?.overall)||Math.round((Number(p.pace||70)+Number(p.shooting||70)+Number(p.passing||70)+Number(p.dribbling||70)+Number(p.defending||60)+Number(p.physical||70))/6)));
 export function renderTactics({state,players,onStart,onBack}){
- const root=document.querySelector('#screen');
- const key=state.season+'|'+state.home;
- let lineup=(state.lineups[key]||players||[]).slice(0,11);
+ const root=document.querySelector('#screen'),key=state.season+'|'+state.home';
+ let lineup=(state.lineups[key]||players||[]).slice(0,11).map(p=>({...p}));
  while(lineup.length<11)lineup.push({name:'Игрок '+(lineup.length+1),number:lineup.length+1,position:'CM'});
  state.formation=state.formation||'4-3-3';
  state.assignments=state.assignments||{};
- const assigned=state.assignments[key]||{};
- let selected=-1;
+ state.playerRoles=state.playerRoles||{};
+ const assigned=state.assignments[key]||{},roles=state.playerRoles[key]||{};
+ let selected=-1,swapMode=false;
+ const roleFor=p=>roles[p.name]||{role:ROLE_OPTIONS[p.position]||['Универсал'],focus:'Сбалансированно'};
  root.classList.remove('in-match');
  root.innerHTML=`<section class="tactics-screen">
- <header class="tactics-head"><button class="tactics-back" id="tactics-back">← КОМАНДЫ</button><div><small>PFC27 / TEAM MANAGEMENT</small><h2>ТАКТИКА И СОСТАВ</h2></div><button class="tactics-start" id="tactics-start">НАЧАТЬ МАТЧ →</button></header>
- <div class="tactics-main"><section class="tactics-board-wrap"><div class="tactics-toolbar"><label>СХЕМА <select id="tactic-formation">${Object.keys(SHAPES).map(f=>`<option value="${f}" ${state.formation===f?'selected':''}>${f}</option>`).join('')}</select></label><span id="swap-hint">Нажми на игрока, затем на другого — позиции поменяются. Можно перетаскивать.</span></div><div class="tactics-pitch" id="tactics-pitch"><i class="tactic-half"></i><i class="tactic-circle"></i><i class="tactic-box left"></i><i class="tactic-box right"></i><div id="tactic-slots"></div></div>
- <div class="tactics-bench"><b>СТАРТОВЫЙ СОСТАВ · 11</b><span>Выбери футболиста на поле, чтобы поменять его позицию.</span></div></section>
- <aside class="tactics-roles"><h3>НАЗНАЧЕНИЯ</h3><p>Назначь капитана и исполнителей стандартов. Один игрок может выполнять несколько ролей.</p><div id="role-list">${ROLES.map(([id,label])=>`<label class="role-row"><span>${label}</span><select data-role="${id}"></select></label>`).join('')}</div><div class="tactic-player-info" id="tactic-player-info">Выбери игрока на поле.</div></aside></div>
- </section>`;
+ <header class="tactics-head"><button type="button" class="tactics-back" id="tactics-back">← КОМАНДЫ</button><div><small>PFC27 / TEAM MANAGEMENT</small><h2>СОСТАВ И ТАКТИКА</h2></div><button type="button" class="tactics-start" id="tactics-start">СОХРАНИТЬ И ИГРАТЬ →</button></header>
+ <div class="tactics-main"><section class="tactics-board-wrap">
+ <div class="tactics-toolbar"><label>СХЕМА <select id="tactic-formation">${Object.keys(SHAPES).map(f=>`<option value="${f}" ${state.formation===f?'selected':''}>${f}</option>`).join('')}</select></label><span id="swap-hint">Выбери карточку, затем вторую — игроки поменяются местами.</span></div>
+ <div class="tactics-pitch" id="tactics-pitch"><i class="tactic-half"></i><i class="tactic-circle"></i><i class="tactic-box left"></i><i class="tactic-box right"></i><div id="tactic-slots"></div></div>
+ <div class="tactics-bench"><b>СТАРТОВЫЙ СОСТАВ · 11</b><span>Нажми карточку игрока для настройки роли или перестановки.</span></div>
+ <div class="tactics-team-settings"><label>РОЗЫГРЫШ МЯЧА<select id="build-style"><option>Сбалансированный</option><option>Короткий пас</option><option>Быстрые атаки</option></select></label><label>ОБОРОНА<select id="defence-style"><option>Сбалансированная</option><option>Высокий прессинг</option><option>Низкий блок</option><option>Контрпрессинг</option></select></label><label>ЛИНИЯ ОБОРОНЫ <b id="line-value">55</b><input id="line-height" type="range" min="1" max="100" value="55"></label></div>
+ </section><aside class="tactics-roles"><h3>НАЗНАЧЕНИЯ</h3><p>Капитан и исполнители стандартов. Одному игроку можно назначить несколько обязанностей.</p><div id="role-list">${ASSIGNMENTS.map(([id,label])=>`<label class="role-row"><span>${label}</span><select data-role="${id}"></select></label>`).join('')}</div><div class="tactic-player-info" id="tactic-player-info">Выбери карточку игрока на поле.</div><div class="tactic-role-editor" id="tactic-role-editor" hidden><b id="role-player-name">РОЛЬ ИГРОКА</b><label>РОЛЬ<select id="player-role"></select></label><label>ФОКУС<select id="player-focus"><option>Сбалансированно</option><option>Атака</option><option>Оборона</option><option>Свобода действий</option></select></label></div></aside></div></section>`;
  const slots=root.querySelector('#tactic-slots');
+ const build=root.querySelector('#build-style'),defence=root.querySelector('#defence-style'),line=root.querySelector('#line-height');
+ build.value=state.buildStyle||'Сбалансированный';defence.value=state.defenceStyle||'Сбалансированная';line.value=state.lineHeight??55;
+ root.querySelector('#line-value').textContent=line.value;
+ line.oninput=()=>root.querySelector('#line-value').textContent=line.value;
+ build.onchange=()=>state.buildStyle=build.value;defence.onchange=()=>state.defenceStyle=defence.value;line.onchange=()=>state.lineHeight=Number(line.value);
+ function fillAssignments(){
+  root.querySelectorAll('[data-role]').forEach(select=>{
+   const role=select.dataset.role,value=assigned[role]||lineup[0]?.name;
+   select.innerHTML=lineup.map(p=>`<option value="${esc(p.name)}" ${p.name===value?'selected':''}>${esc(p.name)}</option>`).join('');
+   select.onchange=()=>{assigned[role]=select.value;state.assignments[key]={...assigned};};
+  });
+ }
+ function showPlayerEditor(i){
+  selected=i;const p=lineup[i],data=roleFor(p),editor=root.querySelector('#tactic-role-editor');
+  root.querySelector('#tactic-player-info').textContent=`#${p.number??i+1} · ${p.name} · ${p.position||p.group||'Игрок'} · ${rating(p)} OVR`;
+  editor.hidden=false;root.querySelector('#role-player-name').textContent=p.name;
+  const options=ROLE_OPTIONS[p.position]||['Универсал','Свободная роль'];
+  root.querySelector('#player-role').innerHTML=options.map(x=>`<option ${x===data.role?'selected':''}>${esc(x)}</option>`).join('');
+  root.querySelector('#player-focus').value=data.focus||'Сбалансированно';
+  root.querySelector('#player-role').onchange=e=>{roles[p.name]={...roleFor(p),role:e.target.value};state.playerRoles[key]={...roles};render();showPlayerEditor(i);};
+  root.querySelector('#player-focus').onchange=e=>{roles[p.name]={...roleFor(p),focus:e.target.value};state.playerRoles[key]={...roles};};
+ }
+ function swap(i){
+  if(selected<0){showPlayerEditor(i);root.querySelector('#swap-hint').textContent='Теперь выбери второго игрока для перестановки.';return;}
+  if(selected===i){selected=-1;render();return;}
+  [lineup[selected],lineup[i]]=[lineup[i],lineup[selected]];
+  selected=-1;root.querySelector('#tactic-role-editor').hidden=true;root.querySelector('#swap-hint').textContent='Игроки поменялись местами.';render();
+ }
  function render(){
   const coords=SHAPES[state.formation]||SHAPES['4-3-3'];
-  slots.innerHTML=lineup.map((p,i)=>`<button class="tactic-player ${selected===i?'is-selected':''}" data-index="${i}" draggable="true" style="left:${coords[i][0]}%;top:${coords[i][1]}%"><span class="tactic-face" data-face="${i}"></span><b>${esc(p.name)}</b><small>${esc(p.position||p.group||'')}</small><em>${p.number??i+1}</em></button>`).join('');
+  slots.innerHTML=lineup.map((p,i)=>{const role=roleFor(p);return `<button type="button" class="tactic-player-card ${selected===i?'is-selected':''}" data-index="${i}" draggable="false" style="left:${coords[i][0]}%;top:${coords[i][1]}%">
+   <span class="tactic-card-rating">${rating(p)}</span><span class="tactic-card-portrait" data-face="${i}"></span><span class="tactic-card-number">#${p.number??i+1}</span><b>${esc(p.name)}</b><small>${esc(p.position||p.group||'CM')}</small><em>${esc(role.role)}</em></button>`;}).join('');
   lineup.forEach((p,i)=>{const face=slots.querySelector('[data-face="'+i+'"]');const sprite=createFootballerSprite(0,i,{...p,season:state.season});sprite.classList.add('tactic-portrait');face.append(sprite);});
-  slots.querySelectorAll('.tactic-player').forEach(card=>{
+  slots.querySelectorAll('[data-index]').forEach(card=>{
    const i=Number(card.dataset.index);
-   card.onclick=()=>{if(selected<0){selected=i;root.querySelector('#tactic-player-info').textContent=lineup[i].name+' · '+(lineup[i].position||lineup[i].group||'Игрок');render();return;}if(selected===i){selected=-1;render();return;}[lineup[selected],lineup[i]]=[lineup[i],lineup[selected]];selected=-1;render();};
-   card.ondragstart=e=>{e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move';};
-   card.ondragover=e=>{e.preventDefault();};
-   card.ondrop=e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(from)&&from!==i){[lineup[from],lineup[i]]=[lineup[i],lineup[from]];selected=-1;render();}};
+   card.onclick=()=>swap(i);
+   card.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(i));});
+   card.addEventListener('dragover',e=>e.preventDefault());
+   card.addEventListener('drop',e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(from)&&from!==i){[lineup[from],lineup[i]]=[lineup[i],lineup[from]];selected=-1;render();}});
   });
-  root.querySelectorAll('[data-role]').forEach(select=>{
-   const value=assigned[select.dataset.role]||lineup[0]?.name;
-   select.innerHTML=lineup.map(p=>`<option value="${esc(p.name)}" ${p.name===value?'selected':''}>${esc(p.name)}</option>`).join('');
-   select.onchange=()=>{assigned[select.dataset.role]=select.value;state.assignments[key]={...assigned};};
-  });
+  fillAssignments();
  }
  root.querySelector('#tactic-formation').onchange=e=>{state.formation=e.target.value;render();};
  root.querySelector('#tactics-back').onclick=onBack;
- root.querySelector('#tactics-start').onclick=()=>{state.lineups[key]=lineup.slice();state.assignments[key]={...assigned};onStart();};
+ root.querySelector('#tactics-start').onclick=()=>{state.lineups[key]=lineup.slice();state.assignments[key]={...assigned};state.playerRoles[key]={...roles};state.buildStyle=build.value;state.defenceStyle=defence.value;state.lineHeight=Number(line.value);onStart();};
  render();
 }
