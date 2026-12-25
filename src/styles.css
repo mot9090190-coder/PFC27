@@ -262,3 +262,39 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .pitch-ball{position:absolute;left:46%;top:46%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 9px #fff}
 .stadium-caption{position:absolute;right:12px;bottom:8px;color:#aab6a7;font:800 9px 'Barlow Condensed',sans-serif;letter-spacing:2px}
 @media(max-width:650px){.stadium-art{height:116px;margin-bottom:18px}.stadium-pitch{height:76px;width:78%}.stadium-caption{font-size:8px}}
+\n
+/* Landscape console-style touch controls */
+.dpad{display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,27px);gap:2px;flex:0 0 auto;touch-action:none}
+.dpad button{border:1px solid #8e9297;background:#101216dd;color:#f0f0f0;font-size:15px;padding:0;touch-action:none}
+.dpad button:nth-child(1){grid-column:2;grid-row:1}.dpad button:nth-child(2){grid-column:1;grid-row:2}.dpad button:nth-child(3){grid-column:3;grid-row:2}.dpad button:nth-child(4){grid-column:2;grid-row:3}
+.dpad button.pressed{background:#7e8c78;color:#101216}
+.system-buttons{display:flex;flex-direction:column;gap:9px;flex:0 0 auto}
+.system-buttons button{background:#11151bd9;border:1px solid #a3a8ad;color:#e9e9e9;padding:6px 8px;font:700 9px 'Barlow Condensed',sans-serif;letter-spacing:.5px}
+@media(orientation:landscape) and (max-height:600px){
+ body:has(.game-panel){overflow:hidden}
+ body:has(.game-panel) .topbar{display:none}
+ body:has(.game-panel) .screen{position:fixed;inset:0;min-height:100dvh;padding:0;margin:0;max-width:none}
+ .game-panel{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:6px 10px!important;margin:0!important;max-width:none!important;background:#090d0bf5;overflow:hidden}
+ .scorebar{margin:0 auto;max-width:68vw;width:68vw;justify-content:space-around;gap:8px;font-size:11px}
+ .scorebar strong{font-size:25px}
+ .pitch{position:absolute;inset:6% 13% 7%;width:auto;height:auto;aspect-ratio:auto;border-width:3px}
+ .control-row{position:absolute;inset:0;z-index:12;pointer-events:none;margin:0;display:block}
+ .control-row>*{pointer-events:auto;position:absolute}
+ .shoulder-left{left:2%;top:3%;width:56px;height:28px}
+ .shoulder-right{right:2%;top:3%;width:56px;height:28px}
+ .dpad{left:2.5%;top:35%;position:absolute;grid-template-columns:repeat(3,26px);grid-template-rows:repeat(3,24px)}
+ .joystick{left:2%;bottom:5%;position:absolute;width:100px;height:100px}
+ .joy-knob{width:40px;height:40px}
+ .match-actions{right:3%;bottom:5%;position:absolute;width:150px;display:grid;grid-template-columns:repeat(2,58px);gap:8px}
+ .match-actions button{min-height:52px;border-radius:50%;font-size:22px;background:#101216df;border:2px solid #a9adb2}
+ .system-buttons{left:50%;bottom:3%;transform:translateX(-50%);position:absolute;flex-direction:row;gap:10px}
+ .system-buttons button{min-width:60px;border-radius:2px}
+ .sub-button{left:50%;top:7%;bottom:auto;transform:translateX(-50%);font-size:9px;padding:5px 8px}
+ .sub-panel{z-index:70!important}
+ #match-note{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:9px;margin:0;max-width:30vw;text-align:center;pointer-events:none}
+ #finish{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:4px 7px;font-size:8px}
+}
+@media(orientation:portrait) and (max-width:600px){
+ .dpad{display:none}
+ .system-buttons{flex-direction:row}
+}
