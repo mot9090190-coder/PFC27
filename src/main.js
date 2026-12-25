@@ -17,13 +17,29 @@ const field=document.querySelector('#players'),ball=document.querySelector('#bal
 sim.players.forEach(p=>{const el=createFootballerSprite(p.team,p.index);el.dataset.id=p.id;if(p.bio){el.dataset.number=p.bio.number;el.title='#'+p.bio.number+' '+p.bio.name;}field.appendChild(el);p.el=el;p._lastX=p.x;p._lastY=p.y;});
 let active=9,joy={x:0,y:0},sprint=false,last=performance.now(),frame=0,ended=false;
 function say(t){note.textContent=t;}
+let eventCursor=0;
+function consumeMatchEvents(){
+  while(eventCursor<sim.events.length){
+    const event=sim.events[eventCursor++];
+    if(event.type==='shot'){
+      const keeper=sim.players[sim.ball.vx>=0?11:0];
+      if(keeper?.el)triggerFootballerAction(keeper.el,'dive');
+    }else if(event.type==='goal'){
+      const scoringTeam=event.text.startsWith('ГОЛ')?0:1;
+      sim.players.filter(p=>p.team===scoringTeam).forEach(p=>triggerFootballerAction(p.el,'jump'));
+    }else if(event.type==='opponent-pass'){
+      const passer=sim.players.filter(p=>p.team===1).sort((a,b)=>Math.hypot(a.x-sim.ball.x,a.y-sim.ball.y)-Math.hypot(b.x-sim.ball.x,b.y-sim.ball.y))[0];
+      if(passer?.el)triggerFootballerAction(passer.el,'pass');
+    }
+  }
+}
 function render(dt=1/60){sim.players.forEach(p=>{const dx=p.x-p._lastX,dy=p.y-p._lastY;p.el.style.left=p.x+'%';p.el.style.top=p.y+'%';p.el.classList.toggle('active',p.id===active);p.el.classList.toggle('has-ball',p.id===sim.ball.owner);updateFootballerAnimation(p.el,dx,dy,dt,sprint&&p.id===active,p.id===sim.ball.owner);p._lastX=p.x;p._lastY=p.y;});ball.style.left=sim.ball.x+'%';ball.style.top=sim.ball.y+'%';document.querySelector('#score').textContent=sim.score[0]+' — '+sim.score[1];const sec=Math.floor(sim.clock);document.querySelector('#clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
 function nearestTeammate(){return sim.players.filter(p=>p.team===0&&p.id!==active).sort((a,b)=>Math.hypot(a.x-sim.players[active].x,a.y-sim.players[active].y)-Math.hypot(b.x-sim.players[active].x,b.y-sim.players[active].y))[0];}
 function act(type){const owner=sim.owner;if(type==='sprint'){sprint=!sprint;say(sprint?'Рывок включён.':'Рывок выключен.');return;}if(type==='switch'){const candidates=sim.players.filter(p=>p.team===0).sort((a,b)=>Math.hypot(a.x-sim.ball.x,a.y-sim.ball.y)-Math.hypot(b.x-sim.ball.x,b.y-sim.ball.y));const index=candidates.findIndex(p=>p.id===active);active=candidates[(index+1)%candidates.length].id;say('Выбран игрок №'+(active+1));return;}if(type==='tackle'){triggerFootballerAction(sim.players[active].el,'tackle');if(!sim.tackle(active))say('Подойди ближе к сопернику для отбора.');return;}if(!owner||owner.team!==0){say('Нет владения. Подойди к мячу и верни его.');return;}if(type==='shoot'){triggerFootballerAction(sim.players[active].el,'kick');sim.shoot(active);say('Удар по воротам!');}else{const target=nearestTeammate();if(target){triggerFootballerAction(sim.players[active].el,type==='cross'?'cross':'pass');sim.pass(active,target.id,type==='through',type==='cross');say(type==='through'?'Пас вразрез!':type==='cross'?'Навес в штрафную!':'Передача выполнена.');}}}
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
 const pad=document.querySelector('#joystick'),knob=document.querySelector('#joy-knob');if(pad){let down=false;const update=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=r.width*.32,l=Math.hypot(dx,dy)||1,k=Math.min(1,m/l);joy={x:dx*k/m,y:dy*k/m};knob.style.transform='translate('+joy.x*m+'px,'+joy.y*m+'px)';};pad.onpointerdown=e=>{down=true;pad.setPointerCapture(e.pointerId);update(e);};pad.onpointermove=e=>{if(down)update(e);};const reset=()=>{down=false;joy={x:0,y:0};knob.style.transform='translate(0,0)';};pad.onpointerup=reset;pad.onpointercancel=reset;}
 const keys={};window.onkeydown=e=>{keys[e.key.toLowerCase()]=true;};window.onkeyup=e=>{keys[e.key.toLowerCase()]=false;};
-function tick(now){if(ended)return;const dt=Math.min((now-last)/1000,.05);last=now;const dx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(Math.hypot(dx,dy)>.05)sim.movePlayer(active,dx,dy,sprint,dt);sim.step(dt);if(sim.owner&&sim.owner.team===0)active=sim.owner.id;render(dt);if(sim.phase==='finished'){ended=true;say('Финальный свисток. Итоговый счёт: '+sim.score[0]+' — '+sim.score[1]);document.querySelector('#finish').textContent='В МЕНЮ';}else frame=requestAnimationFrame(tick);}
+function tick(now){if(ended)return;const dt=Math.min((now-last)/1000,.05);last=now;const dx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(Math.hypot(dx,dy)>.05)sim.movePlayer(active,dx,dy,sprint,dt);sim.step(dt);consumeMatchEvents();if(sim.owner&&sim.owner.team===0)active=sim.owner.id;render(dt);if(sim.phase==='finished'){ended=true;say('Финальный свисток. Итоговый счёт: '+sim.score[0]+' — '+sim.score[1]);document.querySelector('#finish').textContent='В МЕНЮ';}else frame=requestAnimationFrame(tick);}
 document.querySelector('#finish').onclick=()=>{ended=true;cancelAnimationFrame(frame);home();};
 render();frame=requestAnimationFrame(tick);
 }
