@@ -747,3 +747,62 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
  .footballer{width:36px!important;height:54px!important;transform:translate(-50%,-68%) scale(.86) rotate(var(--facing,0deg)) rotate(var(--lean,0deg))}
  .footballer .sprite-art{width:42px;height:63px}
 }
+
+
+/* PFC27 articulated 3D-style player models: DOM geometry, no canvas/SVG sprite. */
+.footballer{width:28px;height:48px;transform:translate(-50%,-64%) rotate(var(--facing,0deg)) rotate(var(--lean,0deg));image-rendering:auto;perspective:180px;transform-origin:50% 72%;--shirt:#eee9d9;--shorts:#343b4d}
+.footballer.team-away{--shirt:#d84940;--shorts:#eee9d9}
+.model-3d{position:absolute;inset:0;transform:scale(var(--height-scale,1));transform-style:preserve-3d;filter:drop-shadow(0 2px 1px #0008)}
+.model-3d i{display:block;position:absolute;box-sizing:border-box;font-style:normal}
+.model-shadow{left:5px;bottom:0;width:19px;height:4px;border-radius:50%;background:#07100b88;filter:blur(1px)}
+.model-leg{top:28px;width:7px;height:14px;background:linear-gradient(90deg,#8b5b42,var(--skin-color) 35%,#d9a27e 78%,#704a39);border-radius:2px 2px 3px 3px;transform-origin:50% 0;box-shadow:inset -1px 0 #0003}
+.model-leg.leg-left{left:7px}.model-leg.leg-right{right:7px}
+.model-sock{left:0;bottom:2px;width:7px;height:7px;background:var(--sock-color);border-top:1px solid #ffffff88;border-bottom:1px solid #1115}
+.model-boot{left:-1px;bottom:-1px;width:9px;height:4px;border-radius:2px 3px 1px 1px;background:var(--boot-color);box-shadow:inset 0 1px #ffffff55}
+.model-shorts{z-index:4;left:6px;top:25px;width:16px;height:8px;background:linear-gradient(90deg,#0003,var(--short-color) 28%,var(--short-color) 78%,#0004);clip-path:polygon(0 0,100% 0,94% 100%,58% 100%,50% 65%,42% 100%,6% 100%);border-bottom:1px solid #1115}
+.model-torso{z-index:5;left:5px;top:11px;width:18px;height:17px;background:linear-gradient(90deg,#0005 0%,var(--shirt-color) 20%,var(--shirt-color) 78%,#0004 100%);clip-path:polygon(17% 0,83% 0,100% 12%,94% 100%,6% 100%,0 12%);border-radius:4px 4px 2px 2px;transform:scaleX(var(--shoulder-scale,1));transform-origin:center top;box-shadow:inset 0 -3px #0002}
+.model-torso:before{content:'';position:absolute;inset:1px 2px auto;height:2px;background:#ffffff55}
+.model-shirt-mark{left:2px;top:3px;width:3px;height:4px;background:#f2f0e7;border-radius:1px;box-shadow:0 0 0 1px #1115}
+.model-number{left:0;right:0;top:7px;text-align:center;font:900 6px/1 Arial,sans-serif;color:#fff;text-shadow:0 1px 1px #000;letter-spacing:-.4px}
+.model-arm{top:13px;width:5px;height:12px;background:linear-gradient(90deg,#0003,var(--skin-color) 35%,#d9a27e);border-radius:3px;transform-origin:50% 0;z-index:-1}
+.model-arm.arm-left{left:1px;transform:rotate(9deg)}.model-arm.arm-right{right:1px;transform:rotate(-9deg)}
+.model-neck{z-index:6;left:11px;top:8px;width:6px;height:6px;background:linear-gradient(90deg,#80533e,var(--skin-color),#d9a27e);border-radius:1px}
+.model-head{z-index:8;left:8px;top:0;width:12px;height:13px;background:linear-gradient(90deg,#80533e,var(--skin-color) 35%,#d9a27e 78%,#80533e);border-radius:42% 42% 38% 38%;box-shadow:inset -1px 0 #0003,0 0 0 1px #211b18}
+.model-3d[data-head="1"] .model-head{border-radius:36% 36% 42% 42%;transform:scaleX(1.08)}
+.model-3d[data-head="2"] .model-head{border-radius:48% 48% 32% 32%;transform:scaleX(.92)}
+.model-3d[data-head="3"] .model-head{border-radius:35% 35% 44% 44%;transform:scaleY(1.08)}
+.model-ear{top:5px;width:3px;height:4px;background:var(--skin-color);border-radius:50%;box-shadow:inset 0 0 0 1px #80533e}
+.model-ear.ear-left{left:-2px}.model-ear.ear-right{right:-2px}
+.model-face{position:absolute;inset:0}
+.model-eye{top:5px;width:2px;height:1px;background:#191717;box-shadow:0 1px #ffffff55}
+.model-eye.eye-left{left:2px}.model-eye.eye-right{right:2px}
+.model-nose{left:5px;top:6px;width:2px;height:3px;background:#99664d;clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}
+.model-mouth{left:4px;top:9px;width:4px;height:1px;background:#704239}
+.model-beard{left:1px;top:8px;width:10px;height:4px;background:var(--hair-color);opacity:0;border-radius:0 0 45% 45%}
+.model-3d[data-beard="1"] .model-beard{opacity:.45}
+.model-3d[data-beard="2"] .model-beard{opacity:.85;height:5px}
+.model-3d[data-beard="3"] .model-beard{opacity:.65;left:0;width:12px;height:6px}
+.model-hair{z-index:10;left:7px;top:-1px;width:14px;height:6px;background:linear-gradient(135deg,var(--hair-highlight),var(--hair-color) 45%,#111);border-radius:55% 55% 20% 20%;box-shadow:inset 0 1px #ffffff33}
+.model-3d[data-hair="0"] .model-hair{height:4px;left:8px;width:12px;border-radius:50% 50% 15% 15%}
+.model-3d[data-hair="1"] .model-hair{height:7px;left:7px;width:14px;border-radius:55% 55% 25% 25%}
+.model-3d[data-hair="2"] .model-hair{height:5px;background:radial-gradient(circle at 20% 35%,var(--hair-highlight) 0 1px,transparent 1.5px),radial-gradient(circle at 65% 20%,var(--hair-highlight) 0 1px,transparent 1.5px),var(--hair-color);border-radius:50%}
+.model-3d[data-hair="3"] .model-hair{height:4px;top:0;border-radius:45% 45% 5% 5%}
+.model-3d[data-hair="4"] .model-hair{height:8px;top:-2px;border-radius:55% 55% 20% 20%}
+.model-3d[data-hair="5"] .model-hair{height:9px;top:-2px;left:6px;width:16px;border-radius:48% 48% 20% 20%}
+.model-3d[data-hair="6"] .model-hair{height:7px;top:-1px;border-radius:60% 60% 35% 35%}
+.model-3d[data-hair="7"] .model-hair{height:6px;top:-1px;border-radius:50% 50% 25% 25%;box-shadow:inset 0 1px #ffffff44,0 -2px 0 var(--hair-color)}
+.model-3d[data-kit="stripe"] .model-torso{background:repeating-linear-gradient(90deg,var(--shirt-color) 0 5px,#f2e9d7 5px 7px)}
+.model-3d[data-kit="hoops"] .model-torso{background:repeating-linear-gradient(180deg,var(--shirt-color) 0 5px,#f2e9d7 5px 7px)}
+.model-3d[data-kit="center"] .model-torso{background:linear-gradient(90deg,var(--shirt-color) 0 36%,#f2e9d7 36% 64%,var(--shirt-color) 64%)}
+.model-3d[data-kit="sash"] .model-torso{background:linear-gradient(145deg,var(--shirt-color) 0 42%,#f2e9d7 43% 53%,var(--shirt-color) 54%)}
+.model-3d[data-direction="east"] .model-head,.model-3d[data-direction="west"] .model-head{transform:scaleX(.72)}
+.model-3d[data-direction="south"] .model-head{transform:rotateY(180deg)}
+.model-3d[data-back="true"] .model-face,.model-3d[data-back="true"] .model-hair{display:none}
+.model-3d[data-back="true"] .model-number{top:5px}
+.model-3d[data-back="true"] .model-torso:after{content:attr(data-surname);position:absolute;top:3px;left:0;right:0;text-align:center;font:700 3px Arial;color:#fff}
+.footballer.is-running .model-leg.leg-left{animation:modelStride .34s infinite alternate}
+.footballer.is-running .model-leg.leg-right{animation:modelStride .34s infinite alternate-reverse}
+.footballer.is-sprinting .model-leg.leg-left,.footballer.is-sprinting .model-leg.leg-right{animation-duration:.2s}
+.footballer.is-running .model-arm.arm-left,.footballer.is-running .model-arm.arm-right{animation:armStride .34s infinite alternate}
+@keyframes modelStride{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes armStride{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
