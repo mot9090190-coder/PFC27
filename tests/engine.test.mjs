@@ -153,3 +153,14 @@ test('multiplayer mode lets the away player be controlled by the remote side', (
   match.step(0.05);
   assert.equal(away.x, carrierX, 'away carrier is not replaced by single-player AI');
 });
+
+
+test('defending goalkeeper tracks the ball laterally along the goal line', () => {
+  const match = new FootballMatch();
+  const awayKeeper = match.players[11];
+  const startY = awayKeeper.y;
+  match.ball.y = 90;
+  match.step(0.05);
+  assert.ok(awayKeeper.y > startY, 'keeper should shift toward the ball');
+  assert.ok(awayKeeper.y <= 63, 'keeper stays inside the goal-mouth tracking range');
+});
