@@ -195,7 +195,7 @@ function renderVoxelSheet(look,shirt,number,surname){
 function paintPixelFootballer(el){
  if(!el)return;
  const direction=el.dataset.direction||'north',view=({north:0,east:40,south:80,west:120})[direction]??0;
- const look=resolveAppearance({name:el.dataset.playerName||'',season:el.dataset.season||'2026/27'});
+ const look={hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0)};
  const shirt=el.classList.contains('team-away')?'#c9363e':'#28519a';
  const signature=[look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,el.dataset.number||'',el.dataset.surname||''].join("|");
  if(el.dataset.voxelSignature===signature)return;
