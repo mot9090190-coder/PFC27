@@ -67,8 +67,8 @@ function renderScene(stage,scene,index){
 }
 export function startPFC27Trailer({force=false}={}){
  if(document.querySelector('.pfc-trailer'))return;
- if(!force&&sessionStorage.getItem('pfc27-trailer-seen'))return;
- sessionStorage.setItem('pfc27-trailer-seen','1');
+ if(!force&&sessionStorage.getItem('pfc27-trailer-seen-v2'))return;
+ sessionStorage.setItem('pfc27-trailer-seen-v2','1');
  const overlay=document.createElement('section');overlay.className='pfc-trailer';overlay.setAttribute('aria-label','PFC27 cinematic intro');
  overlay.innerHTML='<div class="trailer-stage"></div><div class="trailer-progress"><i></i></div><div class="trailer-controls"><button class="trailer-audio">ВКЛЮЧИТЬ ГОЛОС И СТАДИОН</button><button class="trailer-skip">ПРОПУСТИТЬ ×</button></div><div class="trailer-counter">01 / 07</div>';
  document.body.append(overlay);
