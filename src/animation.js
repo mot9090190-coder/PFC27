@@ -104,6 +104,7 @@ const STAR_APPEARANCES = {
 };
 function paintPixelFootballer(el){
  const canvas=el?.querySelector('.sprite-art'); if(!canvas)return;
+ if(el.dataset.artSignature && el.dataset.artDirty!=='1')return;
  const c=canvas.getContext('2d'); if(!c)return;
  c.clearRect(0,0,32,48);
  const d=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
@@ -159,6 +160,7 @@ function paintPixelFootballer(el){
  // Shirt number and small sleeve trim.
  if(el.dataset.number){c.fillStyle=away?'#222':'#242424';c.font='bold 5px Arial';c.textAlign='center';c.fillText(String(el.dataset.number).slice(0,2),16,22);}
  el.dataset.artSignature=signature;
+ el.dataset.artDirty='0';
 }
 
 function stableHash(value) {
@@ -210,6 +212,7 @@ export function applyFootballerAppearance(el, player = null) {
  el.dataset.kitDetail=['stripe','plain','hoops','center','sash'][look.style];
  el.style.setProperty('--skin',SKIN_TONES[look.skin]);
  el.style.setProperty('--hair',HAIR_TONES[look.hairTone]);
+ el.dataset.artDirty='1';
  return look;
 }
 export function createFootballerSprite(team, index = 0, player = null) {
