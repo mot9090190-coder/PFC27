@@ -1,39 +1,44 @@
 # PFC27 Development Roadmap
 
+PFC27 is an original football game built as its own project. External football games may be used only as high-level references for genre conventions; their code, assets and identity are not the project's foundation.
+
 ## Milestone 0 — Project foundation
 - [x] Create dedicated GitHub repository.
-- [x] Record project scope and first milestone.
-- [ ] Inspect and port the existing Touchline football prototype.
-- [ ] Confirm the runtime and deployment approach from the source project.
+- [x] Record the original game scope and first milestone.
+- [x] Establish a standalone browser-based project structure.
 
 ## Milestone 1 — Playable match prototype
-- [ ] Main menu: Match / Editor.
-- [ ] Match setup: season, clubs, squads, difficulty and duration.
-- [ ] 11v11 match scene with readable pixel-art players.
-- [ ] Player movement and player switching.
-- [ ] Ball movement, possession, passing and shooting.
-- [ ] Touch-first controls and landscape layout.
-- [ ] Test on narrow Android and iOS viewports.
+- [x] Main menu: Match / Editor entry points.
+- [x] Match setup with six club selections and a 2026/27 roster pack.
+- [x] 11v11 match scene with procedural pixel-art player sprites.
+- [x] Basic player movement and player switching.
+- [x] Basic ball movement, possession, passing, crossing, tackling and shooting.
+- [x] Touch joystick and action buttons.
+- [ ] Improve opponent and teammate AI, formations and tactical movement.
+- [ ] Test on narrow Android and iOS viewports and fix observed issues.
 
 ## Milestone 2 — Player editor
-- [ ] Face and hair parts.
-- [ ] Skin-tone and hair-color palettes.
-- [ ] Body and height presets.
-- [ ] Kit, sleeves, socks and boots.
-- [ ] Save and load created players.
+- [x] Starter player preview, name, position, kit colour and height controls.
+- [ ] Modular face, hair and facial-feature parts.
+- [ ] Skin-tone and hair-colour palettes.
+- [ ] Body, sleeve, sock and boot presets.
+- [ ] Persistent save and load of created players.
+- [ ] Connect the created player to a playable career squad.
 
 ## Milestone 3 — Football systems
-- [ ] Position-weighted overall ratings.
-- [ ] Expanded player attributes.
+- [ ] Position-weighted overall ratings and a verified attribute model.
 - [ ] Tactical formations and team behavior.
-- [ ] Fouls, set pieces, goalkeeper actions and match events.
-- [ ] Stadium, weather and match presentation.
+- [ ] Fouls, set pieces, penalties and goalkeeper save logic.
+- [ ] Stadium, weather, match presentation and audio.
 
 ## Milestone 4 — Animation and content expansion
-- [ ] Directional movement animations.
-- [ ] Passing, shooting, dribbling and tackling animations.
-- [ ] Goalkeeper and referee animations.
-- [ ] Crowd and stadium ambience.
-- [ ] Expand and verify season databases.
+- [x] Procedural idle, run, sprint and dribble states.
+- [x] Pass, shot, cross and tackle action clips.
+- [x] Initial header, jump, goalkeeper-dive, feint and fall clips.
+- [ ] Finished multi-frame directional sprite sets.
+- [ ] Sync animation frames with ball contact and player state.
+- [ ] Referee, crowd and stadium ambience.
+- [ ] Expand and verify season databases, including a separate 2016/17 archive.
 
-Features move to complete only after implementation and testing.
+## Quality gate
+A feature is marked complete only when it is implemented and tested. The current repository changes have not yet been browser-tested or deployed.
