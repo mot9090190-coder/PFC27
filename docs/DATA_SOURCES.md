@@ -1,16 +1,14 @@
 # PFC27 squad data sources
 
-The importer combines public squad datasets. It stores published names, shirt numbers, positions and nationality where available; missing fields are left blank rather than fabricated.
+The importer keeps the source season and source dataset explicit. Missing shirt numbers, ratings, positions or personal details are left blank rather than invented.
 
-- **ewenme/squads** — historical European club squads, including England, Spain, Germany, Italy, France, Netherlands and Russia. The upstream README documents Transfermarkt as the source.
-- **footballcsv/cache.footballsquads** — historical club squad sheets. PFC27 imports the 2007 and 2016 archive folders for Europe, Brazil, China and MLS; the archive includes player names, shirt numbers, positions and dates of birth.
-- **Saudi Pro League squad-history dataset** — historical Saudi squad snapshots from 2011/12 through 2025/26; PFC27 uses the 2016/17 player rows.
-- **Saudi Pro League current-season player dataset** — current-season player names, clubs, positions and nationality where present; PFC27 maps the 2026 calendar-season snapshot to 2026/27.
+- **ewenme/squads** — historical European club squads, including England, Spain, Germany, Italy, France, Netherlands and Russia.
+- **footballcsv/cache.footballsquads** — historical club squad sheets for the 2007/08 and 2016/17 imports, including Brazil, China and MLS.
+- **EA FC 27 public ratings API snapshot** — current FC27 men's player database, snapshot dated 12 September 2026. PFC27 imports player identity, club, league, position, nationality, birth date, overall rating, physical profile, foot, skill moves and core attributes for the leagues represented in the snapshot.
+- **KAZ-Football** — 2026 Kazakhstan Premier League club squad sheets, including shirt numbers and position groups where published.
 
-## Season-label caveats
+## Coverage caveats
 
-Brazil, China and MLS use calendar-year seasons in the source archive. Their 2007 and 2016 squads are stored under PFC27's 2007/08 and 2016/17 selection labels respectively; they are calendar-year source snapshots, not August-to-May seasons.
+FC27's licensed database does not include every real-world domestic league. In particular, the current snapshot has only selected Ukrainian and Brazilian clubs, and no Russian or Kazakh domestic league. Kazakhstan is therefore imported separately from KAZ-Football; Russia remains a separate coverage gap. Calendar-year source seasons such as Brazil/China/MLS and Kazakhstan are mapped to PFC27's 2026/27 selector label.
 
-## Remaining gaps
-
-The integrated public sources do not yet provide a verified Kazakhstan squad archive for these target seasons, or a Saudi 2007/08 roster. The 2026/27 import currently has verified full club squads only for the 17 English clubs present in the source and the 16 Saudi clubs. Club lists do not count as player-roster coverage. The importer only accepts a club-season squad when at least 12 distinct players have usable position data.
+Club lists and verified player-roster coverage are tracked separately. The importer only counts a club as having a full roster when at least 12 distinct players with usable position data are present.
