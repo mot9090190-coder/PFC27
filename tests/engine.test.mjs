@@ -5,6 +5,7 @@ import { season2026_27, getStartingXI, validateSeasonDatabase } from '../src/dat
 import { season2025_26, getStartingXI2025_26, validateSeason2025_26 } from '../src/data/season-2025-26.js';
 import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from '../src/data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from '../src/data/leagues.js';
+import { importedRosters, importedSeasonClubs, importedLeagueNames } from '../src/data/imported-rosters.js';
 
 test('creates two complete teams and starts with a kickoff owner', () => {
   const match = new FootballMatch();
@@ -192,4 +193,20 @@ test('home goalkeeper remains on the goal line while teammates attack', () => {
   for (let i = 0; i < 20; i++) match.step(0.05);
   assert.ok(Math.abs(keeper.x - startX) < 0.01);
   assert.ok(keeper.y <= 61 && keeper.y >= 39);
+});
+
+
+test('FC27 snapshot imports all discovered competitions and complete current squads', () => {
+  const dynamicCompetitionIds = Object.keys(importedLeagueNames);
+  const currentSeasonClubs = importedSeasonClubs['2026/27'];
+  const currentSeasonRosters = importedRosters['2026/27'];
+  const clubCount = Object.values(currentSeasonClubs).reduce((sum, clubs) => sum + clubs.length, 0);
+  const playerCount = Object.values(currentSeasonRosters).reduce((sum, roster) => sum + roster.length, 0);
+  assert.ok(dynamicCompetitionIds.length >= 35, 'all FC27 additional competitions are retained');
+  assert.ok(clubCount >= 650, 'current-season database contains the full imported club set');
+  assert.ok(playerCount >= 18000, 'current-season database contains the full imported player set');
+  for (const id of dynamicCompetitionIds) {
+    assert.ok(currentSeasonClubs[id]?.length > 0, id + ' must have clubs');
+    assert.ok(leagueCatalog.every(league => league.id !== id), 'main.js adds dynamic leagues at runtime');
+  }
 });
