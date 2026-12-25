@@ -498,7 +498,7 @@ def main():
                     self.links.append((self.href, "".join(self.parts).strip()))
                     self.href=None; self.parts=[]
         index_url = "https://kaz-football.kz/26/ast26.shtml"
-        index_html = download(index_url)
+        index_html = download_page(index_url)
         link_parser = KplLinks(); link_parser.feed(index_html)
         team_names = {
             "кайрат": "Kairat", "астана": "Astana", "тобол": "Tobol",
@@ -525,7 +525,7 @@ def main():
         added_kaz = 0
         for page_url, club in pages.items():
             try:
-                html = download(page_url)
+                html = download_page(page_url)
                 class TextParser(HTMLParser):
                     def __init__(self):
                         super().__init__(); self.parts=[]
