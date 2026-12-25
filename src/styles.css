@@ -876,3 +876,21 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .model-3d[data-head="2"] .model-head{border-radius:50% 50% 30% 30%}
 .model-3d[data-head="3"] .model-head{border-radius:38% 38% 48% 48%}
 .model-3d[data-head="4"] .model-head{border-radius:28% 28% 40% 40%}
+
+
+/* Actual player artwork: one pre-rendered PNG atlas with 900 season-specific sprites. */
+.footballer{width:16px;height:32px;background-image:none;background-repeat:no-repeat;background-size:960px 960px;background-position:0 0;image-rendering:pixelated;overflow:visible;transform:translate(-50%,-58%);filter:drop-shadow(0 1px 1px #07100888);--shirt:transparent}
+.footballer.team-away{--shirt:transparent}
+.footballer.dir-east{transform:translate(-50%,-58%) scaleX(-1)}
+.footballer.dir-west{transform:translate(-50%,-58%)}
+.footballer.is-idle{animation:png-player-idle 1.6s ease-in-out infinite alternate}
+.footballer.is-running{animation:png-player-run .24s steps(2,end) infinite alternate}
+.footballer.is-sprinting{animation:png-player-sprint .16s steps(2,end) infinite alternate}
+.footballer.action-kick,.footballer.action-cross{animation:png-player-kick .32s ease-out}
+.footballer.action-tackle{rotate:68deg;transition:rotate .18s}
+.footballer::before{content:none!important}
+@keyframes png-player-idle{from{translate:0 0}to{translate:0 -1px}}
+@keyframes png-player-run{from{translate:0 0}to{translate:0 -2px}}
+@keyframes png-player-sprint{from{translate:0 0}to{translate:0 -3px}}
+@keyframes png-player-kick{0%{rotate:0deg}45%{rotate:-18deg}100%{rotate:0deg}}
+@media(max-width:600px){.footballer{width:16px;height:32px;transform:translate(-50%,-58%)}.footballer.dir-east{transform:translate(-50%,-58%) scaleX(-1)}}
