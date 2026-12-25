@@ -920,7 +920,7 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .club-card-stars{display:flex;gap:2px;color:#5c655d;font:normal clamp(12px,1.4vw,17px) Arial,sans-serif;line-height:1}
 .club-card-stars i{font-style:normal}.club-card-stars i.lit{color:#f3d35c;text-shadow:0 1px 4px #f3d35c44}
 .club-card-league{width:100%;padding-top:6px;border-top:1px solid #ffffff20;color:#aab8ad;text-align:center;font:700 clamp(9px,1vw,12px) 'Barlow Condensed',sans-serif;letter-spacing:.4px}
-@media(orientation:portrait){body:has(.team-select-screen) #app,body:has(.team-select-screen) #screen{visibility:hidden!important}.landscape-lock{display:grid!important}}
+@media(orientation:portrait){#app{visibility:hidden!important}.landscape-lock{display:grid!important}}
 .landscape-lock{display:none;position:fixed;inset:0;z-index:9999;place-items:center;background:#0b100d;color:#d8f36a}
 .landscape-lock svg{width:76px;height:76px;opacity:.9}
 @media(orientation:portrait){.landscape-lock{display:grid}}
