@@ -1035,3 +1035,12 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @keyframes cinema-dive{to{left:57%;transform:translate(-50%,-50%) scale(2.05) rotate(70deg)}}
 @keyframes cinema-ball-roll{0%{left:58%;top:70%;transform:translate(-50%,-50%) rotate(0) scale(1)}100%{left:86%;top:76%;transform:translate(-50%,-50%) rotate(620deg) scale(.65)}}
 @media(max-width:600px){.cinema-player.footballer{width:40px!important;height:72px!important;transform:translate(-50%,-50%) scale(1.8)!important}.cinema-defender{transform:translate(-50%,-50%) scale(1.8)!important}}
+
+
+/* Fix click interception: decorative menu sheen must never sit above buttons */
+.mode-card:before{pointer-events:none!important}
+.mode-card:not(.locked){pointer-events:auto;touch-action:manipulation;position:relative;z-index:1}
+.mode-card:not(.locked)>*{pointer-events:none}
+.mode-card:not(.locked){-webkit-tap-highlight-color:transparent}
+.trailer-launch{background:transparent;border:1px solid #46504c;color:#c9d2ca;padding:8px 10px;border-radius:4px;font:800 9px Arial;letter-spacing:1px;cursor:pointer;touch-action:manipulation}
+.trailer-launch:active{border-color:#d8f36a;color:#d8f36a}
