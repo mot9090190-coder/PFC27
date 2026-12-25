@@ -497,3 +497,27 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .footballer .sleeve-left{left:1px}.footballer .sleeve-right{right:1px}
 .footballer.is-running .sprite-head,.footballer.is-sprinting .sprite-head{animation:player-head-bob .28s ease-in-out infinite alternate}
 @keyframes player-head-bob{from{transform:translateY(0)}to{transform:translateY(-1px)}}
+
+/* Season-specific player appearance: hair silhouettes, facial hair and body proportions. */
+.footballer .sprite-hair{left:4px;top:-1px;width:10px;height:4px;box-shadow:0 2px var(--hair)}
+.footballer[data-hair="0"] .sprite-hair{left:5px;top:0;width:8px;height:2px;box-shadow:none}
+.footballer[data-hair="1"] .sprite-hair{left:4px;top:-1px;width:10px;height:4px;box-shadow:0 2px var(--hair),0 4px var(--hair)}
+.footballer[data-hair="2"] .sprite-hair{left:4px;top:-2px;width:10px;height:5px;box-shadow:0 2px var(--hair),-1px 4px var(--hair),1px 4px var(--hair)}
+.footballer[data-hair="3"] .sprite-hair{left:5px;top:-1px;width:8px;height:3px;box-shadow:0 2px var(--hair)}
+.footballer[data-hair="4"] .sprite-hair{left:4px;top:-2px;width:10px;height:5px;box-shadow:0 2px var(--hair),0 4px var(--hair)}
+.footballer[data-hair="5"] .sprite-hair{left:3px;top:0;width:12px;height:3px;box-shadow:0 2px var(--hair)}
+.footballer[data-hair="6"] .sprite-hair{left:4px;top:-2px;width:10px;height:5px;box-shadow:0 2px var(--hair),-1px 4px var(--hair),1px 4px var(--hair)}
+.footballer[data-hair="7"] .sprite-hair{left:4px;top:-1px;width:10px;height:4px;box-shadow:0 2px var(--hair),-1px 4px var(--hair),1px 4px var(--hair)}
+.footballer .sprite-beard{display:none;position:absolute;z-index:7;left:5px;top:6px;width:8px;height:3px;background:var(--hair);clip-path:polygon(0 0,100% 0,85% 75%,50% 100%,15% 75%)}
+.footballer[data-beard="1"] .sprite-beard{display:block;left:6px;width:6px;height:2px;top:7px}
+.footballer[data-beard="2"] .sprite-beard{display:block;height:4px;top:6px;box-shadow:0 1px var(--hair)}
+.footballer[data-beard="3"] .sprite-beard{display:block;left:4px;width:10px;height:3px;top:6px}
+.footballer[data-build="0"] .sprite-body{left:4px;width:10px}
+.footballer[data-build="1"] .sprite-body{left:2px;width:14px}
+.footballer[data-build="1"] .sprite-arm{width:4px;height:10px}
+.footballer[data-build="2"] .sprite-body{left:2px;width:14px;height:12px}
+.footballer[data-build="2"] .sprite-leg{width:6px}
+.footballer[data-kit-detail="hoops"] .sprite-body{background-image:repeating-linear-gradient(0deg,transparent 0 3px,#fff8 3px 5px)}
+.footballer[data-kit-detail="center"] .sprite-body{background-image:linear-gradient(90deg,transparent 42%,#fff8 42% 58%,transparent 58%)}
+.footballer[data-kit-detail="sash"] .sprite-body{background-image:linear-gradient(135deg,transparent 38%,#fff8 39% 55%,transparent 56%)}
+.footballer[data-kit-detail="stripe"] .sprite-body{background-image:linear-gradient(90deg,transparent 42%,#fff8 42% 58%,transparent 58%)}
