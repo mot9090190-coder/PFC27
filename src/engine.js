@@ -1,10 +1,11 @@
 // PFC27 original match simulation core.
 export class FootballMatch {
-  constructor({ duration = 300, difficulty = 1, home = 'Home', away = 'Away', fuzMode = false, multiplayer = false } = {}) {
+  constructor({ duration = 300, difficulty = 1, home = 'Home', away = 'Away', fuzMode = false, multiplayer = false, formation = '4-3-3' } = {}) {
     this.duration = duration;
     this.difficulty = difficulty;
     this.fuzMode = Boolean(fuzMode);
     this.multiplayer = Boolean(multiplayer);
+    this.formation = formation;
     this.teams = [home, away];
     this.clock = 0;
     this.score = [0, 0];
@@ -15,7 +16,13 @@ export class FootballMatch {
     this.aiClock = 0;
     this.passTarget = null;
     this.shotCooldown = 0;
-    this.shape = [[8,50],[23,18],[23,39],[23,61],[23,82],[40,28],[40,50],[40,72],[62,18],[62,50],[62,82]];
+    const formations = {
+      '4-3-3': [[8,50],[23,18],[23,39],[23,61],[23,82],[40,28],[40,50],[40,72],[62,18],[62,50],[62,82]],
+      '4-4-2': [[8,50],[23,15],[23,38],[23,62],[23,85],[43,15],[43,38],[43,62],[43,85],[68,36],[68,64]],
+      '3-5-2': [[8,50],[24,20],[24,50],[24,80],[43,10],[43,30],[43,50],[43,70],[43,90],[68,38],[68,62]],
+      '4-2-3-1': [[8,50],[23,15],[23,38],[23,62],[23,85],[39,36],[39,64],[59,18],[61,50],[59,82],[77,50]]
+    };
+    this.shape = formations[formation] || formations['4-3-3'];
     for (let team = 0; team < 2; team++) {
       this.shape.forEach(([x,y], index) => this.players.push({
         id: team * 11 + index, team, index,
