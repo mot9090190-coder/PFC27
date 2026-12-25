@@ -9,7 +9,7 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
  const countryByCode={...COUNTRY_NAMES};
  const leagues=leagueCatalog.filter(l=>!l.id.startsWith('fc27-'));
  const seasonClubList=[...new Set((availableClubs||Object.values(importedSeasonClubs?.[season]||{}).flat()).filter(Boolean))];
- const countries=[...new Set(leagues.map(l=>l.country&&l.country!=='INT'?l.country:'INT'))].sort((a,b)=>(countryByCode[a]||a).localeCompare(countryByCode[b]||b,'ru'));
+ const countries=[...new Set([...leagues.map(l=>l.country&&l.country!=='INT'?l.country:'INT'),'INT'])].sort((a,b)=>(countryByCode[a]||a).localeCompare(countryByCode[b]||b,'ru'));
  const picks={home:state.home||'Manchester City',away:state.away||'Arsenal'};
  const filters={home:'ENG',away:'ENG'};
  let started=false;const userPicked=new Set();
