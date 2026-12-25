@@ -175,18 +175,18 @@ export const season2026_27 = {
     ] }
   ]
 };
-export function getClubSquad(name) {
-  return season2026_27.clubs.find(club => club.name === name) || null;
+export function getClubSquad(name, database = season2026_27) {
+  return database.clubs.find(club => club.name === name) || null;
 }
-export function getStartingXI(name) {
-  const club = getClubSquad(name);
+export function getStartingXI(name, database = season2026_27) {
+  const club = getClubSquad(name, database);
   if (!club) return [];
   const preferred = ['GK','DEF','DEF','DEF','DEF','MID','MID','MID','FWD','FWD','FWD'];
   const used = new Set();
   return preferred.map(group => {
-    const player = club.players.find(p => p.group === group && !used.has(p.number));
+    const player = club.players.find(p => p.group === group && !used.has(p.name));
     if (!player) return null;
-    used.add(player.number);
+    used.add(player.name);
     return player;
   }).filter(Boolean);
 }
@@ -211,12 +211,12 @@ export function validateSeasonDatabase(database = season2026_27) {
     const numbers = new Set();
     const counts = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
     for (const player of club.players || []) {
-      if (!Number.isInteger(player.number) || player.number < 1 || player.number > 99) {
+      if (player.number !== null && (!Number.isInteger(player.number) || player.number < 1 || player.number > 99)) {
         issues.push(`${club.name}: invalid shirt number for ${player.name || '(unnamed player)'}`);
-      } else if (numbers.has(player.number)) {
+      } else if (player.number !== null && numbers.has(player.number)) {
         issues.push(`${club.name}: duplicate shirt number ${player.number}`);
       }
-      numbers.add(player.number);
+      if (player.number !== null) numbers.add(player.number);
       if (!player.name || !player.name.trim()) issues.push(`${club.name}: player with empty name`);
       if (!allowedGroups.has(player.group)) issues.push(`${club.name}: invalid position group for ${player.name || player.number}`);
       else counts[player.group]++;
