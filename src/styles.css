@@ -903,4 +903,4 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
  image-rendering:pixelated;overflow:visible;
  filter:drop-shadow(0 2px 1px #07100899);
 }
-@media(max-width:600px){.footballer{width:34px!important;height:62px!important;background-size:136px 62px!important}}
+
