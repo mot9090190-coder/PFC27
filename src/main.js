@@ -59,64 +59,101 @@ function onlineSetup(){
 }
 function editor(){shell('PLAYER EDITOR',`<div class="panel"><div class="editor-preview"><div class="pixel-player" id="avatar" style="--kit:${state.player.kit}"><i class="head"></i><i class="shirt"></i><i class="shorts"></i><i class="legs"></i></div></div><div class="form-grid"><label class="field">ИМЯ ФУТБОЛИСТА<input id="pname" value="${state.player.name}" maxlength="24"></label><label class="field">ПОЗИЦИЯ<select id="position">${['GK','LB','CB','RB','CDM','CM','CAM','LM','RM','LW','RW','ST'].map(x=>`<option ${x===state.player.position?'selected':''}>${x}</option>`).join('')}</select></label><label class="field">ЦВЕТ ФОРМЫ<select id="kit"><option value="#bd3038">Red</option><option value="#263c91">Blue</option><option value="#e8e5d9">White</option><option value="#20242b">Black</option><option value="#e0c63e">Yellow</option></select></label><label class="field">РОСТ<input id="height" type="number" min="150" max="210" value="${state.player.height}"></label></div><button class="action" id="save">SAVE PLAYER</button><p class="note" id="save-note">Базовый редактор. Модульные лица, причёски, телосложение, рукава, бутсы и расширенные наборы деталей добавляются следующими этапами.</p></div><h3 class="page-title">PLAYER ATTRIBUTES</h3><div class="stat-list">${['Ловкость','Баланс','Реакция','Контроль','Дриблинг','Собранность','Ускорение','Скорость рывка','Атакующая позиция','Завершение','Сила удара','Дальние удары','Удары с лёта','Пенальти','Видение паса','Навесы','Точность штрафного','Короткий пас','Длинный пас','Подкрутка','Прыжки','Сила','Выносливость','Агрессия','Перехваты','Игра головой','Чтение в защите','Отбор','Подкат'].map((s,i)=>`<div class="stat">${s}<b>${[78,75,77,80,76,74,82,80,72,74,77,68,66,70,73,69,65,78,72,71,74,73,80,66,62,70,68,71,69][i]}</b></div>`).join('')}</div>`);const kit=document.querySelector('#kit');kit.value=state.player.kit;kit.onchange=()=>{state.player.kit=kit.value;document.querySelector('#avatar').style.setProperty('--kit',kit.value)};document.querySelector('#save').onclick=()=>{state.player.name=document.querySelector('#pname').value||'New Player';state.player.position=document.querySelector('#position').value;state.player.height=Number(document.querySelector('#height').value)||180;document.querySelector('#save-note').textContent='Игрок сохранён в текущей сессии: '+state.player.name+' · '+state.player.position;};}
 function setup(){
- shell('MATCH SETUP',`<div class="panel"><div class="form-grid">
- <label class="field">ЛИГА<select id="league">${leagueCatalog.map(l=>`<option value="${l.id}" ${l.id===state.league?'selected':''}>${l.name} — ${l.competition}</option>`).join('')}</select></label>
- <label class="field">СЕЗОН<select id="season"><option value="2026/27">2026/27</option><option value="2016/17">2016/17</option><option value="2007/08">2007/08</option></select></label>
- <label class="field">HOME TEAM<select id="home"></select></label><label class="field">AWAY TEAM<select id="away"></select></label>
- <label class="field">DIFFICULTY<select id="difficulty"><option value="0">Casual</option><option value="1" selected>Balanced</option><option value="2">Competitive</option><option value="3">Hard</option></select></label>
- <label class="field">FORMATION<select id="formation"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label>
- <label class="field">MATCH LENGTH<select id="match-length"><option value="360">6 minutes</option><option value="600">10 minutes</option><option value="720">12 minutes</option></select></label>
- <label class="field">WEATHER<select id="weather"><option>Clear</option><option>Rain</option><option>Cloudy</option></select></label>
- </div><div class="lineup-editor"><div class="lineup-head"><h3>СТАРТОВЫЙ СОСТАВ</h3><span>11 игроков · выбери порядок выхода</span></div><div class="lineup-team-tabs"><button type="button" class="lineup-tab active" data-lineup-team="home">ДОМА</button><button type="button" class="lineup-tab" data-lineup-team="away">ГОСТИ</button></div><div id="lineup-slots" class="lineup-slots"></div><p class="note">Можно менять игроков местами перед матчем. Доступные футболисты зависят от выбранного сезона и клуба.</p></div><button class="action" id="kickoff">KICK OFF →</button><p class="note" id="league-note">14 лиг доступны для выбора. Исторические составы загружены для клубов из доступных архивов 2007/08 и 2016/17; составы 2026/27 включают проверенные источники по мере покрытия.</p></div>`);
- const league=document.querySelector('#league'),season=document.querySelector('#season'),homeSelect=document.querySelector('#home'),awaySelect=document.querySelector('#away');
- season.value=state.season;
- function fillClubs(){
-  state.league=league.value;state.season=season.value;
-  const importedClubs=importedSeasonClubs[state.season]?.[state.league];
-  const clubs=importedClubs?.length ? importedClubs : clubsForSeason(state.league,state.season);
-  const priorHome=state.home,priorAway=state.away;
-  const options=clubs.map(name=>`<option>${name}</option>`).join('');
-  homeSelect.innerHTML=options;awaySelect.innerHTML=options;
-  homeSelect.value=clubs.includes(priorHome)?priorHome:(clubs[0]||'');
-  awaySelect.value=clubs.includes(priorAway)&&priorAway!==homeSelect.value?priorAway:(clubs.find(x=>x!==homeSelect.value)||clubs[1]||'');
-  document.querySelector('#league-note').textContent=state.season==='2016/17'?'Сезон 2016/17: доступны исторические клубы и загруженные составы из архива.':state.season==='2007/08'?'Сезон 2007/08: список клубов и составы берутся из исторического архива там, где источник содержит данные.':'Сезон 2026/27: актуальные клубы и составы берутся из загруженной базы.';
- }
+ shell('ВЫБОР КОМАНД',`<div class="panel">
+ <label class="field season-picker">СЕЗОН<select id="season"><option value="2026/27">2026/27</option><option value="2016/17">2016/17</option><option value="2007/08">2007/08</option></select></label>
+ <div class="team-pickers">
+  <section class="team-picker" data-side="home"><div class="team-picker-head"><span>01 / ДОМАШНЯЯ КОМАНДА</span><b id="home-picked">Manchester City</b></div><div class="country-grid" id="home-countries"></div><div class="competition-row" id="home-comps"></div><div class="club-grid" id="home-clubs"></div></section>
+  <section class="team-picker" data-side="away"><div class="team-picker-head"><span>02 / ГОСТЕВАЯ КОМАНДА</span><b id="away-picked">Arsenal</b></div><div class="country-grid" id="away-countries"></div><div class="competition-row" id="away-comps"></div><div class="club-grid" id="away-clubs"></div></section>
+ </div>
+ <div class="form-grid">
+  <label class="field">СЛОЖНОСТЬ<select id="difficulty"><option value="0">Casual</option><option value="1" selected>Balanced</option><option value="2">Competitive</option><option value="3">Hard</option></select></label>
+  <label class="field">СХЕМА<select id="formation"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label>
+  <label class="field">ДЛИТЕЛЬНОСТЬ<select id="match-length"><option value="360">6 минут</option><option value="600">10 минут</option><option value="720">12 минут</option></select></label>
+  <label class="field">ПОГОДА<select id="weather"><option>Clear</option><option>Rain</option><option>Cloudy</option></select></label>
+ </div>
+ <div class="lineup-editor"><div class="lineup-head"><h3>СТАРТОВЫЙ СОСТАВ</h3><span>11 игроков · выбери порядок выхода</span></div><div class="lineup-team-tabs"><button type="button" class="lineup-tab active" data-lineup-team="home">ДОМА</button><button type="button" class="lineup-tab" data-lineup-team="away">ГОСТИ</button></div><div id="lineup-slots" class="lineup-slots"></div><p class="note">Команды выбираются независимо: можно поставить клубы из разных стран и лиг.</p></div>
+ <button class="action" id="kickoff">НАЧАТЬ МАТЧ →</button><p class="note" id="league-note">Выбери страну, затем соревнование и клуб. Составы берутся из выбранного сезона.</p>
+ </div>`);
+ const season=document.querySelector('#season');season.value=state.season;
+ const countryMeta={
+  ENG:['🇬🇧','Англия'],ESP:['🇪🇸','Испания'],GER:['🇩🇪','Германия'],ITA:['🇮🇹','Италия'],FRA:['🇫🇷','Франция'],TUR:['🇹🇷','Турция'],NED:['🇳🇱','Нидерланды'],RUS:['🇷🇺','Россия'],KAZ:['🇰🇿','Казахстан'],UKR:['🇺🇦','Украина'],CHN:['🇨🇳','Китай'],USA:['🇺🇸','США / Канада'],KSA:['🇸🇦','Саудовская Аравия'],BRA:['🇧🇷','Бразилия'],POR:['🇵🇹','Португалия'],BEL:['🇧🇪','Бельгия'],SCO:['🏴','Шотландия'],INT:['🌍','Другие страны']
+ };
+ const inferCountry=(league)=>{
+  if(league.country&&league.country!=='INT')return league.country;
+  const n=(league.name+' '+league.competition).toLowerCase();
+  const hints=[['portugal','POR'],['portuguese','POR'],['belgium','BEL'],['scotland','SCO'],['england','ENG'],['spain','ESP'],['germany','GER'],['italy','ITA'],['france','FRA'],['turkey','TUR'],['netherlands','NED'],['russia','RUS'],['kazakhstan','KAZ'],['ukraine','UKR'],['china','CHN'],['saudi','KSA'],['brazil','BRA']];
+  return hints.find(([word])=>n.includes(word))?.[1]||'INT';
+ };
+ const baseLeagueIds=new Set(leagueCatalog.filter(l=>!l.id.startsWith('fc27-')).map(l=>l.id));
+ const getCompetitions=()=>{
+  return leagueCatalog.map(l=>({...l,countryCode:inferCountry(l)})).filter(l=>{
+   if(season.value!=='2026/27'&&!baseLeagueIds.has(l.id))return false;
+   const clubs=season.value==='2026/27'?(importedSeasonClubs[season.value]?.[l.id]?.length?importedSeasonClubs[season.value][l.id]:l.clubs):clubsForSeason(l.id,season.value);
+   return clubs?.length>0;
+  });
+ };
+ const sides={
+  home:{country:'ENG',league:'eng',club:state.home||'Manchester City'},
+  away:{country:'ENG',league:'eng',club:state.away||'Arsenal'}
+ };
  let lineupTeam='home';
- function squadFor(club){
+ function clubList(league){
+  const imported=importedSeasonClubs[season.value]?.[league.id];
+  if(season.value==='2026/27'&&imported?.length)return imported;
+  return clubsForSeason(league.id,season.value);
+ }
+ function renderSide(side){
+  const s=sides[side],prefix=side+'-';
+  const leagues=getCompetitions();
+  const availableCountries=[...new Set(leagues.map(l=>l.countryCode))];
+  if(!availableCountries.includes(s.country))s.country=availableCountries[0]||'INT';
+  const countryEl=document.querySelector('#'+prefix+'countries');
+  countryEl.innerHTML=availableCountries.map(code=>{const meta=countryMeta[code]||countryMeta.INT;return '<button type="button" class="country-chip '+(s.country===code?'selected':'')+'" data-country="'+code+'"><span>'+meta[0]+'</span><b>'+meta[1]+'</b></button>';}).join('');
+  countryEl.querySelectorAll('[data-country]').forEach(btn=>btn.onclick=()=>{s.country=btn.dataset.country;const next=leagues.find(l=>l.countryCode===s.country);s.league=next?.id||'';renderSide(side);});
+  const countryLeagues=leagues.filter(l=>l.countryCode===s.country);
+  if(!countryLeagues.some(l=>l.id===s.league))s.league=countryLeagues[0]?.id||'';
+  const compEl=document.querySelector('#'+prefix+'comps');
+  compEl.innerHTML=countryLeagues.map(l=>'<button type="button" class="competition-chip '+(s.league===l.id?'selected':'')+'" data-league="'+l.id+'"><span>🏆</span>'+l.competition+'</button>').join('');
+  compEl.querySelectorAll('[data-league]').forEach(btn=>btn.onclick=()=>{s.league=btn.dataset.league;renderSide(side);});
+  const selectedLeague=countryLeagues.find(l=>l.id===s.league);
+  const clubs=selectedLeague?clubList(selectedLeague):[];
+  if(!clubs.includes(s.club))s.club=clubs[0]||'';
+  const clubEl=document.querySelector('#'+prefix+'clubs');
+  clubEl.innerHTML=clubs.map(name=>{const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();return '<button type="button" class="club-chip '+(s.club===name?'selected':'')+'" data-club="'+name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><span class="club-crest">'+initials+'</span><b>'+name+'</b></button>';}).join('');
+  clubEl.querySelectorAll('[data-club]').forEach(btn=>btn.onclick=()=>{s.club=btn.dataset.club;state[side]=s.club;renderSide(side);drawLineup();});
+  document.querySelector('#'+side+'-picked').textContent=s.club||'Клуб не выбран';
+  state[side]=s.club;
+ }
+ function rosterForSetup(club){
   const imported=importedRosters[state.season]?.[club];
   if(imported?.length)return [...imported].sort((a,b)=>({GK:0,DEF:1,MID:2,FWD:3}[a.group]??4)-({GK:0,DEF:1,MID:2,FWD:3}[b.group]??4));
-  if(state.season==='2026/27'){
-   const full=season2026_27.clubs.find(c=>c.name===club)?.players;
-   if(full?.length)return [...full].sort((a,b)=>({GK:0,DEF:1,MID:2,FWD:3}[a.group]??4)-({GK:0,DEF:1,MID:2,FWD:3}[b.group]??4));
-  }
+  if(state.season==='2026/27'){const full=season2026_27.clubs.find(c=>c.name===club)?.players;if(full?.length)return [...full];}
   return (state.season==='2016/17'?getStartingXI2016_17(club):getStartingXI(club)).map(p=>({...p,group:p.group||'SQUAD'}));
  }
  function drawLineup(){
-  const club=lineupTeam==='home'?homeSelect.value:awaySelect.value;
-  const roster=squadFor(club);
-  const fallbackXI=(state.season==='2016/17'?getStartingXI2016_17(club):getStartingXI(club));
+  const club=sides[lineupTeam].club,roster=rosterForSetup(club);
+  const fallbackXI=state.season==='2016/17'?getStartingXI2016_17(club):getStartingXI(club);
   const defaultXI=roster.length>=11?roster.slice(0,11):fallbackXI;
   const saved=state.lineups[state.season+'|'+club]||defaultXI;
   const slots=document.querySelector('#lineup-slots');
   slots.innerHTML=Array.from({length:11},(_,i)=>{
    const current=saved[i]||defaultXI[i]||roster[i];
-   return '<label class="lineup-slot"><span>'+String(i+1).padStart(2,'0')+'</span><select data-lineup-slot="'+i+'">'+roster.map(p=>'<option value="'+p.number+'|'+p.name.replace(/"/g,'&quot;')+'" '+(p.name===current?.name?'selected':'')+'>'+(p.number?'#'+p.number+' ':'')+p.name+'</option>').join('')+'</select></label>';
+   return '<label class="lineup-slot"><span>'+String(i+1).padStart(2,'0')+'</span><select data-lineup-slot="'+i+'">'+roster.map(p=>'<option value="'+(p.number||0)+'|'+p.name.replace(/"/g,'&quot;')+'" '+(p.name===current?.name?'selected':'')+'>'+(p.number?'#'+p.number+' ':'')+p.name+'</option>').join('')+'</select></label>';
   }).join('');
   slots.querySelectorAll('select').forEach(sel=>sel.onchange=()=>{
-   const picks=[...slots.querySelectorAll('select')].map(x=>{const [number,...name]=x.value.split('|');return {number:Number(number)||0,name:name.join('|'),group:roster.find(p=>p.name===name.join('|'))?.group||'SQUAD'};});
+   const picks=[...slots.querySelectorAll('select')].map(x=>{const [number,...name]=x.value.split('|');const full=roster.find(p=>p.name===name.join('|'));return {...(full||{}),number:Number(number)||0,name:name.join('|')};});
    const names=picks.map(p=>p.name);
    if(new Set(names).size!==names.length){document.querySelector('.lineup-editor .note').textContent='Один футболист не может занимать два места. Выбери другого игрока.';drawLineup();return;}
    state.lineups[state.season+'|'+club]=picks;document.querySelector('.lineup-editor .note').textContent='Состав сохранён: '+picks.length+' игроков.';
   });
  }
- document.querySelectorAll('[data-lineup-team]').forEach(b=>b.onclick=()=>{lineupTeam=b.dataset.lineupTeam;document.querySelectorAll('[data-lineup-team]').forEach(x=>x.classList.toggle('active',x===b));drawLineup();});
- homeSelect.onchange=()=>{state.home=homeSelect.value;drawLineup();};
- awaySelect.onchange=()=>{state.away=awaySelect.value;if(lineupTeam==='away')drawLineup();};
- league.onchange=()=>{fillClubs();drawLineup();};season.onchange=()=>{fillClubs();drawLineup();};fillClubs();drawLineup();
+ document.querySelectorAll('[data-lineup-team]').forEach(btn=>btn.onclick=()=>{lineupTeam=btn.dataset.lineupTeam;document.querySelectorAll('[data-lineup-team]').forEach(x=>x.classList.toggle('active',x===btn));drawLineup();});
+ season.onchange=()=>{state.season=season.value;renderSide('home');renderSide('away');drawLineup();document.querySelector('#league-note').textContent='Сезон '+state.season+': список соревнований и клубов обновлён.';};
+ renderSide('home');renderSide('away');drawLineup();
  document.querySelector('#kickoff').onclick=()=>{
-  state.home=homeSelect.value;state.away=awaySelect.value;state.season=season.value;
+  state.home=sides.home.club;state.away=sides.away.club;state.season=season.value;
   state.difficulty=Number(document.querySelector('#difficulty').value);state.matchDuration=Number(document.querySelector('#match-length').value);state.formation=document.querySelector('#formation').value;
-  if(state.home===state.away){alert('Выбери два разных клуба');return;}match();
+  if(!state.home||!state.away||state.home===state.away){alert('Выбери два разных клуба');return;}match();
  };
 }
 function settings(){
