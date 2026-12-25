@@ -337,13 +337,13 @@ function renderVoxelSheet(look,shirt,number,surname){
 function paintPixelFootballer(el){
  if(!el)return;
  const direction=el.dataset.direction||'north',view=({north:0,east:40,south:80,west:120})[direction]??0;
- const look={iconic:el.dataset.iconic||'',hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),hairHighlight:el.dataset.hairHighlight||'',beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0)};
+ const look={iconic:el.dataset.iconic||'',hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),hairHighlight:el.dataset.hairHighlight||'',beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),bodyType:Number(el.dataset.bodyType||el.dataset.build||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0)};
  const club=String(el.dataset.club||'').toLowerCase();
  const clubColors=[['barcelona','#a50044'],['real madrid','#f5f2e9'],['bayern','#dc052d'],['manchester city','#6cabdd'],['arsenal','#ef0107'],['liverpool','#c8102e'],['chelsea','#034694'],['manchester united','#da291c'],['juventus','#f0eee8'],['milan','#c51e32'],['inter','#164194'],['psg','#004170'],['dortmund','#fdee00'],['ajax','#d71920'],['tottenham','#f4f4f4']];
  const customShirt=el.style.getPropertyValue('--shirt').trim();
  const shirt=customShirt||clubColors.find(([name])=>club.includes(name))?.[1]||(el.classList.contains('team-away')?'#c9363e':'#28519a');
  const scale=Number.parseFloat(el.style.getPropertyValue('--sprite-scale'))||0.6;
- const signature=[direction,look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,look.iconic,shirt,el.dataset.number||'',el.dataset.surname||'',scale].join("|");
+ const signature=[direction,look.hair,look.hairTone,look.beard,look.skin,look.build,look.bodyType,look.face,look.style,look.hairLength,look.headShape,look.iconic,shirt,el.dataset.number||'',el.dataset.surname||'',scale].join("|");
  if(el.dataset.voxelSignature===signature)return;
  el.style.backgroundImage='url("'+renderVoxelSheet(look,shirt,el.dataset.number,el.dataset.surname)+'")';
  el.style.backgroundSize=(160*scale)+'px '+(72*scale)+'px';
