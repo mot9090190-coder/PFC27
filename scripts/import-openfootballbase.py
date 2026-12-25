@@ -78,6 +78,17 @@ def download_bytes(url):
     with urllib.request.urlopen(req, timeout=180) as response:
         return response.read()
 
+def as_int(value):
+    try: return int(float(value))
+    except (TypeError, ValueError): return None
+
+def download_page(url):
+    data = download_bytes(url)
+    for encoding in ("utf-8-sig", "cp1251"):
+        try: return data.decode(encoding)
+        except UnicodeDecodeError: pass
+    raise ValueError(f"Unsupported text encoding: {url}")
+
 def main():
     rosters = defaultdict(lambda: defaultdict(list))
     season_clubs = defaultdict(lambda: defaultdict(set))
@@ -515,9 +526,6 @@ def main():
             if "/26/" in url and url.lower().endswith("26.shtml") and key in team_names:
                 pages[url] = team_names[key]
         pages.setdefault(index_url, "Astana")
-        def as_int(value):
-            try: return int(float(value))
-            except (TypeError, ValueError): return None
         group_labels = [
             ("Вратари", "GK"), ("Защитники", "DEF"),
             ("Полузащитники", "MID"), ("Нападающие", "FWD"),
