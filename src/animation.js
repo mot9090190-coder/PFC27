@@ -1,5 +1,5 @@
-// PFC27 animation state controller. Procedural pixel-art body parts are animated in CSS.
-const spriteMarkup = '';
+// PFC27 animation state controller. Match players use pre-rendered, season-specific PNG sprite atlas artwork.
+const spriteMarkup = ''; // Player geometry is baked into PNG atlas; no DOM body parts.
 const ACTIONS = new Set(['kick', 'tackle', 'jump', 'pass', 'cross', 'dive', 'header', 'feint', 'fall']);
 const ACTIVE_ACTIONS = [...ACTIONS].map(name => 'action-' + name);
 const ACTION_CLIP_MAP = { kick:'shoot', tackle:'tackle', jump:'jump', pass:'pass', cross:'cross', dive:'keeper-dive', header:'header', fall:'land' };
