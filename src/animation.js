@@ -194,7 +194,8 @@ function renderVoxelSheet(look,shirt,number,surname){
    if(look.style%3===0){rect(v,10,35,20,1,shade(kit,1.25));}
    if(look.style%3===1){rect(v,10,29,2,11,white);rect(v,28,29,2,11,white);}
    if(look.style%3===2){rect(v,15,27,2,15,shade(kit,.72));rect(v,23,27,2,15,shade(kit,1.24));}
-   rect(v,11,28,3,3,gold);rect(v,26,28,3,2,white);\n   // player-specific chest number and finer club-kit detailing\n   const frontNumber=String(number||'').slice(0,2);if(frontNumber){for(let q=0;q<frontNumber.length;q++){const d=Number(frontNumber[q]);rect(v,17+q*3,33,2,4,d%2?white:gold);}}\n   if(look.style%2===0){rect(v,8,43,24,1,shade(kit,.55));}else{rect(v,8,43,24,1,shade(kit,1.28));}
+   rect(v,11,28,3,3,gold);rect(v,26,28,3,2,white);
+   // player-specific chest number and finer club-kit detailing\n   const frontNumber=String(number||'').slice(0,2);if(frontNumber){for(let q=0;q<frontNumber.length;q++){const d=Number(frontNumber[q]);rect(v,17+q*3,33,2,4,d%2?white:gold);}}\n   if(look.style%2===0){rect(v,8,43,24,1,shade(kit,.55));}else{rect(v,8,43,24,1,shade(kit,1.28));}
   }
   // neck and squared head
   if(side){box(v,18,19,7,8,skin);box(v,15,8,14,17,skin);rect(v,26,14,4,4,shade(skin,.78));}
