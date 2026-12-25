@@ -21,6 +21,31 @@ const ROLE_OPTIONS={
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rating=p=>Math.max(50,Math.min(99,Number(p.rating||p.overall||p.ovr||p.attributes?.overall)||Math.round((Number(p.pace||70)+Number(p.shooting||70)+Number(p.passing||70)+Number(p.dribbling||70)+Number(p.defending||60)+Number(p.physical||70))/6)));
+function positionOf(p){
+ const raw=String(p?.position||p?.pos||p?.role||p?.group||'').trim().toUpperCase().replace(/[ _]/g,'-');
+ if(['GK','G','GOALKEEPER','KEEPER'].includes(raw)||raw.includes('GOALKEEPER'))return'GK';
+ if(['LB','LWB','CB','RCB','LCB','RB','RWB','SW','DEF','DF'].includes(raw)||/DEFENDER|BACK|STOPPER/.test(raw))return raw==='LB'||raw==='LWB'||raw==='RB'||raw==='RWB'?raw:raw==='CB'||raw==='RCB'||raw==='LCB'?'CB':'CB';
+ if(['CDM','DM','CM','CAM','AM','LM','RM','MF','MID'].includes(raw)||/MIDFIELD|PLAYMAKER/.test(raw))return raw==='DM'?'CDM':raw==='AM'?'CAM':raw==='MF'||raw==='MID'?'CM':raw;
+ if(['ST','CF','LW','RW','SS','FW','FWD'].includes(raw)||/FORWARD|STRIKER|WINGER/.test(raw))return raw==='CF'||raw==='FW'||raw==='FWD'?'ST':raw;
+ return 'CM';
+}
+function groupOf(p){
+ const raw=String(p?.group||'').toUpperCase();
+ if(['GK','G','GOALKEEPER'].includes(raw))return'GK';
+ const pos=positionOf(p);
+ if(pos==='GK')return'GK';
+ if(['LB','LWB','CB','RB','RWB','SW'].includes(pos)||['DEF','D'].includes(raw))return'DEF';
+ if(['ST','CF','LW','RW','SS'].includes(pos)||['FWD','F'].includes(raw))return'FWD';
+ return'MID';
+}
+function chooseStartingXI(players){
+ const pool=(Array.isArray(players)?players:[]).filter(p=>p&&p.name);
+ const used=new Set(),xi=[];
+ const take=group=>{const p=pool.filter(x=>!used.has(x)&&groupOf(x)===group).sort((a,b)=>rating(b)-rating(a))[0];if(p){used.add(p);xi.push({...p,position:positionOf(p)});}};
+ for(const group of ['GK','DEF','DEF','DEF','DEF','MID','MID','MID','FWD','FWD','FWD'])take(group);
+ for(const p of pool.slice().sort((a,b)=>rating(b)-rating(a))){if(xi.length>=11)break;if(!used.has(p)){used.add(p);xi.push({...p,position:positionOf(p)});}}
+ return xi.slice(0,11);
+}
 export function renderTactics({state,players,onStart,onBack}){
  const root=document.querySelector('#screen'),key=state.season+'|'+state.home;
  const savedLineup=state.lineups[key];
