@@ -71,3 +71,20 @@ test('AI match simulation keeps every player and ball coordinate finite', () => 
   assert.ok(Number.isFinite(match.ball.x));
   assert.ok(Number.isFinite(match.ball.y));
 });
+
+test('a central shot can travel to goal and update the score', () => {
+  const match = new FootballMatch();
+  const originalRandom = Math.random;
+  let calls = 0;
+  Math.random = () => (++calls === 1 ? 0.5 : 0.99);
+  try {
+    assert.equal(match.shoot(9, 1, false), true);
+    for (let i = 0; i < 60 && match.score[0] === 0 && match.phase === 'playing'; i++) {
+      match.step(0.05);
+    }
+    assert.equal(match.score[0], 1);
+    assert.ok(match.events.some(event => event.type === 'goal'));
+  } finally {
+    Math.random = originalRandom;
+  }
+});
