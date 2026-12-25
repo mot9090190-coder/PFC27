@@ -16,8 +16,9 @@ export function updateFootballerAnimation(el, dx, dy, dt, sprinting = false, has
   el.classList.toggle('is-idle', state === 'idle');
   el.classList.toggle('is-dribbling', hasBall && state !== 'idle');
   if (Math.abs(dx) + Math.abs(dy) > 0.001) {
-    // The pitch is viewed from above; slight lean communicates movement direction.
-    el.style.setProperty('--lean', Math.max(-9, Math.min(9, dx * .35)) + 'deg');
+    const facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? -90 : 90) : (dy < 0 ? 0 : 180);
+    el.style.setProperty('--facing', facing + 'deg');
+    el.style.setProperty('--lean', Math.max(-7, Math.min(7, dx * .18)) + 'deg');
   }
 }
 export function triggerFootballerAction(el, action = 'kick') {
