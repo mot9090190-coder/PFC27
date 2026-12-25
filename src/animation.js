@@ -232,7 +232,7 @@ export function createFootballerSprite(team, index = 0, player = null) {
  el.dataset.direction=team?'south':'north';
  const name=player?.name||player?.bio?.name||'';
  if(player?.number!=null)el.dataset.number=String(player.number);
- if(name){el.dataset.surname=name.split(/\\s+/).slice(-1)[0].replace(/[^a-zа-яё-]/gi,'').slice(0,9);el.title=(player?.number?'#'+player.number+' ':'')+name;}
+ if(name){el.dataset.surname=name.trim().split(/\s+/).slice(-1)[0].replace(/[^a-zа-яё-]/gi,'').slice(0,9);el.title=(player?.number?'#'+player.number+' ':'')+name;}
  applyFootballerAppearance(el,player);
  paintPixelFootballer(el);
  return el;
