@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { FootballMatch } from '../src/engine.js';
 import { season2026_27, getStartingXI, validateSeasonDatabase } from '../src/data/season-2026-27.js';
 import { season2025_26, getStartingXI2025_26, validateSeason2025_26 } from '../src/data/season-2025-26.js';
+import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from '../src/data/season-2016-17.js';
+import { leagueCatalog, clubsForSeason } from '../src/data/leagues.js';
 
 test('creates two complete teams and starts with a kickoff owner', () => {
   const match = new FootballMatch();
@@ -111,4 +113,43 @@ test('2025/26 historical roster pack passes validation and provides starting XIs
     assert.equal(xi.length, 11, club.name + ' must provide a full starting XI');
     assert.equal(new Set(xi.map(player => player.name)).size, 11);
   }
+});
+
+
+test('2016/17 historical pack validates and forms starting XIs', () => {
+  const validation = validateSeason2016_17(season2016_17);
+  assert.equal(validation.valid, true, validation.issues.join('; '));
+  assert.equal(season2016_17.clubs.length, 6);
+  for (const club of season2016_17.clubs) {
+    assert.equal(getStartingXI2016_17(club.name).length, 11, club.name);
+  }
+});
+
+test('league catalogue includes all requested regions and historical club lists', () => {
+  assert.equal(leagueCatalog.length, 14);
+  for (const id of ['eng','esp','ger','ita','fra','tur','ned','rus','kaz','ukr','chn','mls','ksa','bra']) {
+    assert.ok(clubsForSeason(id,'2026/27').length >= 6, id);
+    assert.ok(clubsForSeason(id,'2016/17').length >= 6, id);
+  }
+});
+
+test('FUZ mode enables the elite-team ruleset', () => {
+  const match = new FootballMatch({ fuzMode: true });
+  assert.equal(match.fuzMode, true);
+  const player = match.players[9];
+  const startX = player.x;
+  match.movePlayer(player.id, 1, 0, true, 0.1);
+  assert.ok(player.x > startX);
+});
+
+test('multiplayer mode lets the away player be controlled by the remote side', () => {
+  const match = new FootballMatch({ multiplayer: true });
+  const away = match.players[20];
+  const startX = away.x;
+  match.movePlayerForTeam(away.id, -1, 0, false, 0.1, 1);
+  assert.ok(away.x < startX);
+  match.giveBall(away.id);
+  const carrierX = away.x;
+  match.step(0.05);
+  assert.equal(away.x, carrierX, 'away carrier is not replaced by single-player AI');
 });
