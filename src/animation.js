@@ -1,5 +1,5 @@
 // PFC27 animation state controller. Procedural pixel-art body parts are animated in CSS.
-const spriteMarkup = '<canvas class="sprite-art" width="32" height="48" aria-hidden="true"></canvas>';
+const spriteMarkup = '<canvas class="sprite-art" width="64" height="96" aria-hidden="true"></canvas>';
 const ACTIONS = new Set(['kick', 'tackle', 'jump', 'pass', 'cross', 'dive', 'header', 'feint', 'fall']);
 const ACTIVE_ACTIONS = [...ACTIONS].map(name => 'action-' + name);
 const ACTION_CLIP_MAP = { kick:'shoot', tackle:'tackle', jump:'jump', pass:'pass', cross:'cross', dive:'keeper-dive', header:'header', fall:'land' };
@@ -106,14 +106,16 @@ function paintPixelFootballer(el){
  const canvas=el?.querySelector('.sprite-art'); if(!canvas)return;
  if(el.dataset.artSignature && el.dataset.artDirty!=='1')return;
  const c=canvas.getContext('2d'); if(!c)return;
- c.clearRect(0,0,32,48);
+ c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,64,96); c.imageSmoothingEnabled=false; c.scale(2,2);
+ const direction=el.dataset.direction||'north';
+ if(direction==='east'){c.translate(5,0);c.scale(.72,1);} else if(direction==='west'){c.translate(27,0);c.scale(-.72,1);}
  const d=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
  const skin=el.style.getPropertyValue('--skin')||'#c68c68';
  const hair=el.style.getPropertyValue('--hair')||'#28221f';
  const shirt=getComputedStyle(el).getPropertyValue('--shirt').trim()||'#eee9d9';
  const away=el.classList.contains('team-away');
  const shorts=away?'#eee9d9':'#27334a';
- const signature=[shirt,skin,hair,shorts,el.dataset.number,el.dataset.hair,el.dataset.beard,el.dataset.build,el.dataset.face,el.dataset.kitDetail].join('|');
+ const signature=[shirt,skin,hair,shorts,el.dataset.number,el.dataset.hair,el.dataset.beard,el.dataset.build,el.dataset.face,el.dataset.kitDetail,direction].join('|');
  if(el.dataset.artSignature===signature)return;
  const boot='#17191d',sock=away?'#d7d6ce':'#f0eee4';
  const hairStyle=Number(el.dataset.hair)||0, beard=Number(el.dataset.beard)||0;
@@ -141,13 +143,15 @@ function paintPixelFootballer(el){
  d(6,20,2,3,'#e9e4d8');d(24,20,2,3,'#e9e4d8');
  // Neck, ears and shaped head.
  d(14,10,4,5,skin); d(10,4,12,10,skin); d(9,7,2,4,skin); d(21,7,2,4,skin);
- // Face shadows, eyes, brows and nose.
- d(12,8,2,1,'#332720'); d(18,8,2,1,'#332720');
- d(13,9,1,1,'#171717'); d(18,9,1,1,'#171717');
- d(15,10,2,2,'#9d674d'); d(13,12,6,1,'#754638');
- if(face===1){d(11,6,2,2,'#d99e7b');}
- if(face===2){d(10,9,2,2,'#87583f');d(20,9,2,2,'#87583f');}
- if(beard>0){d(11,11,10,3,hair);d(12,13,8,1,hair);if(beard===2)d(13,14,6,2,hair);}
+ // Face details are visible only from the front and profile angles.
+ if(direction!=='south'){
+  d(12,8,2,1,'#332720'); d(18,8,2,1,'#332720');
+  d(13,9,1,1,'#171717'); d(18,9,1,1,'#171717');
+  d(15,10,2,2,'#9d674d'); d(13,12,6,1,'#754638');
+  if(face===1){d(11,6,2,2,'#d99e7b');}
+  if(face===2){d(10,9,2,2,'#87583f');d(20,9,2,2,'#87583f');}
+  if(beard>0){d(11,11,10,3,hair);d(12,13,8,1,hair);if(beard===2)d(13,14,6,2,hair);}
+ }
  // Individual hairstyles.
  if(hairStyle===0){d(10,3,12,3,hair);d(9,5,3,3,hair);d(20,5,3,2,hair);}
  else if(hairStyle===1){d(10,2,12,4,hair);d(9,4,3,5,hair);d(20,4,3,4,hair);d(12,1,8,2,hair);}
@@ -157,8 +161,13 @@ function paintPixelFootballer(el){
  else if(hairStyle===5){d(10,1,12,4,hair);d(9,4,3,4,hair);d(20,4,3,4,hair);d(12,0,8,2,hair);}
  else if(hairStyle===6){d(10,2,12,5,hair);d(9,5,3,3,hair);d(20,5,3,3,hair);d(12,1,8,2,hair);}
  else {d(10,2,12,4,hair);d(9,4,3,5,hair);d(20,4,3,5,hair);d(11,1,10,2,hair);d(12,6,8,2,hair);}
- // Shirt number and small sleeve trim.
- if(el.dataset.number){c.fillStyle=away?'#222':'#242424';c.font='bold 5px Arial';c.textAlign='center';c.fillText(String(el.dataset.number).slice(0,2),16,22);}
+ // Shirt marks and readable rear identity, matching the four-view reference sheets.
+ if(el.dataset.number){c.fillStyle=direction==='south'?'#f5df64':(away?'#222':'#f5f1df');c.font='bold 5px Arial';c.textAlign='center';c.fillText(String(el.dataset.number).slice(0,2),16,direction==='south'?36:22);}
+ if(direction==='south'){
+  d(10,15,12,1,'#ffffff22');
+  const surname=(el.dataset.surname||'').toUpperCase().slice(0,9);
+  if(surname){c.fillStyle='#f8e66b';c.font='bold 3px Arial';c.textAlign='center';c.fillText(surname,16,19);}
+ }
  el.dataset.artSignature=signature;
  el.dataset.artDirty='0';
 }
@@ -220,12 +229,12 @@ export function createFootballerSprite(team, index = 0, player = null) {
  el.className='footballer '+(team?'team-away':'team-home')+' is-idle';
  el.innerHTML=spriteMarkup;
  el.dataset.playerIndex=String(index);
+ el.dataset.direction=team?'south':'north';
+ const name=player?.name||player?.bio?.name||'';
+ if(player?.number!=null)el.dataset.number=String(player.number);
+ if(name){el.dataset.surname=name.split(/\\s+/).slice(-1)[0].replace(/[^a-zа-яё-]/gi,'').slice(0,9);el.title=(player?.number?'#'+player.number+' ':'')+name;}
  applyFootballerAppearance(el,player);
  paintPixelFootballer(el);
- const name=player?.name||player?.bio?.name||'';
- el.dataset.direction=team?'south':'north';
- if(player?.number!=null)el.dataset.number=String(player.number);
- if(name)el.title=(player?.number?'#'+player.number+' ':'')+name;
  return el;
 }
 export function updateFootballerAnimation(el, dx, dy, dt, sprinting = false, hasBall = false) {
