@@ -12,6 +12,16 @@ The importer keeps source season and source dataset explicit. Missing shirt numb
 
 SoFIFA documents a partner API for league, team and squad data at https://sofifa.com/document. The API returned HTTP 403 from the automated import runner, so it is **not** treated as a successfully imported source and no SoFIFA data is claimed in the generated roster. The FC27 snapshot dated 12 September 2026 is used instead because it is the newer season-matched database available to the importer.
 
+## Verified generated coverage
+
+| Season | Club-season entries | Player-season entries |
+|---|---:|---:|
+| 2007/08 | 275 | 9,206 |
+| 2016/17 | 297 | 10,525 |
+| 2026/27 | 215 | 5,984 |
+
+The 2026/27 pack currently has verified squads in 13 competitions. Kazakhstan contributes all 16 Premier League clubs and 413 player entries. Current gaps: Russia has no 2026/27 roster pack; Ukraine currently has 2 clubs / 71 players, and Brazil 1 club / 26 players. Club catalogues may contain more clubs than the verified roster pack.
+
 ## Coverage caveats
 
 The FC27 player database contains the licensed competitions represented in the game, not every real-world 2026/27 domestic league. Kazakhstan remains sourced from KAZ-Football. Russia and any other absent competitions require separate current squad sources. The importer counts a club as having a usable squad only when at least 12 distinct players with position data are present.
