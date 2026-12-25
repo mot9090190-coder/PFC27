@@ -74,11 +74,38 @@ const HAIR_TONES=['#201a18','#35251e','#6b482c','#17191d','#a47b45','#4a3025','#
 const NAMED_SEASON_LOOKS = {
  '2007/08': {
   messi:{hair:2,beard:0,skin:1,build:0,style:1}, ronaldo:{hair:4,beard:0,skin:0,build:1,style:2},
-  neymar:{hair:2,beard:0,skin:1,build:0,style:3}
+  neymar:{hair:2,beard:0,skin:1,build:0,style:3},
+  ronaldinho:{hair:5,hairTone:0,beard:0,skin:2,build:0,style:4},
+  kaka:{hair:3,hairTone:1,beard:0,skin:0,build:1,style:0},
+  beckham:{hair:4,hairTone:5,beard:0,skin:0,build:1,style:2},
+  rooney:{hair:1,hairTone:0,beard:0,skin:0,build:2,style:0},
+  henry:{hair:2,hairTone:0,beard:0,skin:2,build:1,style:1},
+  drogba:{hair:7,hairTone:0,beard:0,skin:2,build:2,style:0},
+  torres:{hair:4,hairTone:5,beard:0,skin:0,build:1,style:0},
+  gerrard:{hair:3,hairTone:1,beard:0,skin:0,build:1,style:0},
+  lampard:{hair:3,hairTone:1,beard:0,skin:0,build:2,style:0},
+  xavi:{hair:3,hairTone:1,beard:0,skin:0,build:0,style:0},
+  iniesta:{hair:1,hairTone:1,beard:0,skin:0,build:0,style:0},
+  puyol:{hair:5,hairTone:1,beard:1,skin:0,build:1,style:4},
+  zlatan:{hair:5,hairTone:0,beard:1,skin:0,build:2,style:4},
+  robben:{hair:1,hairTone:1,beard:0,skin:0,build:1,style:0},
+  ribery:{hair:1,hairTone:1,beard:0,skin:0,build:1,style:0},
+  buffon:{hair:1,hairTone:0,beard:0,skin:0,build:2,style:0}
  },
  '2016/17': {
   messi:{hair:2,beard:2,skin:1,build:0,style:1}, ronaldo:{hair:1,beard:0,skin:0,build:1,style:0},
-  neymar:{hair:6,beard:1,skin:1,build:0,style:4}
+  neymar:{hair:6,beard:1,skin:1,build:0,style:4},
+  suarez:{hair:3,hairTone:1,beard:0,skin:1,build:2,style:0},
+  bale:{hair:5,hairTone:1,beard:1,skin:0,build:1,style:4},
+  ramos:{hair:5,hairTone:1,beard:1,skin:0,build:1,style:4},
+  iniesta:{hair:1,hairTone:1,beard:0,skin:0,build:0,style:0},
+  dybala:{hair:3,hairTone:1,beard:0,skin:0,build:0,style:0},
+  pogba:{hair:7,hairTone:0,beard:0,skin:2,build:1,style:3},
+  hazard:{hair:3,hairTone:1,beard:0,skin:0,build:0,style:0},
+  ozil:{hair:3,hairTone:0,beard:1,skin:1,build:0,style:0},
+  alexis:{hair:3,hairTone:0,beard:1,skin:1,build:1,style:0},
+  aubameyang:{hair:6,hairTone:0,beard:0,skin:2,build:1,style:3},
+  griezmann:{hair:5,hairTone:5,beard:1,skin:0,build:0,style:4}
  },
  '2026/27': {
   messi:{hair:1,beard:2,skin:1,build:0,style:0}, ronaldo:{hair:1,beard:0,skin:0,build:1,style:0},
