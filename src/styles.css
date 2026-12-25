@@ -79,3 +79,12 @@
 @keyframes player-fall{0%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}65%{transform:translate(-50%,-58%) rotate(calc(var(--facing,0deg) + 78deg))}100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}}
 @keyframes player-dive-v2{0%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}60%{transform:translate(-50%,-58%) rotate(calc(var(--facing,0deg) + 82deg))}100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}}
 @keyframes player-jump-v2{0%,100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg));filter:brightness(1)}45%{transform:translate(-50%,-72%) rotate(var(--facing,0deg));filter:brightness(1.18)}}
+
+
+/* Root action clips let the animation controller cleanly return to locomotion. */
+.footballer.action-kick{animation:player-action-kick .34s ease-out}
+.footballer.action-pass{animation:player-action-pass .26s ease-out}
+.footballer.action-cross{animation:player-action-cross .42s ease-out}
+@keyframes player-action-kick{0%,100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}35%{transform:translate(-50%,-58%) rotate(calc(var(--facing,0deg) - 8deg))}65%{transform:translate(-50%,-58%) rotate(calc(var(--facing,0deg) + 8deg))}}
+@keyframes player-action-pass{0%,100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}45%{transform:translate(-50%,-60%) rotate(calc(var(--facing,0deg) - 5deg))}}
+@keyframes player-action-cross{0%,100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}45%{transform:translate(-50%,-61%) rotate(calc(var(--facing,0deg) - 10deg))}}
