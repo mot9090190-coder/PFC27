@@ -925,3 +925,5 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .landscape-lock svg{width:76px;height:76px;opacity:.9}
 @media(orientation:portrait){.landscape-lock{display:grid}}
 @media(orientation:landscape) and (max-height:520px){.team-select-screen{padding:8px;gap:8px}.team-select-side{padding:8px;gap:7px}.club-carousel{gap:6px}.club-team-card{flex-basis:clamp(112px,15vw,170px);min-height:130px;padding:7px 5px}.club-crest-art{width:42px;height:47px}}
+
+.club-crest-image{display:block;width:clamp(48px,6.8vw,82px);height:clamp(48px,6.8vw,82px);object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 5px 9px #0008)}.club-crest-missing{display:block;width:clamp(48px,6.8vw,82px);height:clamp(48px,6.8vw,82px);flex:0 0 auto}
