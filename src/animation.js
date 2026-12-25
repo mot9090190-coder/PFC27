@@ -109,11 +109,13 @@ function paintPixelFootballer(el){
  if(el.dataset.modelSignature===signature)return;
  model.dataset.direction=direction;
  model.dataset.build=el.dataset.build||'0';
- model.dataset.hair=el.dataset.hairStyle||'0';
+ model.dataset.hair=el.dataset.hair||'0';
+ model.dataset.hairLength=el.dataset.hairLength||'0';
  model.dataset.beard=el.dataset.beard||'0';
  model.dataset.face=el.dataset.face||'0';
  model.dataset.body=el.dataset.bodyType||'0';
  model.dataset.head=el.dataset.headShape||'0';
+ model.dataset.face=el.dataset.face||'0';
  model.dataset.kit=el.dataset.kitDetail||'plain';
  model.dataset.back=direction==='south'?'true':'false';
  const shirt=getComputedStyle(el).getPropertyValue('--shirt').trim()||'#eee9d9';
