@@ -1,5 +1,5 @@
 // PFC27 animation state controller. Procedural pixel-art body parts are animated in CSS.
-const spriteMarkup = '<canvas class="sprite-art" width="64" height="96" aria-hidden="true"></canvas>';
+const spriteMarkup = '<div class="model-3d" aria-hidden="true"><i class="model-shadow"></i><i class="model-leg leg-left"><i class="model-sock"></i><i class="model-boot"></i></i><i class="model-leg leg-right"><i class="model-sock"></i><i class="model-boot"></i></i><i class="model-shorts"></i><i class="model-torso"><i class="model-shirt-mark"></i><i class="model-number"></i><i class="model-arm arm-left"></i><i class="model-arm arm-right"></i></i><i class="model-neck"></i><i class="model-head"><i class="model-ear ear-left"></i><i class="model-ear ear-right"></i><i class="model-face"><i class="model-eye eye-left"></i><i class="model-eye eye-right"></i><i class="model-nose"></i><i class="model-mouth"></i><i class="model-beard"></i></i><i class="model-hair"></i></i></div>'
 const ACTIONS = new Set(['kick', 'tackle', 'jump', 'pass', 'cross', 'dive', 'header', 'feint', 'fall']);
 const ACTIVE_ACTIONS = [...ACTIONS].map(name => 'action-' + name);
 const ACTION_CLIP_MAP = { kick:'shoot', tackle:'tackle', jump:'jump', pass:'pass', cross:'cross', dive:'keeper-dive', header:'header', fall:'land' };
@@ -103,75 +103,36 @@ const STAR_APPEARANCES = {
  'van dijk':{hair:7,hairTone:0,beard:2,skin:2,build:2,face:3,style:0}
 };
 function paintPixelFootballer(el){
- const canvas=el?.querySelector('.sprite-art'); if(!canvas)return;
- if(el.dataset.artSignature && el.dataset.artDirty!=='1')return;
- const c=canvas.getContext('2d'); if(!c)return;
- c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,64,96); c.imageSmoothingEnabled=false; c.scale(2,2);
+ const model=el?.querySelector('.model-3d'); if(!model)return;
  const direction=el.dataset.direction||'north';
- if(direction==='east'){c.translate(5,0);c.scale(.72,1);} else if(direction==='west'){c.translate(27,0);c.scale(-.72,1);}
- const d=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
- const skin=el.style.getPropertyValue('--skin')||'#c68c68';
- const hair=el.style.getPropertyValue('--hair')||'#28221f';
+ const signature=[el.dataset.look,el.dataset.hair,el.dataset.beard,el.dataset.build,el.dataset.face,el.dataset.number,el.dataset.hairStyle,el.dataset.hairTone,el.dataset.bodyType,el.dataset.headShape,el.dataset.hairLength,el.dataset.kitDetail,el.dataset.surname,direction,el.style.getPropertyValue('--shirt')].join('|');
+ if(el.dataset.modelSignature===signature)return;
+ model.dataset.direction=direction;
+ model.dataset.build=el.dataset.build||'0';
+ model.dataset.hair=el.dataset.hairStyle||'0';
+ model.dataset.beard=el.dataset.beard||'0';
+ model.dataset.face=el.dataset.face||'0';
+ model.dataset.body=el.dataset.bodyType||'0';
+ model.dataset.head=el.dataset.headShape||'0';
+ model.dataset.kit=el.dataset.kitDetail||'plain';
+ model.dataset.back=direction==='south'?'true':'false';
  const shirt=getComputedStyle(el).getPropertyValue('--shirt').trim()||'#eee9d9';
- const away=el.classList.contains('team-away');
- const shorts=away?'#eee9d9':'#27334a';
- const signature=[shirt,skin,hair,shorts,el.dataset.number,el.dataset.hair,el.dataset.beard,el.dataset.build,el.dataset.face,el.dataset.kitDetail,direction].join('|');
- if(el.dataset.artSignature===signature)return;
- const boot='#17191d',sock=away?'#d7d6ce':'#f0eee4';
- const hairStyle=Number(el.dataset.hair)||0, beard=Number(el.dataset.beard)||0;
- const build=Number(el.dataset.build)||0,face=Number(el.dataset.face)||0,kit=el.dataset.kitDetail||'plain';
- // Ground shadow and boots.
- d(7,44,18,2,'#07100b66'); d(7,43,7,3,boot); d(19,43,7,3,boot);
- d(9,37,5,7,sock); d(19,37,5,7,sock);
- d(9,31,5,7,skin); d(19,31,5,7,skin);
- // Shorts and waist.
- d(8,26,16,7,shorts); d(8,26,16,2,'#111923');
- if(build===2){d(7,27,18,6,shorts);}
- // Arms behind torso.
- d(5,16,4,11,skin); d(23,16,4,11,skin);
- d(4,24,5,4,skin); d(23,24,5,4,skin);
- // Jersey silhouette, shoulders and waist.
- const torsoW=build===2?18:16, torsoX=(32-torsoW)/2;
- d(torsoX,13,torsoW,14,shirt); d(torsoX-1,15,2,7,shirt); d(torsoX+torsoW-1,15,2,7,shirt);
- d(torsoX,25,torsoW,2,'#00000024');
- // Collar, seams, sleeve cuffs and kit design.
- d(13,12,6,2,'#e8e5d9'); d(14,13,4,2,shirt);
- if(kit==='stripe'){d(15,15,2,11,'#f1e9d5');}
- if(kit==='center'){d(14,15,4,11,'#f2e8d4');}
- if(kit==='hoops'){d(torsoX,18,torsoW,2,'#f2e8d4');d(torsoX,22,torsoW,2,'#f2e8d4');}
- if(kit==='sash'){d(11,15,3,2,'#f2e8d4');d(13,17,3,2,'#f2e8d4');d(15,19,3,2,'#f2e8d4');d(17,21,3,2,'#f2e8d4');}
- d(6,20,2,3,'#e9e4d8');d(24,20,2,3,'#e9e4d8');
- // Neck, ears and shaped head.
- d(14,10,4,5,skin); d(10,4,12,10,skin); d(9,7,2,4,skin); d(21,7,2,4,skin);
- // Face details are visible only from the front and profile angles.
- if(direction!=='south'){
-  d(12,8,2,1,'#332720'); d(18,8,2,1,'#332720');
-  d(13,9,1,1,'#171717'); d(18,9,1,1,'#171717');
-  d(15,10,2,2,'#9d674d'); d(13,12,6,1,'#754638');
-  if(face===1){d(11,6,2,2,'#d99e7b');}
-  if(face===2){d(10,9,2,2,'#87583f');d(20,9,2,2,'#87583f');}
-  if(beard>0){d(11,11,10,3,hair);d(12,13,8,1,hair);if(beard===2)d(13,14,6,2,hair);}
- }
- // Individual hairstyles.
- if(hairStyle===0){d(10,3,12,3,hair);d(9,5,3,3,hair);d(20,5,3,2,hair);}
- else if(hairStyle===1){d(10,2,12,4,hair);d(9,4,3,5,hair);d(20,4,3,4,hair);d(12,1,8,2,hair);}
- else if(hairStyle===2){d(10,3,12,3,hair);d(9,5,3,2,hair);d(20,5,3,2,hair);d(12,1,8,2,hair);}
- else if(hairStyle===3){d(10,3,12,3,hair);d(9,4,3,4,hair);d(20,4,3,4,hair);d(12,2,8,2,hair);}
- else if(hairStyle===4){d(10,2,12,4,hair);d(9,4,3,5,hair);d(20,4,3,5,hair);d(11,0,10,3,hair);}
- else if(hairStyle===5){d(10,1,12,4,hair);d(9,4,3,4,hair);d(20,4,3,4,hair);d(12,0,8,2,hair);}
- else if(hairStyle===6){d(10,2,12,5,hair);d(9,5,3,3,hair);d(20,5,3,3,hair);d(12,1,8,2,hair);}
- else {d(10,2,12,4,hair);d(9,4,3,5,hair);d(20,4,3,5,hair);d(11,1,10,2,hair);d(12,6,8,2,hair);}
- // Shirt marks and readable rear identity, matching the four-view reference sheets.
- if(el.dataset.number){c.fillStyle=direction==='south'?'#f5df64':(away?'#222':'#f5f1df');c.font='bold 5px Arial';c.textAlign='center';c.fillText(String(el.dataset.number).slice(0,2),16,direction==='south'?36:22);}
- if(direction==='south'){
-  d(10,15,12,1,'#ffffff22');
-  const surname=(el.dataset.surname||'').toUpperCase().slice(0,9);
-  if(surname){c.fillStyle='#f8e66b';c.font='bold 3px Arial';c.textAlign='center';c.fillText(surname,16,19);}
- }
- el.dataset.artSignature=signature;
- el.dataset.artDirty='0';
+ const shorts=getComputedStyle(el).getPropertyValue('--shorts').trim()||(el.classList.contains('team-away')?'#eee9d9':'#27334a');
+ model.style.setProperty('--shirt-color',shirt);
+ model.style.setProperty('--short-color',shorts);
+ model.style.setProperty('--skin-color',el.style.getPropertyValue('--skin')||'#c68c68');
+ model.style.setProperty('--hair-color',el.style.getPropertyValue('--hair')||'#28221f');
+ model.style.setProperty('--hair-highlight',el.dataset.hairHighlight||'#6b5141');
+ model.style.setProperty('--boot-color',el.dataset.bootColor||'#17191d');
+ model.style.setProperty('--sock-color',el.dataset.sockColor||'#f0eee4');
+ model.style.setProperty('--height-scale',String(.94+(Number(el.dataset.heightCode)||2)*.025));
+ model.style.setProperty('--shoulder-scale',String(.9+(Number(el.dataset.build)||0)*.11));
+ const number=model.querySelector('.model-number');
+ if(number)number.textContent=el.dataset.number||'';
+ const surname=el.dataset.surname||'';
+ model.setAttribute('aria-label',surname?('Footballer '+surname):'Footballer');
+ el.dataset.modelSignature=signature;
 }
-
 function stableHash(value) {
  let hash=2166136261;
  for(const char of String(value||'')){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
@@ -188,7 +149,7 @@ function makeAppearance(name,season){
  const n=normalizedName(name);
  const star=Object.entries(STAR_APPEARANCES).find(([key])=>n.includes(normalizedName(key)))?.[1];
  const seed=stableHash(season+'|'+normalizedName(name));
- const base={hair:seed%8,beard:(seed>>>4)%4,skin:(seed>>>7)%6,build:(seed>>>11)%3,style:(seed>>>14)%5,face:(seed>>>18)%4,hairTone:(seed>>>21)%8};
+ const base={hair:seed%8,beard:(seed>>>4)%4,skin:(seed>>>7)%6,build:(seed>>>11)%3,style:(seed>>>14)%5,face:(seed>>>18)%4,hairTone:(seed>>>21)%8,bodyType:(seed>>>3)%5,headShape:(seed>>>9)%5,hairLength:(seed>>>13)%4,heightCode:(seed>>>17)%5,hairHighlight:HAIR_TONES[(seed>>>23)%8]};
  const legacy=namedLook(name,season)||{}; return Object.freeze({...base,...legacy,...(star||{}),hairTone:(star?.hairTone??legacy.hairTone??base.hairTone)});
 }
 export function setAppearanceDatabase(rosters){
@@ -214,6 +175,11 @@ export function applyFootballerAppearance(el, player = null) {
  const look=resolveAppearance(player);
  el.dataset.look=String(look.skin);
  el.dataset.hair=String(look.hair);
+ el.dataset.hairTone=String(look.hairTone);
+ el.dataset.bodyType=String(look.bodyType??look.build);
+ el.dataset.headShape=String(look.headShape??look.face);
+ el.dataset.heightCode=String(look.heightCode??2);
+ el.dataset.hairHighlight=look.hairHighlight||HAIR_TONES[(look.hairTone||0)%HAIR_TONES.length];
  el.dataset.beard=String(look.beard);
  el.dataset.build=String(look.build);
  el.dataset.hairStyle=String(look.style);
