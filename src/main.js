@@ -90,7 +90,7 @@ function fullRosterForClub(club){
  return season2016_17.clubs.find(c=>c.name===canonical)?.players||[];
 }
 function genericStartingXI(players){
- const group=p=>{const raw=String(p.group||'').toUpperCase(),pos=String(p.position||p.pos||'').toUpperCase().replace(/[ _]/g,'-');if(['GK','G','GOALKEEPER'].includes(raw)||['GK','G','GOALKEEPER'].includes(pos)||pos.includes('GOALKEEPER'))return'GK';if(['DEF','D'].includes(raw)||['LB','LWB','CB','RCB','LCB','RB','RWB','SW'].includes(pos)||/BACK|DEFENDER|STOPPER/.test(pos))return'DEF';if(['FWD','F'].includes(raw)||['ST','CF','LW','RW','SS','FW','FWD'].includes(pos)||/FORWARD|STRIKER|WINGER/.test(pos))return'FWD';return'MID';};
+ const group=p=>{const raw=String(p.group||'').toUpperCase(),pos=String(p.position||p.pos||'').toUpperCase().replace(/[ _]/g,'-');if(['GK','G','GOALKEEPER'].includes(raw)||['GK','G','GOALKEEPER'].includes(pos)||pos.includes('GOALKEEPER'))return'GK';if(['DEF','D'].includes(raw)||['LB','LWB','CB','RCB','LCB','RB','RWB','SW'].includes(pos)||/BACK|DEFENDER|STOPPER/.test(pos))return'DEF';if(['FWD','F'].includes(raw)||['ST','CF','LW','RW','SS','FW','FWD'].includes(pos)||/FORWARD|STRIKER|WINGER/.test(pos)||pos.includes('LEFT-WING')||pos.includes('RIGHT-WING'))return'FWD';return'MID';};
  const pool=(Array.isArray(players)?players:[]).filter(p=>p&&p.name),used=new Set(),xi=[];
  const take=g=>{const p=pool.filter(x=>!used.has(x)&&group(x)===g).sort((a,b)=>Number(b.rating||b.overall||b.ovr||0)-Number(a.rating||a.overall||a.ovr||0))[0];if(p){used.add(p);xi.push(p);}};
  for(const g of ['GK','DEF','DEF','DEF','DEF','MID','MID','MID','FWD','FWD','FWD'])take(g);
