@@ -21,7 +21,7 @@ function makePlayer(name,team,season){
   MUANI:{hair:'#211a17',skin:'#9a6549',shirt:'#263d91',shorts:'#17264e',beard:false,style:'muani'}
  };
  const look=looks[key]||{hair:'#211b18',skin:'#c88f6c',shirt:team?'#c93c35':'#eeeae0',shorts:'#27334c',beard:false,style:'generic'};
- const el=document.createElement('div');el.className='manual-legend trailer-player '+(team?'away':'home')+' star-'+(look.style||'generic');el.setAttribute('aria-label',name);
+ const el=document.createElement('div');el.className='manual-legend '+(team?'away':'home')+' star-'+(look.style||'generic');el.setAttribute('aria-label',name);
  el.innerHTML='<svg viewBox="0 0 48 88" role="img" aria-label="'+name+' pixel footballer" shape-rendering="crispEdges"><ellipse cx="24" cy="84" rx="15" ry="3" fill="#06120c" opacity=".55"/><path d="M17 56h7v19h-7zM25 56h7v19h-7z" fill="'+look.skin+'"/><path d="M14 73h11v5H10v-3zM25 73h10v5H25z" fill="#17191d"/><path d="M12 30h24l4 25-7 4H15l-7-4z" fill="'+look.shirt+'" stroke="#111820" stroke-width="2"/><path d="M19 31h10v24H19z" fill="#ffffff" opacity=".14"/><path d="M12 35 5 51l5 3 8-13M36 35l7 16-5 3-8-13" fill="'+look.skin+'" stroke="#17191d" stroke-width="2"/><path d="M14 57h10v8H14zM25 57h10v8H25z" fill="'+look.shorts+'" stroke="#111820" stroke-width="2"/><path d="M16 7h17v20H16z" fill="'+look.skin+'" stroke="#17191d" stroke-width="2"/><path d="M14 11V6l5-4h13l5 6v7h-5l-2-4-8 1-3 4z" fill="'+look.hair+'"/>'+(look.beard?'<path d="M16 20h3v4h3v2h7v-2h3v-5h2v9l-5 4H21l-5-4z" fill="'+look.hair+'"/>':'')+(look.style==='neymar'?'<path d="M15 8 18 2h13l5 6-4 2H17z" fill="#e3d18e"/>':'')+'<path d="M20 16h2v2h-2zM29 16h2v2h-2z" fill="#171717"/><path d="M22 22h5" stroke="#603d30" stroke-width="1.5"/></svg>';
  return el;
 }
