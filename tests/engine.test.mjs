@@ -86,7 +86,6 @@ test('a central shot can travel to goal and update the score', () => {
     for (let i = 0; i < 60 && match.score[0] === 0 && match.phase === 'playing'; i++) {
       match.step(0.05);
     }
-    console.log('SHOT DEBUG', { score: match.score, ball: match.ball, events: match.events.slice(-8) });
     assert.equal(match.score[0], 1);
     assert.ok(match.events.some(event => event.type === 'goal'));
   } finally {
