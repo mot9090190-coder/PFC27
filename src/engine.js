@@ -1,5 +1,4 @@
 // PFC27 original match simulation core.
-// Rendering and input are deliberately kept outside this module.
 export class FootballMatch {
   constructor({ duration = 300, difficulty = 1, home = 'Home', away = 'Away' } = {}) {
     this.duration = duration;
@@ -11,46 +10,54 @@ export class FootballMatch {
     this.events = [];
     this.pendingEvents = [];
     this.players = [];
-    const shape = [[8,50],[23,18],[23,39],[23,61],[23,82],[40,28],[40,50],[40,72],[62,18],[62,50],[62,82]];
+    this.aiClock = 0;
+    this.passTarget = null;
+    this.shotCooldown = 0;
+    this.shape = [[8,50],[23,18],[23,39],[23,61],[23,82],[40,28],[40,50],[40,72],[62,18],[62,50],[62,82]];
     for (let team = 0; team < 2; team++) {
-      shape.forEach(([x,y], index) => this.players.push({
+      this.shape.forEach(([x,y], index) => this.players.push({
         id: team * 11 + index, team, index,
         x: team ? 100-x : x, y: team ? 100-y : y,
         homeX: team ? 100-x : x, homeY: team ? 100-y : y,
-        pace: 14 + (index % 4) * 1.5, stamina: 100, hasBall: false
+        pace: 14 + (index % 4) * 1.5, stamina: 100, hasBall: false,
+        actionCooldown: 0
       }));
     }
-    this.ball = { x: 50, y: 50, vx: 0, vy: 0, owner: 9 };
+    this.ball = { x: 50, y: 50, vx: 0, vy: 0, owner: 9, height: 0, vz: 0 };
     this.players[9].hasBall = true;
     this.emit('kickoff', 'Матч начался');
   }
 
-  emit(type, text) {
-    const event = { type, text, time: this.clock };
+  emit(type, text, data = {}) {
+    const event = { type, text, time: this.clock, ...data };
     this.events.push(event);
     this.pendingEvents.push(event);
-    if (this.events.length > 30) this.events.shift();
+    if (this.events.length > 40) this.events.shift();
   }
 
-  get owner() {
-    return this.ball.owner < 0 ? null : this.players[this.ball.owner];
-  }
+  get owner() { return this.ball.owner < 0 ? null : this.players[this.ball.owner]; }
 
   nearest(x, y, team) {
-    return this.players.filter(p => p.team === team)
-      .reduce((best, p) => {
-        const d = Math.hypot(p.x-x, p.y-y);
-        return !best || d < best.distance ? { player: p, distance: d } : best;
-      }, null);
+    return this.players.filter(p => p.team === team).reduce((best, p) => {
+      const distance = Math.hypot(p.x-x, p.y-y);
+      return !best || distance < best.distance ? { player: p, distance } : best;
+    }, null);
+  }
+
+  nearestTeammate(player, forwardOnly = false) {
+    return this.players.filter(p => p.team === player.team && p.id !== player.id)
+      .filter(p => !forwardOnly || (player.team === 0 ? p.x > player.x + 3 : p.x < player.x - 3))
+      .sort((a,b) => Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0] || null;
   }
 
   giveBall(playerId) {
     if (this.owner) this.owner.hasBall = false;
     this.ball.owner = playerId;
+    this.ball.vx = 0; this.ball.vy = 0; this.passTarget = null;
     if (playerId >= 0) {
       const p = this.players[playerId];
       p.hasBall = true;
-      this.ball.x = p.x + (p.team ? -1.2 : 1.2);
+      this.ball.x = p.x + (p.team === 0 ? 1.2 : -1.2);
       this.ball.y = p.y;
     }
   }
@@ -58,14 +65,16 @@ export class FootballMatch {
   movePlayer(playerId, dx, dy, sprint = false, dt = 1/60) {
     const p = this.players[playerId];
     if (!p || p.team !== 0 || this.phase !== 'playing') return;
-    const length = Math.hypot(dx, dy) || 1;
-    const speed = p.pace * (sprint && p.stamina > 0 ? 1.55 : 1);
+    const length = Math.hypot(dx, dy);
+    if (length < .001) return;
+    const canSprint = sprint && p.stamina > 0;
+    const speed = p.pace * (canSprint ? 1.55 : 1);
     p.x = this.clamp(p.x + dx/length * speed * dt, 2, 98);
     p.y = this.clamp(p.y + dy/length * speed * dt, 3, 97);
-    p.stamina = this.clamp(p.stamina - (sprint ? 12 : 1.2) * dt, 0, 100);
+    p.stamina = this.clamp(p.stamina - (canSprint ? 13 : -5) * dt, 0, 100);
     if (this.owner?.id === playerId) {
-      this.ball.x = p.x + 1.4;
-      this.ball.y = p.y + 1;
+      this.ball.x = p.x + (p.team === 0 ? 1.4 : -1.4);
+      this.ball.y = p.y + .8;
     }
   }
 
@@ -73,110 +82,163 @@ export class FootballMatch {
     const p = this.players[playerId], target = this.players[targetId];
     if (!p || !target || this.ball.owner !== playerId || p.team !== target.team) return false;
     this.giveBall(-1);
-    const lead = through ? 7 : 0;
+    const lead = through ? (p.team === 0 ? 6 : -6) : 0;
     const dx = target.x + lead - p.x, dy = target.y - p.y;
-    const power = lofted ? 1.25 : 1;
-    this.ball.vx = dx * 1.05 * power;
-    this.ball.vy = dy * 1.05 * power;
+    const distance = Math.hypot(dx,dy);
+    const travel = this.clamp(distance / (lofted ? 31 : 43), .28, 1.35);
+    this.ball.vx = dx / travel;
+    this.ball.vy = dy / travel;
+    this.ball.vz = lofted ? 8 : 0;
     this.passTarget = targetId;
     this.emit(lofted ? 'cross' : through ? 'through-pass' : 'pass',
-      lofted ? 'Навес в штрафную' : through ? 'Передача вразрез' : 'Короткий пас');
+      lofted ? 'Навес в штрафную' : through ? 'Передача вразрез' : 'Короткий пас',
+      { playerId, targetId });
     return true;
   }
 
   shoot(playerId, power = 1, finesse = false) {
     const p = this.players[playerId];
-    if (!p || p.team !== 0 || this.ball.owner !== playerId) return false;
-    const goalY = 50 + (Math.random() - .5) * (finesse ? 13 : 24);
+    if (!p || this.ball.owner !== playerId || this.phase !== 'playing') return false;
+    const direction = p.team === 0 ? 1 : -1;
+    const goalX = p.team === 0 ? 100 : 0;
+    const goalY = 50 + (Math.random() - .5) * (finesse ? 12 : 24);
     this.giveBall(-1);
-    this.ball.vx = (15 + 8 * this.clamp(power, .2, 1)) * (1 - (p.x/180));
-    this.ball.vy = (goalY - p.y) * (finesse ? .28 : .48);
-    this.emit('shot', 'Удар по воротам');
+    const distance = Math.max(1, Math.abs(goalX-p.x));
+    const travel = this.clamp(distance / (28 + 10*this.clamp(power,.2,1)), .5, 2.2);
+    this.ball.vx = direction * distance / travel;
+    this.ball.vy = (goalY-p.y) / travel;
+    this.ball.vz = finesse ? 1.5 : 2.4;
+    this.shotCooldown = .5;
+    this.emit('shot', 'Удар по воротам', { playerId, team: p.team, goalY });
     return true;
   }
 
   tackle(playerId) {
     const p = this.players[playerId], owner = this.owner;
     if (!p || p.team !== 0 || !owner || owner.team === 0) return false;
-    const distance = Math.hypot(p.x-owner.x, p.y-owner.y);
-    if (distance > 5.5) return false;
-    const chance = this.clamp(.82 - distance*.08 + (p.stamina/100)*.12, .12, .9);
+    const distance = Math.hypot(p.x-owner.x,p.y-owner.y);
+    if (distance > 5.5 || p.actionCooldown > 0) return false;
+    p.actionCooldown = .55;
+    const chance = this.clamp(.78-distance*.075+(p.stamina/100)*.1,.15,.88);
     if (Math.random() <= chance) {
       this.giveBall(playerId);
-      this.emit('tackle', 'Чистый отбор — мяч возвращён');
+      this.emit('tackle','Чистый отбор — мяч возвращён',{playerId,targetId:owner.id});
       return true;
     }
-    this.emit('missed-tackle', 'Соперник ушёл от отбора');
+    this.emit('missed-tackle','Соперник ушёл от отбора',{playerId,targetId:owner.id});
     return false;
+  }
+
+  opponentDecision(p, dt) {
+    p.actionCooldown = Math.max(0,p.actionCooldown-dt);
+    const direction = p.team === 0 ? 1 : -1;
+    const defenders = this.players.filter(q => q.team !== p.team);
+    const pressure = defenders.map(q=>({p:q,d:Math.hypot(q.x-p.x,q.y-p.y)})).sort((a,b)=>a.d-b.d)[0];
+    const goalDistance = Math.abs((p.team===0?100:0)-p.x);
+    const chanceFactor = this.difficulty >= 2 ? 1.25 : this.difficulty <= 0 ? .72 : 1;
+    if (goalDistance < 27 && p.actionCooldown <= 0 && Math.random() < dt * .75 * chanceFactor) {
+      this.shoot(p.id,.72+Math.random()*.25,Math.random()<.25);
+      p.actionCooldown = 1.1;
+      return;
+    }
+    if (pressure && pressure.d < 4.5 && p.actionCooldown <= 0 && Math.random() < dt * .8 * chanceFactor) {
+      const receiver = this.nearestTeammate(p,true) || this.nearestTeammate(p,false);
+      if (receiver) {
+        this.pass(p.id,receiver.id,Math.random()<.35,false);
+        p.actionCooldown = .7;
+        return;
+      }
+    }
+    if (pressure && pressure.d < 2.8 && Math.random() < dt*.45) {
+      this.emit('opponent-feint','Соперник пытается обыграть защитника',{playerId:p.id});
+    }
+    const targetX = p.x + direction * Math.min(7,goalDistance*.18);
+    const targetY = this.clamp(p.y+(50-p.y)*.12,8,92);
+    const dx=targetX-p.x,dy=targetY-p.y,d=Math.hypot(dx,dy)||1;
+    p.x=this.clamp(p.x+dx/d*p.pace*.42*dt,2,98);
+    p.y=this.clamp(p.y+dy/d*p.pace*.42*dt,3,97);
+    this.ball.x=p.x+(p.team===0?1.4:-1.4);this.ball.y=p.y;
   }
 
   step(dt) {
     if (this.phase !== 'playing') return;
-    dt = this.clamp(dt, 0, .05);
-    this.clock += dt;
-    if (this.clock >= this.duration) {
-      this.clock = this.duration;
-      this.phase = 'finished';
-      this.emit('full-time', 'Финальный свисток');
-      return;
+    dt=this.clamp(dt,0,.05);
+    this.clock+=dt;
+    this.players.forEach(p=>{p.actionCooldown=Math.max(0,p.actionCooldown-dt);if(p.team===0)p.stamina=this.clamp(p.stamina+2.4*dt,0,100);});
+    if (this.clock>=this.duration) {
+      this.clock=this.duration;this.phase='finished';this.emit('full-time','Финальный свисток');return;
     }
-    const b = this.ball, owner = this.owner;
-    if (owner?.team === 1) this.opponentDecision(owner, dt);
-    if (b.owner < 0) {
-      b.x += b.vx * dt; b.y += b.vy * dt;
-      const drag = Math.pow(.16, dt);
-      b.vx *= drag; b.vy *= drag;
-      if (b.y < 3 || b.y > 97) { b.y = this.clamp(b.y,3,97); b.vy *= -.65; }
-      if (b.x >= 99 && b.y > 42 && b.y < 58) this.goal(0);
-      else if (b.x <= 1 && b.y > 42 && b.y < 58) this.goal(1);
-      else {
-        b.x = this.clamp(b.x, 1, 99);
-        const home = this.nearest(b.x,b.y,0), away = this.nearest(b.x,b.y,1);
-        if (home.distance < 2.2) this.giveBall(home.player.id);
-        else if (away.distance < 2.2) this.giveBall(away.player.id);
+    const b=this.ball, owner=this.owner;
+    if (owner?.team===1) this.opponentDecision(owner,dt);
+    else if (owner?.team===0) {
+      // Opponents close passing lanes and pressure the carrier without teleporting.
+      const nearestDefender=this.nearest(owner.x,owner.y,1)?.player;
+      if(nearestDefender){
+        const dx=owner.x-nearestDefender.x,dy=owner.y-nearestDefender.y,d=Math.hypot(dx,dy)||1;
+        const step=nearestDefender.pace*.28*dt;
+        nearestDefender.x=this.clamp(nearestDefender.x+dx/d*step,2,98);
+        nearestDefender.y=this.clamp(nearestDefender.y+dy/d*step,3,97);
       }
     }
-    this.players.forEach(p => {
-      if (p.id === b.owner) return;
-      let tx = p.homeX, ty = p.homeY;
-      if (p.team === 1 && owner?.team === 0) {
-        tx = this.clamp(b.x - 9, 8, 92);
-        ty = this.clamp(b.y + (p.index % 2 ? 8 : -8), 8, 92);
-      }
-      const dx = tx-p.x, dy = ty-p.y, d = Math.hypot(dx,dy);
-      if (d > .5) { const step = Math.min(d, p.pace*.35*dt); p.x += dx/d*step; p.y += dy/d*step; }
-    });
-  }
 
-  opponentDecision(p, dt) {
-    const target = this.nearest(p.x,p.y,0)?.player;
-    if (target) {
-      const dx = target.x-p.x, dy = target.y-p.y, d = Math.hypot(dx,dy) || 1;
-      if (d < 4 && Math.random() < this.difficulty * dt * .45) {
-        const receiver = this.players.find(q => q.team === 1 && q.id !== p.id && q.index > 5);
-        if (receiver) {
-          this.giveBall(-1);
-          this.ball.vx = (receiver.x-p.x)*.75;
-          this.ball.vy = (receiver.y-p.y)*.75;
-          this.emit('opponent-pass','Соперник отдал передачу');
+    if (b.owner<0) {
+      b.x+=b.vx*dt;b.y+=b.vy*dt;
+      b.vz-=18*dt;b.height=Math.max(0,b.height+b.vz*dt);
+      if(b.height===0&&b.vz<0)b.vz=0;
+      const drag=Math.pow(.12,dt);b.vx*=drag;b.vy*=drag;
+      if(b.y<3||b.y>97){b.y=this.clamp(b.y,3,97);b.vy*=-.58;}
+      const goalCrossed=(b.x>=98&&b.y>42&&b.y<58)||(b.x<=2&&b.y>42&&b.y<58);
+      if(goalCrossed){
+        const defendingTeam=b.x>=98?1:0,keeper=this.players[defendingTeam*11];
+        const keeperDistance=Math.abs(keeper.y-b.y);
+        const saveChance=this.clamp(.58-keeperDistance*.035+(keeper.stamina/100)*.12,.12,.78);
+        if(keeperDistance<8&&Math.random()<saveChance){
+          this.giveBall(keeper.id);this.emit('save','Вратарь отражает удар',{keeperId:keeper.id});
+        }else this.goal(defendingTeam===1?0:1);
+      }else{
+        b.x=this.clamp(b.x,1,99);
+        const home=this.nearest(b.x,b.y,0),away=this.nearest(b.x,b.y,1);
+        const nearest=home.distance<=away.distance?home:away;
+        if(nearest.distance<2.1&&b.height<1.1){
+          this.giveBall(nearest.player.id);
+          this.emit('recovery','Подбор мяча',{playerId:nearest.player.id});
         }
-      } else {
-        p.x += dx/d*p.pace*.55*dt;
-        p.y += dy/d*p.pace*.55*dt;
       }
     }
+
+    this.players.forEach(p=>{
+      if(p.id===this.ball.owner)return;
+      const carrier=this.owner;
+      let tx=p.homeX,ty=p.homeY;
+      if(carrier){
+        const isDefending=p.team!==carrier.team;
+        if(isDefending){
+          tx=this.clamp(this.ball.x+(p.team===0? -8:8),8,92);
+          ty=this.clamp(this.ball.y+(p.index%2?7:-7),8,92);
+          if(p.team===0&&p.id===this.players.filter(q=>q.team===0).sort((a,b)=>Math.hypot(a.x-this.ball.x,a.y-this.ball.y)-Math.hypot(b.x-this.ball.x,b.y-this.ball.y))[0]?.id) {
+            tx=this.ball.x;ty=this.ball.y;
+          }
+        }else{
+          tx=this.clamp(p.homeX+(carrier.team===0?7:-7),5,95);
+          ty=this.clamp(p.homeY+(this.ball.y-50)*.08,5,95);
+        }
+      }
+      const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
+      if(d>.6){const step=Math.min(d,p.pace*.34*dt);p.x=this.clamp(p.x+dx/d*step,2,98);p.y=this.clamp(p.y+dy/d*step,3,97);}
+    });
   }
 
   goal(team) {
     this.score[team]++;
-    this.emit('goal', team === 0 ? 'ГОЛ! Твоя команда забивает' : 'Гол соперника');
-    this.players.forEach(p => {
-      const [x,y] = [[8,50],[23,18],[23,39],[23,61],[23,82],[40,28],[40,50],[40,72],[62,18],[62,50],[62,82]][p.index];
-      p.x = p.team ? 100-x : x; p.y = p.team ? 100-y : y;
+    this.emit('goal',team===0?'ГОЛ! Твоя команда забивает':'Гол соперника',{team});
+    this.players.forEach(p=>{
+      const [x,y]=this.shape[p.index];p.x=p.team?100-x:x;p.y=p.team?100-y:y;
+      p.homeX=p.x;p.homeY=p.y;
     });
-    this.giveBall(team === 0 ? 9 : 20);
-    this.ball.x = 50; this.ball.y = 50;
+    this.ball.height=0;this.ball.vz=0;
+    this.giveBall(team===0?9:20);
+    this.ball.x=50;this.ball.y=50;
   }
 
-  clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+  clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 }
