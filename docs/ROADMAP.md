@@ -15,7 +15,7 @@ PFC27 is an original football game built as its own project. External football g
 - [x] Basic ball movement, possession, passing, crossing, tackling and shooting.
 - [x] Touch joystick and action buttons.
 - [ ] Improve opponent and teammate AI, formations and tactical movement.
-- [ ] Test on narrow Android and iOS viewports and fix observed issues.
+- [ ] Test on narrow Android and iOS viewports and fix observed issues.\n- [x] Add automated Node.js regression tests and a GitHub Actions test workflow.
 
 ## Milestone 2 — Player editor
 - [x] Starter player preview, name, position, kit colour and height controls.
@@ -38,7 +38,7 @@ PFC27 is an original football game built as its own project. External football g
 - [ ] Finished multi-frame directional sprite sets.
 - [ ] Sync animation frames with ball contact and player state.
 - [ ] Referee, crowd and stadium ambience.
-- [ ] Expand and verify season databases, including a separate 2016/17 archive.
+- [x] Add separate 2025/26 and 2026/27 roster packs for six clubs, with source-backed optional shirt numbers.\n- [ ] Build and verify the separate 2016/17 archive.
 
 ## Quality gate
 A feature is marked complete only when it is implemented and tested. The current repository changes have not yet been browser-tested or deployed.
