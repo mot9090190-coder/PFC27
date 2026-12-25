@@ -1044,3 +1044,30 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .mode-card:not(.locked){-webkit-tap-highlight-color:transparent}
 .trailer-launch{background:transparent;border:1px solid #46504c;color:#c9d2ca;padding:8px 10px;border-radius:4px;font:800 9px Arial;letter-spacing:1px;cursor:pointer;touch-action:manipulation}
 .trailer-launch:active{border-color:#d8f36a;color:#d8f36a}
+
+
+/* Portrait support for squad management; team picker remains landscape-only */
+@media(orientation:portrait){
+  #app{visibility:visible!important}
+  .landscape-lock{display:none!important}
+  body:has(.team-select-screen) #app{visibility:hidden!important}
+  body:has(.team-select-screen) .landscape-lock{display:grid!important}
+  .tactics-screen{position:fixed;inset:0;min-height:100dvh;height:100dvh;overflow-y:auto!important;overflow-x:hidden!important;padding:10px;gap:9px}
+  .tactics-head{display:grid;grid-template-columns:auto 1fr;gap:7px;min-height:auto}
+  .tactics-head>div{grid-column:1/-1;grid-row:1;text-align:center}
+  .tactics-back{grid-column:1;grid-row:2}
+  .tactics-start{grid-column:2;grid-row:2}
+  .tactics-main{display:flex;flex-direction:column;flex:none;min-height:auto;gap:9px}
+  .tactics-board-wrap{min-height:0}
+  .tactics-pitch{height:470px;min-height:470px;flex:none}
+  .tactic-player-card{width:clamp(54px,17vw,70px);min-height:82px;padding:3px}
+  .tactic-card-portrait{width:34px;height:38px;margin-top:6px}
+  .tactic-card-portrait .footballer{transform:translate(-50%,-58%) scale(.68)!important}
+  .tactic-player-card b{font-size:7px}
+  .tactic-player-card em{font-size:6px}
+  .tactics-team-settings{grid-template-columns:1fr 1fr}
+  .tactics-team-settings label:last-child{grid-column:1/-1}
+  .tactics-roles{display:block}
+  .role-row{display:grid;grid-template-columns:minmax(95px,.8fr) minmax(0,1.2fr);align-items:center;gap:8px;padding:7px 0}
+  .tactic-player-info,.tactic-role-editor{margin-top:9px}
+}
