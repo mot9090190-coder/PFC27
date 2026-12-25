@@ -14,7 +14,7 @@ The first roster pack covers six selectable clubs:
 
 Each player record contains a shirt number, display name and broad positional group (GK, DEF, MID or FWD). The current match prototype selects an XI from these groups and attaches the selected players to the simulated match entities. Exact roles (e.g. RB vs CB), player attributes, preferred foot, height, nationality and face likeness are not populated unless verified in a later data pass. Ratings are deliberately not invented.
 
-The source URLs are stored per club in the data module. Squad lists are based on official league, club or UEFA squad publications available for 2026/27. Competition registration and domestic league squad lists can differ; the data pack should be treated as a first verified club-roster pass, not a universal all-competitions registration list.
+The source URLs are stored per club in the data module. Competition registration and domestic league squad lists can differ; this data pack must be checked against current official club/competition sources before it is labelled final. It is a six-club starter pack, not a complete world database.
 
 The 2016/17 season is not selectable yet. It must have its own historical squad pack before being enabled.
 
@@ -22,24 +22,34 @@ The 2016/17 season is not selectable yet. It must have its own historical squad 
 
 Source module: `src/animation.js`; styles: `src/styles.css`.
 
-Current procedural sprite states:
+The current procedural pixel sprite contains separate head, body, arms, legs, boots and shadow elements. Implemented states and action clips include:
 - idle / breathing
-- run
-- sprint
+- run and sprint
 - dribble while carrying the ball
-- pass
-- shot / kick
-- cross
-- tackle
+- pass, shot / kick and cross
+- tackle / slide
+- header, jump / celebration, goalkeeper dive
+- body feint and fall clips (available to the animation controller; not yet exposed as player controls)
 
-Additional animation clips are scaffolded for header, jump and goalkeeper dive. They are not yet connected to match events and should not be described as fully playable actions.
+Movement updates an eight-way facing label and a continuous facing angle. The sprite is still a CSS-driven pixel-art construction, not a finished directional sprite sheet, motion capture or skeletal 3D animation.
 
-Sprites also turn to four movement directions. These are CSS-driven pixel-art body-part animations, not captured motion, skeletal 3D animation or finished sprite sheets. Next animation work should replace the rough silhouettes with directional sprite frames and connect each action to the ball and player state machine.
+The match engine now publishes a short event history plus a separate pending-event queue. The match renderer consumes pending events so goalkeeper-dive and goal-celebration clips are not lost when the visible event history rolls over. Shot-to-save animation is still a visual placeholder: the engine does not yet simulate goalkeeper positioning, save outcomes or ball contact with a keeper.
+
+Action clips use root-level animation events to return the player to locomotion after the action. This is an implementation improvement, not a claim that every clip has been browser-tested.
+
+## Next animation pass
+
+1. Replace the rough procedural silhouettes with actual multi-frame directional pixel sprites.
+2. Add ball-contact frames and sync the foot/ball timing for passes, shots and dribbles.
+3. Connect headers, falls and feints to real match situations rather than exposing them as decorative clips.
+4. Build goalkeeper positioning, save and catch logic before calling dives gameplay-complete.
+5. Add player-specific kit colours and visible goalkeeper differentiation.
 
 ## Next database pass
 
-1. Add exact playing positions and starting formations for each club.
-2. Add player attributes from a consistent, documented rating model.
-3. Add player metadata only from reliable sources.
-4. Build and verify the separate 2016/17 archive.
-5. Add stable player IDs so transfers and career saves can reference the same player across seasons.
+1. Verify every club roster and shirt number against current official sources.
+2. Add exact playing positions and starting formations for each club.
+3. Add player attributes from a consistent, documented rating model.
+4. Add player metadata only from reliable sources.
+5. Build and verify the separate 2016/17 archive.
+6. Add stable player IDs so transfers and career saves can reference the same player across seasons.
