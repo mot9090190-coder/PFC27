@@ -151,6 +151,8 @@ function consumeMatchEvents(){
     }else if(event.type==='save'){const keeper=sim.players[event.keeperId];if(keeper?.el)triggerFootballerAction(keeper.el,'dive');}else if(event.type==='header'){const player=sim.players[event.playerId];if(player?.el)triggerFootballerAction(player.el,'header');}else if(event.type==='opponent-feint'){const player=sim.players[event.playerId];if(player?.el)triggerFootballerAction(player.el,'feint');}else if(event.type==='opponent-pass'){
       const passer=sim.players.filter(p=>p.team===1).sort((a,b)=>Math.hypot(a.x-sim.ball.x,a.y-sim.ball.y)-Math.hypot(b.x-sim.ball.x,b.y-sim.ball.y))[0];
       if(passer?.el)triggerFootballerAction(passer.el,'pass');
+    }else if(event.type==='substitution'){
+      const p=sim.players[event.playerId];if(p){p.name=event.name;p.number=event.number;p.stamina=100;p.el.title=(event.number?'#'+event.number+' ':'')+event.name;p.el.dataset.number=event.number??'';triggerFootballerAction(p.el,'jump');}
     }
   }
 }
