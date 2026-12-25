@@ -228,8 +228,21 @@ export class FootballMatch {
           b.height=1.15;b.headerCooldown=.48;
           this.emit('header','Игра головой',{playerId:headerPlayer.id,team:headerPlayer.team});
         }else if(nearest.distance<2.1&&b.height<1.1){
-          this.giveBall(nearest.player.id);
-          this.emit('recovery','Подбор мяча',{playerId:nearest.player.id});
+          const nearby=nearest.player;
+          const goalX=nearby.team===1?100:0;
+          const keeperShot=b.shot&&nearby.index===0&&Math.abs(goalX-b.x)<10&&
+            (nearby.team===1?b.vx>0:b.vx<0);
+          if(keeperShot){
+            const keeperDistance=Math.abs(nearby.y-b.y);
+            const saveChance=this.fuzMode&&nearby.team===0?.995:this.clamp(.58-keeperDistance*.035+(nearby.stamina/100)*.12,.12,.78);
+            if(Math.random()<saveChance){
+              this.giveBall(nearby.id);
+              this.emit('save','Вратарь отражает удар',{keeperId:nearby.id});
+            }
+          }else if(!b.shot){
+            this.giveBall(nearby.id);
+            this.emit('recovery','Подбор мяча',{playerId:nearby.id});
+          }
         }
       }
     }
