@@ -221,3 +221,26 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
  .in-match #finish{top:2%;left:2%}
  .in-match .note{bottom:1%;max-width:42%}
 }
+
+
+.in-match .sub-button{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);z-index:15;pointer-events:auto;border:1px solid #a8b5a9;background:#101713ed;color:#f4f3ef;border-radius:6px;padding:9px 14px;font:800 11px 'Barlow Condensed',sans-serif;letter-spacing:1px}
+.in-match .sub-panel{position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,84vw);padding:16px;background:#101713f5;border:1px solid #657264;box-shadow:0 12px 50px #000b;border-radius:8px;display:grid;gap:10px}
+.in-match .sub-panel[hidden]{display:none}
+.in-match .sub-panel-head{display:flex;justify-content:space-between;align-items:center;font:800 19px 'Barlow Condensed',sans-serif}
+.in-match .sub-panel-head button{background:transparent;border:0;font-size:20px}
+.in-match .sub-panel label{display:grid;gap:5px;font-size:10px;color:#b8c1b8}
+.in-match .sub-panel select{background:#202923;color:white;padding:10px;border:1px solid #455348;border-radius:4px}
+.in-match .sub-panel .action{margin:2px 0;padding:12px}
+.in-match .sub-panel small{color:#c0c8bc}
+.footballer[data-direction="north"]{filter:brightness(.94)}
+.footballer[data-direction="south"] .sprite-head{left:4px;width:10px;height:8px;border-radius:2px}
+.footballer[data-direction="south"] .sprite-hair{left:4px;width:10px;height:4px}
+.footballer[data-direction="east"] .sprite-head,.footballer[data-direction="west"] .sprite-head{left:6px;width:8px;height:7px;top:2px}
+.footballer[data-direction="east"] .sprite-hair,.footballer[data-direction="west"] .sprite-hair{left:7px;width:7px;top:1px}
+.footballer[data-direction="east"] .sprite-body,.footballer[data-direction="west"] .sprite-body{width:10px;left:4px}
+.footballer[data-direction="east"] .sprite-arm,.footballer[data-direction="west"] .sprite-arm{height:8px}
+.footballer[data-direction="west"]{transform:translate(-50%,-58%) scaleX(-1)}
+.footballer[data-direction="east"]{transform:translate(-50%,-58%)}
+.footballer[data-direction="north"],.footballer[data-direction="south"]{transform:translate(-50%,-58%)}
+.footballer.action-tackle{animation:player-tackle .38s ease-out}
+@keyframes player-tackle{0%{transform:translate(-50%,-58%)}45%{transform:translate(-50%,-30%) rotate(55deg)}100%{transform:translate(-50%,-58%)}}
