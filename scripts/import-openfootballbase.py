@@ -6,7 +6,7 @@ The source documents Transfermarkt as its upstream source. Names, positions,
 birth dates and nationalities are imported; PFC27 does not invent shirt numbers.
 """
 from __future__ import annotations
-import csv, io, json, re, urllib.request
+import csv, io, json, re, urllib.request, unicodedata
 from collections import defaultdict
 from pathlib import Path
 
@@ -49,7 +49,9 @@ ALIASES = {
     "feyenoord rotterdam": "Feyenoord", "az alkmaar": "AZ Alkmaar",
 }
 def norm(s):
-    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
+    value = unicodedata.normalize("NFKD", (s or "").lower())
+    value = "".join(ch for ch in value if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", " ", value).strip()
 
 def group_for(position):
     p = norm(position)
@@ -445,9 +447,6 @@ def main():
             group = group_for(row.get("position") or "")
             if not group:
                 continue
-            def as_int(value):
-                try: return int(float(value))
-                except (TypeError, ValueError): return None
             birth = (row.get("birthdate") or "").strip()
             birth_match = re.fullmatch(r"(\d{2})-(\d{2})-(\d{4})", birth)
             if birth_match:
@@ -512,10 +511,13 @@ def main():
         pages = {}
         for href, label in link_parser.links:
             url = urljoin(index_url, href)
-            key = norm(label)
+            key = re.sub(r"\s*\(.*?\)", "", (label or "").lower()).strip()
             if "/26/" in url and url.lower().endswith("26.shtml") and key in team_names:
                 pages[url] = team_names[key]
         pages.setdefault(index_url, "Astana")
+        def as_int(value):
+            try: return int(float(value))
+            except (TypeError, ValueError): return None
         group_labels = [
             ("Вратари", "GK"), ("Защитники", "DEF"),
             ("Полузащитники", "MID"), ("Нападающие", "FWD"),
