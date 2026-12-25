@@ -4,10 +4,11 @@ const FLAGS={ENG:'🇬🇧',ESP:'🇪🇸',GER:'🇩🇪',ITA:'🇮🇹',FRA:'�
 const CREST_COLORS={'Arsenal':['#ef0107','#fff'],'Manchester City':['#6cabdd','#fff'],'Manchester United':['#da291c','#fbe122'],'Liverpool':['#c8102e','#f6ebd3'],'Chelsea':['#034694','#fff'],'Tottenham Hotspur':['#fff','#132257'],'Barcelona':['#a50044','#004d98'],'Real Madrid':['#fff','#febe10'],'Atlético de Madrid':['#cb3524','#fff'],'Bayern Munich':['#dc052d','#fff'],'Borussia Dortmund':['#fbe122','#111'],'Juventus':['#111','#fff'],'Milan':['#fb090b','#111'],'Inter':['#00529f','#111'],'Paris Saint-Germain':['#004170','#ed1c24'],'Ajax':['#d2122e','#fff'],'Galatasaray':['#a32638','#fdb912'],'Fenerbahçe':['#002d62','#f7d417'],'Zenit':['#0095d9','#fff'],'Spartak Moscow':['#e31e24','#fff'],'Astana':['#00a3e0','#f4d21f'],'Kairat':['#ffdf00','#111'],'Al-Hilal':['#0057b8','#fff'],'Al-Nassr':['#f7d116','#123b75'],'Flamengo':['#d71920','#111'],'Inter Miami':['#f7a8c4','#111']};
 function strength(name){const n=name.toLowerCase();const elite=['real madrid','manchester city','bayern','liverpool','arsenal','barcelona','paris saint-germain','inter','milan','juventus','chelsea'];if(elite.some(x=>n.includes(x)))return 5;const strong=['manchester united','atlético','napoli','dortmund','tottenham','newcastle','leverkusen','psv','ajax','benfica','porto','al-hilal','al-nassr','flamengo','palmeiras','galatasaray','fenerbahçe','zenit','shakhtar','inter miami'];if(strong.some(x=>n.includes(x)))return 4;const mid=['roma','lazio','atalanta','monaco','marseille','lyon','sevilla','villarreal','real sociedad','eintracht','rb leipzig','sporting','kairat','astana','krasnodar','cska','sparta','feyenoord'];if(mid.some(x=>n.includes(x)))return 3;return 2;}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStart}){
+export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStart,season='2026/27',availableClubs=null}){
  const root=document.querySelector('#screen');
  const countryByCode={...COUNTRY_NAMES};
  const leagues=leagueCatalog.filter(l=>!l.id.startsWith('fc27-'));
+ const seasonClubList=[...new Set((availableClubs||Object.values(importedSeasonClubs?.[season]||{}).flat()).filter(Boolean))];
  const countries=[...new Set(leagues.map(l=>l.country&&l.country!=='INT'?l.country:'INT'))].sort((a,b)=>(countryByCode[a]||a).localeCompare(countryByCode[b]||b,'ru'));
  const picks={home:state.home||'Manchester City',away:state.away||'Arsenal'};
  const filters={home:'ENG',away:'ENG'};
@@ -16,10 +17,12 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
  function countryLeagues(code){return leagues.filter(l=>(l.country&&l.country!=='INT'?l.country:'INT')===code);}
  function clubItems(code){
   const out=[];
-  for(const league of countryLeagues(code)){
-   const imported=importedSeasonClubs?.['2026/27']?.[league.id];
-   const clubs=imported?.length?imported:league.clubs||[];
-   for(const name of clubs)if(!out.some(x=>x.name===name))out.push({name,league:league.competition||league.name,country:code});
+  const pool=seasonClubList.length?seasonClubList:Object.values(importedSeasonClubs?.[season]||{}).flat();
+  for(const name of pool){
+   const league=leagues.find(l=>(importedSeasonClubs?.[season]?.[l.id]||l.clubs||[]).includes(name));
+   const country=league?.country&&league.country!=='INT'?league.country:'INT';
+   if(country!==code)continue;
+   if(!out.some(x=>x.name===name))out.push({name,league:league?.competition||league?.name||('СЕЗОН '+season),country});
   }
   return out;
  }
@@ -55,8 +58,8 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
  }
  // Keep the initial teams visible in their respective country carousels.
  for(const side of ['home','away']){
-  const league=leagues.find(l=>(importedSeasonClubs?.['2026/27']?.[l.id]||l.clubs||[]).includes(picks[side]));
-  if(league)filters[side]=league.country&&league.country!=='INT'?league.country:'INT';
+  const league=leagues.find(l=>(importedSeasonClubs?.[season]?.[l.id]||l.clubs||[]).includes(picks[side]));
+  if(league)filters[side]=league.country&&league.country!=='INT'?league.country:'INT'; else filters[side]='INT';
  }
  renderSide('home');renderSide('away');
 }
