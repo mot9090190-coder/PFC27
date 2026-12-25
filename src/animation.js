@@ -100,7 +100,7 @@ const STAR_APPEARANCES = {
  modric:{hair:4,hairTone:5,beard:0,skin:0,build:0,face:3,style:0},
  griezmann:{hair:5,hairTone:5,beard:1,skin:0,build:0,face:1,style:4},
  kane:{hair:3,hairTone:5,beard:1,skin:0,build:2,face:2,style:0},
- van dijk:{hair:7,hairTone:0,beard:2,skin:2,build:2,face:3,style:0}
+ 'van dijk':{hair:7,hairTone:0,beard:2,skin:2,build:2,face:3,style:0}
 };
 function paintPixelFootballer(el){
  const canvas=el?.querySelector('.sprite-art'); if(!canvas)return;
