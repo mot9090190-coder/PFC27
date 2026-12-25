@@ -961,3 +961,13 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .tactic-player-info{margin-top:16px;padding:10px;background:#0d1510;border:1px solid #334237;border-radius:5px;font-size:11px;color:#d8f36a}
 @media(orientation:portrait){.tactics-screen{overflow:auto}.tactics-main{grid-template-columns:1fr}.tactics-pitch{min-height:330px}.tactics-roles{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tactics-roles h3,.tactics-roles p,.tactic-player-info{grid-column:1/-1}.role-row{padding:4px}}
 @media(orientation:landscape) and (max-height:520px){.tactics-screen{padding:7px;gap:6px}.tactics-head{min-height:38px}.tactics-head h2{font-size:22px}.tactics-main{gap:7px}.tactics-board-wrap,.tactics-roles{padding:7px}.tactics-pitch{min-height:190px}.tactic-player{width:56px;min-height:55px}.tactic-face{width:25px;height:24px}.tactic-face .footballer{transform:translate(-50%,-50%) scale(.43)!important}.tactic-player b{font-size:7px}.role-row{padding:4px 0}}
+
+
+/* Season-first selection */
+.season-select-screen{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,36px);padding:24px;background:radial-gradient(ellipse at 50% 0,#2b3b30,#0b100d 70%);color:#f5f5ee}
+.season-select-head{text-align:center}.season-select-head small{font-size:10px;letter-spacing:2px;color:#b4c2b5;font-weight:900}.season-select-head h2{font:900 clamp(38px,7vw,76px)/.95 'Barlow Condensed',sans-serif;margin:10px 0}.season-select-head p{color:#aebdaf;font-size:12px}
+.season-options{width:min(1050px,96vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,22px)}
+.season-option{min-height:clamp(150px,27vh,240px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px;padding:clamp(14px,2.5vw,28px);border:1px solid #526357;border-radius:9px;background:linear-gradient(145deg,#26382d,#121b15);color:#fff;text-align:left;cursor:pointer;touch-action:manipulation;position:relative;z-index:2}
+.season-option:active{transform:scale(.985);border-color:#d8f36a}.season-option b{font:900 clamp(28px,5vw,52px)/1 'Barlow Condensed',sans-serif;color:#d8f36a}.season-option span{font:900 11px Arial;letter-spacing:1.3px}.season-option small{font-size:10px;color:#b4c3b5}
+.season-back{cursor:pointer;position:relative;z-index:2}
+@media(max-width:650px){.season-options{grid-template-columns:1fr;max-width:420px}.season-option{min-height:100px}.season-select-screen{overflow:auto;justify-content:flex-start;padding-top:8vh}}
