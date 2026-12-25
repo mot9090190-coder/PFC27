@@ -1,8 +1,9 @@
 // PFC27 original match simulation core.
 export class FootballMatch {
-  constructor({ duration = 300, difficulty = 1, home = 'Home', away = 'Away' } = {}) {
+  constructor({ duration = 300, difficulty = 1, home = 'Home', away = 'Away', fuzMode = false } = {}) {
     this.duration = duration;
     this.difficulty = difficulty;
+    this.fuzMode = Boolean(fuzMode);
     this.teams = [home, away];
     this.clock = 0;
     this.score = [0, 0];
@@ -68,7 +69,7 @@ export class FootballMatch {
     const length = Math.hypot(dx, dy);
     if (length < .001) return;
     const canSprint = sprint && p.stamina > 0;
-    const speed = p.pace * (canSprint ? 1.55 : 1);
+    const speed = p.pace * (canSprint ? 1.55 : 1) * (this.fuzMode?1.12:1);
     p.x = this.clamp(p.x + dx/length * speed * dt, 2, 98);
     p.y = this.clamp(p.y + dy/length * speed * dt, 3, 97);
     p.stamina = this.clamp(p.stamina - (canSprint ? 13 : -5) * dt, 0, 100);
@@ -82,8 +83,15 @@ export class FootballMatch {
     const p = this.players[playerId], target = this.players[targetId];
     if (!p || !target || this.ball.owner !== playerId || p.team !== target.team) return false;
     this.giveBall(-1);
-    const lead = through ? (p.team === 0 ? 6 : -6) : 0;
-    const dx = target.x + lead - p.x, dy = target.y - p.y;
+    let receiver=target;
+    if(this.fuzMode&&p.team===0){
+      receiver=this.players.filter(q=>q.team===0&&q.id!==p.id).sort((a,b)=>{
+        const score=q=>(q.x-p.x)*.8-Math.abs(q.y-p.y)*.18-Math.hypot(q.x-p.x,q.y-p.y)*.12;
+        return score(b)-score(a);
+      })[0]||target;
+    }
+    const lead = through ? (p.team === 0 ? (this.fuzMode?10:6) : -6) : 0;
+    const dx = receiver.x + lead - p.x, dy = receiver.y - p.y;
     const distance = Math.hypot(dx,dy);
     const travel = this.clamp(distance / (lofted ? 31 : 43), .28, 1.35);
     this.ball.vx = dx / travel;
@@ -101,7 +109,7 @@ export class FootballMatch {
     if (!p || this.ball.owner !== playerId || this.phase !== 'playing') return false;
     const direction = p.team === 0 ? 1 : -1;
     const goalX = p.team === 0 ? 100 : 0;
-    const goalY = 50 + (Math.random() - .5) * (finesse ? 12 : 24);
+    const goalY = this.fuzMode && p.team===0 ? 50 + (Math.random()-.5)*1.2 : 50 + (Math.random() - .5) * (finesse ? 12 : 24);
     this.giveBall(-1);
     const distance = Math.max(1, Math.abs(goalX-p.x));
     const travel = this.clamp(distance / (28 + 10*this.clamp(power,.2,1)), .5, 2.2);
@@ -119,7 +127,7 @@ export class FootballMatch {
     const distance = Math.hypot(p.x-owner.x,p.y-owner.y);
     if (distance > 5.5 || p.actionCooldown > 0) return false;
     p.actionCooldown = .55;
-    const chance = this.clamp(.78-distance*.075+(p.stamina/100)*.1,.15,.88);
+    const chance = this.fuzMode ? .995 : this.clamp(.78-distance*.075+(p.stamina/100)*.1,.15,.88);
     if (Math.random() <= chance) {
       this.giveBall(playerId);
       this.emit('tackle','Чистый отбор — мяч возвращён',{playerId,targetId:owner.id});
@@ -164,7 +172,7 @@ export class FootballMatch {
     if (this.phase !== 'playing') return;
     dt=this.clamp(dt,0,.05);
     this.clock+=dt;
-    this.players.forEach(p=>{p.actionCooldown=Math.max(0,p.actionCooldown-dt);if(p.team===0)p.stamina=this.clamp(p.stamina+2.4*dt,0,100);});
+    this.players.forEach(p=>{p.actionCooldown=Math.max(0,p.actionCooldown-dt);if(p.team===0)p.stamina=this.clamp(p.stamina+(this.fuzMode?12:2.4)*dt,0,100);});
     if (this.clock>=this.duration) {
       this.clock=this.duration;this.phase='finished';this.emit('full-time','Финальный свисток');return;
     }
@@ -192,7 +200,7 @@ export class FootballMatch {
       if(goalCrossed){
         const defendingTeam=b.x>=98?1:0,keeper=this.players[defendingTeam*11];
         const keeperDistance=Math.abs(keeper.y-b.y);
-        const saveChance=this.clamp(.58-keeperDistance*.035+(keeper.stamina/100)*.12,.12,.78);
+        const saveChance=this.fuzMode&&defendingTeam===0?.995:this.clamp(.58-keeperDistance*.035+(keeper.stamina/100)*.12,.12,.78);
         if(keeperDistance<8&&Math.random()<saveChance){
           this.giveBall(keeper.id);this.emit('save','Вратарь отражает удар',{keeperId:keeper.id});
         }else this.goal(defendingTeam===1?0:1);
@@ -235,7 +243,7 @@ export class FootballMatch {
         }
       }
       const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
-      if(d>.6){const step=Math.min(d,p.pace*.34*dt);p.x=this.clamp(p.x+dx/d*step,2,98);p.y=this.clamp(p.y+dy/d*step,3,97);}
+      if(d>.6){const step=Math.min(d,p.pace*(this.fuzMode&&p.team===0?.52:.34)*dt);p.x=this.clamp(p.x+dx/d*step,2,98);p.y=this.clamp(p.y+dy/d*step,3,97);}
     });
   }
 
