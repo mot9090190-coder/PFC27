@@ -33,7 +33,7 @@ The current procedural pixel sprite contains separate head, body, arms, legs, bo
 
 Movement updates an eight-way facing label and a continuous facing angle. The sprite is still a CSS-driven pixel-art construction, not a finished directional sprite sheet, motion capture or skeletal 3D animation.
 
-The match engine now publishes a short event history plus a separate pending-event queue. The match renderer consumes pending events so goalkeeper-dive and goal-celebration clips are not lost when the visible event history rolls over. Shot-to-save animation is still a visual placeholder: the engine does not yet simulate goalkeeper positioning, save outcomes or ball contact with a keeper.
+The match engine publishes a short event history plus a separate pending-event queue. The renderer consumes pending events so saves, headers and goal celebrations are not lost when visible history rolls over. The simulation now supports shots toward both goals, a basic goalkeeper save check, aerial header contests, and opponent decisions to carry, pass or shoot. These are early gameplay systems, not advanced goalkeeper positioning, keeper catch animations or realistic ball-contact physics.
 
 Action clips use root-level animation events to return the player to locomotion after the action. This is an implementation improvement, not a claim that every clip has been browser-tested.
 
@@ -53,3 +53,7 @@ Action clips use root-level animation events to return the player to locomotion 
 4. Add player metadata only from reliable sources.
 5. Build and verify the separate 2016/17 archive.
 6. Add stable player IDs so transfers and career saves can reference the same player across seasons.
+
+## Automated checks
+
+A small Node.js regression suite lives in `tests/engine.test.mjs`. Run it with `npm test`. GitHub Actions runs the same checks on pushes and pull requests. These tests cover the simulation API and coordinate bounds; they do not replace browser/device playtesting.
