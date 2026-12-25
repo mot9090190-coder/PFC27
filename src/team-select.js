@@ -13,8 +13,8 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
  let notice='';
  root.innerHTML=`<section class="team-select-screen">
  <header class="team-select-head"><button type="button" class="team-select-back" id="teams-back">← СЕЗОНЫ</button><div><small>PFC27 · ${escapeHTML(season)}</small><b>ВЫБЕРИ КОМАНДЫ</b></div><button type="button" class="team-select-start" id="teams-start">ДАЛЕЕ →</button></header>
- <div class="team-select-side" data-side="home"><div class="team-side-label">ДОМА · ИГРОК 1</div><select class="country-filter" aria-label="Страна первой команды"></select><div class="club-carousel"></div></div>
- <div class="team-select-side" data-side="away"><div class="team-side-label">ГОСТИ · ИГРОК 2</div><select class="country-filter" aria-label="Страна второй команды"></select><div class="club-carousel"></div></div>
+ <div class="team-select-side" data-side="home"><div class="team-side-label">ДОМА · ИГРОК 1</div><div class="country-picker" data-country-picker="home"></div><div class="club-carousel"></div></div>
+ <div class="team-select-side" data-side="away"><div class="team-side-label">ГОСТИ · ИГРОК 2</div><div class="country-picker" data-country-picker="away"></div><div class="club-carousel"></div></div>
  <p class="team-select-notice" id="team-select-notice">Выбери домашнюю и гостевую команды, затем нажми «Далее».</p></section>`;
  root.querySelector('#teams-back').onclick=onBack;
  const noticeEl=root.querySelector('#team-select-notice');
@@ -33,15 +33,18 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
   return src?'<img class="club-crest-image" src="'+src+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'<span class="club-crest-missing" aria-hidden="true"></span>';
  }
  function renderSide(side){
-  const box=root.querySelector('[data-side="'+side+'"]'),select=box.querySelector('.country-filter');
-  select.innerHTML=countries.map(code=>'<option value="'+code+'">'+(FLAGS[code]||'🌍')+' '+escapeHTML(countryByCode[code]||code)+'</option>').join('');
-  select.value=filters[side];
-  select.onchange=()=>{filters[side]=select.value;renderSide(side);};
+  const box=root.querySelector('[data-side="'+side+'"]'),picker=box.querySelector('[data-country-picker="'+side+'"]');
+  const countryLabel=(FLAGS[filters[side]]||'🌍')+' '+(countryByCode[filters[side]]||filters[side]);
+  picker.innerHTML='<button type="button" class="country-picker-trigger" aria-expanded="false">'+escapeHTML(countryLabel)+' <span>⌄</span></button><div class="country-picker-menu" hidden>'+countries.map(code=>'<button type="button" class="country-picker-option" data-country="'+code+'">'+(FLAGS[code]||'🌍')+' '+escapeHTML(countryByCode[code]||code)+'</button>').join('')+'</div>';
+  const trigger=picker.querySelector('.country-picker-trigger'),menu=picker.querySelector('.country-picker-menu');
+  trigger.onclick=()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));};
+  picker.querySelectorAll('[data-country]').forEach(option=>option.onclick=()=>{filters[side]=option.dataset.country;renderSide(side);});
   const clubs=clubItems(filters[side]);
   box.querySelector('.club-carousel').innerHTML=clubs.length?clubs.map(item=>{
    const active=picks[side]===item.name;
    return '<button type="button" class="club-team-card '+(active?'selected':'')+'" data-club="'+escapeHTML(item.name)+'"><span class="club-card-country">'+(FLAGS[item.country]||'🌍')+' '+escapeHTML(countryByCode[item.country]||item.country)+'</span>'+crest(item.name,item.country)+'<span class="club-card-name">'+escapeHTML(item.name)+'</span><span class="club-card-stars" aria-label="Сила команды '+strength(item.name)+' из 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<strength(item.name)?'lit':'')+'">★</i>').join('')+'</span><span class="club-card-league">'+escapeHTML(item.league)+'</span></button>';
   }).join(''):'<div class="team-empty">В этом сезоне нет клубов для выбранной страны.</div>';
+  box.querySelectorAll('.club-crest-image').forEach(img=>img.addEventListener('error',()=>{const fallback=document.createElement('span');fallback.className='club-crest-missing';fallback.setAttribute('aria-hidden','true');img.replaceWith(fallback);},{once:true}));
   box.querySelectorAll('[data-club]').forEach(card=>card.onclick=()=>{
    picks[side]=card.dataset.club;state[side]=picks[side];renderSide(side);
    noticeEl.textContent=picks.home===picks.away?'Нужны две разные команды. Выбери другой клуб.':'Выбрано: '+picks.home+' — '+picks.away+'. Нажми «Далее», когда будешь готов.';
