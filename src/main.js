@@ -102,7 +102,7 @@ function setup(){
  document.querySelectorAll('[data-lineup-team]').forEach(b=>b.onclick=()=>{lineupTeam=b.dataset.lineupTeam;document.querySelectorAll('[data-lineup-team]').forEach(x=>x.classList.toggle('active',x===b));drawLineup();});
  homeSelect.onchange=()=>{state.home=homeSelect.value;drawLineup();};
  awaySelect.onchange=()=>{state.away=awaySelect.value;if(lineupTeam==='away')drawLineup();};
- league.onchange=fillClubs;season.onchange=fillClubs;fillClubs();drawLineup();
+ league.onchange=()=>{fillClubs();drawLineup();};season.onchange=()=>{fillClubs();drawLineup();};fillClubs();drawLineup();
  document.querySelector('#kickoff').onclick=()=>{
   state.home=homeSelect.value;state.away=awaySelect.value;state.season=season.value;
   state.difficulty=Number(document.querySelector('#difficulty').value);state.matchDuration=Number(document.querySelector('#match-length').value);
