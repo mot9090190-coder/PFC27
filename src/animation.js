@@ -261,9 +261,9 @@ function paintPixelFootballer(el){
  const clubColors=[['barcelona','#a50044'],['real madrid','#f5f2e9'],['bayern','#dc052d'],['manchester city','#6cabdd'],['arsenal','#ef0107'],['liverpool','#c8102e'],['chelsea','#034694'],['manchester united','#da291c'],['juventus','#f0eee8'],['milan','#c51e32'],['inter','#164194'],['psg','#004170'],['dortmund','#fdee00'],['ajax','#d71920'],['tottenham','#f4f4f4']];
  const customShirt=el.style.getPropertyValue('--shirt').trim();
  const shirt=customShirt||clubColors.find(([name])=>club.includes(name))?.[1]||(el.classList.contains('team-away')?'#c9363e':'#28519a');
- const signature=[direction,look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,el.dataset.number||'',el.dataset.surname||''].join("|");
- if(el.dataset.voxelSignature===signature)return;
  const scale=Number.parseFloat(el.style.getPropertyValue('--sprite-scale'))||0.6;
+ const signature=[direction,look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,el.dataset.number||'',el.dataset.surname||'',scale].join("|");
+ if(el.dataset.voxelSignature===signature)return;
  el.style.backgroundImage='url("'+renderVoxelSheet(look,shirt,el.dataset.number,el.dataset.surname)+'")';
  el.style.backgroundSize=(160*scale)+'px '+(72*scale)+'px';
  el.style.backgroundPosition=(-view*scale)+'px 0px';
