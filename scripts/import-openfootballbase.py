@@ -544,9 +544,6 @@ def main():
                         self.parts.append(data)
                 parser = TextParser(); parser.feed(html)
                 page_text = " ".join(" ".join(parser.parts).split())
-                if club == "Astana":
-                    start_debug = page_text.find("Вратари")
-                    print("KAZ DEBUG ASTANA:", page_text[start_debug:start_debug + 1800])
                 headings = []
                 for label, group in group_labels:
                     headings.extend((match.start(), group) for match in re.finditer(label + r"\s*:", page_text, re.I))
@@ -571,7 +568,8 @@ def main():
                         "position": group, "nationality": "", "dateOfBirth": "",
                     }
                     bucket = rosters["2026/27"][club]
-                    if not any(norm(p["name"]) == norm(player["name"]) for p in bucket):
+                    player_key = " ".join(player["name"].casefold().split())
+                    if not any(" ".join(p["name"].casefold().split()) == player_key for p in bucket):
                         bucket.append(player)
                         season_clubs["2026/27"]["kaz"].add(club)
                         added_kaz += 1
@@ -582,13 +580,9 @@ def main():
         print(f"Kazakhstan 2026 squads unavailable: {exc}")
 
 
-    # 2026/27 roster ratings and club squads from SoFIFA's documented FC 26 API.
-    # The latest FC 26 roster is used as the ratings snapshot for the 2026/27
-    # season. Kazakhstan remains sourced from KAZ-Football because it is not
-    # represented as a licensed league in the EA/SoFIFA database.
-    # SoFIFA's partner API returned HTTP 403 from GitHub Actions.
-    # Do not fabricate or overwrite the verified 12-Sep-2026 FC27 snapshot.
-    # The current game database below is the source for 2026/27 ratings/squads.
+    # SoFIFA's documented partner API returned HTTP 403 in CI; no data from it
+    # is imported. The 2026/27 roster uses the newer FC27 snapshot dated 12 Sep
+    # 2026, with Kazakhstan squads sourced independently from KAZ-Football.
 
     # Keep clubs only when a usable squad of at least 12 distinct players exists.
     for season in list(season_clubs):
