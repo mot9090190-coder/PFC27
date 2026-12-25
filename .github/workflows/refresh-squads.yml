@@ -1,6 +1,10 @@
 name: Refresh football squads
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/import-openfootballbase.py"
+      - ".github/workflows/refresh-squads.yml"
   schedule:
     - cron: "20 5 * * 1"
 permissions:
