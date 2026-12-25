@@ -2,6 +2,7 @@ import { season2026_27, getStartingXI, validateSeasonDatabase } from './data/sea
 import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from './data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from './data/leagues.js';
 import { importedRosters, importedSeasonClubs, importedLeagueNames } from './data/imported-rosters.js';
+import { appearanceProfiles } from './data/appearance-profiles.js';
 import { createFootballerSprite, applyFootballerAppearance, setAppearanceDatabase, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
 import { FootballMatch } from './engine.js';
 import { startPFC27Trailer } from './trailer.js';
@@ -13,7 +14,7 @@ for (const [id, competition] of Object.entries(importedLeagueNames || {})) {
     leagueCatalog.push({id, name: competition, competition, country: 'INT', clubs});
   }
 }
-const appearanceCounts=setAppearanceDatabase(importedRosters);
+const appearanceCounts=setAppearanceDatabase(importedRosters, appearanceProfiles);
 for(const [season,count] of Object.entries(appearanceCounts))if(count<300)console.warn('PFC27 appearance profiles below target:',season,count);
 const root=document.querySelector('#screen');
 const state={player:{name:'New Player',position:'ST',hair:'Dark',kit:'#bd3038',height:180},home:'Manchester City',away:'Arsenal',score:[0,0],active:0,difficulty:1,matchDuration:360,season:'2026/27',league:'eng',fuzUnlocked:false,onlinePeer:null,lineups:{}};
