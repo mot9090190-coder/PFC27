@@ -59,6 +59,7 @@ function setup(){
  <label class="field">СЕЗОН<select id="season"><option value="2026/27">2026/27</option><option value="2025/26">2025/26</option><option value="2016/17">2016/17</option></select></label>
  <label class="field">HOME TEAM<select id="home"></select></label><label class="field">AWAY TEAM<select id="away"></select></label>
  <label class="field">DIFFICULTY<select id="difficulty"><option value="0">Casual</option><option value="1" selected>Balanced</option><option value="2">Competitive</option><option value="3">Hard</option></select></label>
+ <label class="field">FORMATION<select id="formation"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label>
  <label class="field">MATCH LENGTH<select id="match-length"><option value="360">6 minutes</option><option value="600">10 minutes</option><option value="720">12 minutes</option></select></label>
  <label class="field">WEATHER<select id="weather"><option>Clear</option><option>Rain</option><option>Cloudy</option></select></label>
  </div><div class="lineup-editor"><div class="lineup-head"><h3>СТАРТОВЫЙ СОСТАВ</h3><span>11 игроков · выбери порядок выхода</span></div><div class="lineup-team-tabs"><button type="button" class="lineup-tab active" data-lineup-team="home">ДОМА</button><button type="button" class="lineup-tab" data-lineup-team="away">ГОСТИ</button></div><div id="lineup-slots" class="lineup-slots"></div><p class="note">Можно менять игроков местами перед матчем. Доступные футболисты зависят от выбранного сезона и клуба.</p></div><button class="action" id="kickoff">KICK OFF →</button><p class="note" id="league-note">14 лиг доступны для выбора. В сезоне 2016/17 шесть клубов имеют отдельные исторические составы; остальные используют базовые составы матча до импорта данных.</p></div>`);
@@ -105,7 +106,7 @@ function setup(){
  league.onchange=()=>{fillClubs();drawLineup();};season.onchange=()=>{fillClubs();drawLineup();};fillClubs();drawLineup();
  document.querySelector('#kickoff').onclick=()=>{
   state.home=homeSelect.value;state.away=awaySelect.value;state.season=season.value;
-  state.difficulty=Number(document.querySelector('#difficulty').value);state.matchDuration=Number(document.querySelector('#match-length').value);
+  state.difficulty=Number(document.querySelector('#difficulty').value);state.matchDuration=Number(document.querySelector('#match-length').value);state.formation=document.querySelector('#formation').value;
   if(state.home===state.away){alert('Выбери два разных клуба');return;}match();
  };
 }
@@ -121,7 +122,7 @@ function settings(){
 function match(network=null){
 root.classList.add('in-match');
 const online=Boolean(network),localTeam=network?.role==='guest'?1:0;
-const sim=new FootballMatch({duration:state.matchDuration, difficulty:state.difficulty, home:state.home, away:state.away, fuzMode:state.fuzUnlocked&&!online, multiplayer:online});
+const sim=new FootballMatch({duration:state.matchDuration, difficulty:state.difficulty, home:state.home, away:state.away, fuzMode:state.fuzUnlocked&&!online, multiplayer:online, formation:state.formation||'4-3-3'});
 const rosterFor=(club)=>state.lineups[state.season+'|'+club]||(state.season==='2016/17'?getStartingXI2016_17(club):state.season==='2025/26'?getStartingXI2025_26(club):getStartingXI(club));const homeXI=rosterFor(state.home);const awayXI=rosterFor(state.away);
 sim.players.forEach((p,i)=>{const bio=i<11?homeXI[i]:awayXI[i-11];if(bio){p.bio=bio;p.name=bio.name;p.number=bio.number;}});
 shell('MATCH DAY','<div class="panel game-panel"><div class="scorebar"><span>'+state.home+'</span><strong id="score">0 — 0</strong><span>'+state.away+'</span><b id="clock">00:00</b></div><div class="pitch" id="pitch"><div class="pitch-center"></div><div class="players" id="players"></div><div class="ball" id="ball"></div></div><div class="control-row"><button class="shoulder shoulder-left" data-act="tackle" aria-label="Отбор">L</button><div class="joystick" id="joystick" aria-label="Движение"><div class="joy-knob" id="joy-knob"></div></div><div class="match-actions"><button data-act="pass" aria-label="Пас">×</button><button data-act="through" aria-label="Пас вразрез">△</button><button data-act="shoot" aria-label="Удар">○</button><button data-act="cross" aria-label="Навес">□</button></div><button class="shoulder shoulder-right" data-act="switch" aria-label="Смена игрока">R</button><button class="sub-button" id="sub-open">ЗАМЕНА</button></div><div class="sub-panel" id="sub-panel" hidden><div class="sub-panel-head"><b>ЗАМЕНА ИГРОКА</b><button id="sub-close">✕</button></div><label>Уходит<select id="sub-out"></select></label><label>Выходит<select id="sub-in"></select></label><button class="action" id="sub-confirm">ПОДТВЕРДИТЬ ЗАМЕНУ</button><small id="sub-status">Осталось 5 замен.</small></div><p class="note" id="match-note">Управляй джойстиком. WASD/стрелки тоже работают. Передачи и удары — кнопками.</p><button class="back" id="finish">ЗАВЕРШИТЬ МАТЧ</button></div>');
