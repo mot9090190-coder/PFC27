@@ -442,3 +442,58 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @keyframes celebrate-calm{0%,100%{rotate:0deg}35%{rotate:35deg}70%{rotate:-25deg}}
 @keyframes celebrate-jump{0%,100%{translate:0 0;rotate:0deg}40%{translate:0 -9px;rotate:120deg}70%{translate:0 -3px;rotate:190deg}}
 @keyframes celebrate-heart{0%,100%{rotate:0deg}35%{rotate:-45deg}65%{rotate:45deg}}
+
+
+/* Independent country -> competition -> club pickers */
+.season-picker{max-width:320px;margin-bottom:22px}
+.team-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0 24px}
+.team-picker{min-width:0;padding:15px;background:linear-gradient(145deg,#20252c,#15191e);border:1px solid #39414b;border-radius:10px}
+.team-picker-head{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.team-picker-head span{font-size:9px;letter-spacing:1.6px;color:#9da6b1;font-weight:800}
+.team-picker-head b{font:800 25px 'Barlow Condensed',sans-serif}
+.country-grid{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:thin}
+.country-chip,.competition-chip,.club-chip{border:1px solid #3c4650;background:#171b20;color:#dfe3e8;cursor:pointer}
+.country-chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:7px;font-size:10px}
+.country-chip span{font-size:18px}.country-chip.selected,.competition-chip.selected,.club-chip.selected{border-color:#d8f36a;background:#293326;color:#fff}
+.competition-row{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 12px}
+.competition-chip{padding:7px 9px;border-radius:6px;font-size:10px;font-weight:700}
+.competition-chip span{margin-right:5px}
+.club-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:270px;overflow:auto;padding-right:2px}
+.club-chip{min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:8px;border-radius:7px;font-size:10px}
+.club-chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.club-crest{width:27px;height:30px;flex:0 0 27px;display:grid;place-items:center;clip-path:polygon(8% 0,92% 0,88% 75%,50% 100%,12% 75%);background:linear-gradient(145deg,#e6e7e9,#8e98a5);color:#171a1f;font:900 9px 'Barlow Condensed',sans-serif}
+.team-picker[data-side="away"] .club-crest{background:linear-gradient(145deg,#e04438,#8c2529);color:#fff}
+@media(max-width:760px){.team-pickers{grid-template-columns:1fr}.club-grid{max-height:220px}}
+@media(max-width:420px){.team-picker{padding:11px}.club-grid{grid-template-columns:1fr}.country-chip{font-size:9px;padding:7px 8px}}
+
+/* More individualized player silhouettes; all details remain attached to the animated rig */
+.footballer{width:18px;height:30px;transform:translate(-50%,-58%) scale(1.28);transform-origin:50% 78%;filter:drop-shadow(0 1px 1px #071009a8)}
+.footballer[data-direction="west"]{transform:translate(-50%,-58%) scale(1.28) scaleX(-1)}
+.footballer[data-direction="east"],.footballer[data-direction="north"],.footballer[data-direction="south"]{transform:translate(-50%,-58%) scale(1.28)}
+.footballer .sprite-head{border-radius:3px 3px 2px 2px;box-shadow:inset 0 1px #ffffff35}
+.footballer .sprite-face{z-index:8}
+.footballer .sprite-eyebrows{position:absolute;z-index:9;left:6px;top:3px;width:6px;height:1px;background:#33251f;opacity:.8}
+.footballer .sprite-beard{position:absolute;z-index:8;left:5px;top:6px;width:8px;height:3px;background:#30231e;opacity:0}
+.footballer[data-beard="1"] .sprite-beard{opacity:.75;border-radius:0 0 3px 3px}
+.footballer[data-beard="2"] .sprite-beard{opacity:.9;left:4px;width:10px;height:4px;border-radius:1px 1px 4px 4px}
+.footballer[data-beard="3"] .sprite-beard{opacity:.65;left:6px;width:6px;height:2px}
+.footballer[data-direction="south"] .sprite-beard{top:7px}
+.footballer[data-direction="north"] .sprite-beard,.footballer[data-direction="east"] .sprite-beard,.footballer[data-direction="west"] .sprite-beard{display:none}
+.footballer[data-hair="0"] .sprite-hair{height:3px;box-shadow:0 2px var(--hair)}
+.footballer[data-hair="1"] .sprite-hair{left:4px;width:10px;height:4px;box-shadow:0 2px var(--hair),-1px 3px var(--hair)}
+.footballer[data-hair="2"] .sprite-hair{left:4px;width:10px;height:5px;box-shadow:0 2px var(--hair),-1px 4px var(--hair),2px 4px var(--hair)}
+.footballer[data-hair="3"] .sprite-hair{left:4px;width:10px;height:2px;box-shadow:0 2px var(--hair),0 4px var(--hair)}
+.footballer[data-hair="4"] .sprite-hair{left:5px;width:8px;height:2px;box-shadow:0 2px var(--hair),0 4px var(--hair)}
+.footballer[data-hair="5"] .sprite-hair{left:3px;width:12px;height:5px;box-shadow:0 2px var(--hair),-1px 4px var(--hair),1px 5px var(--hair),4px 5px var(--hair)}
+.footballer[data-hair="6"] .sprite-hair{left:4px;width:10px;height:4px;box-shadow:0 2px var(--hair),0 4px var(--hair),-1px 5px var(--hair)}
+.footballer[data-hair="7"] .sprite-hair{left:4px;width:10px;height:6px;box-shadow:0 2px var(--hair),0 4px var(--hair),-1px 5px var(--hair),2px 6px var(--hair)}
+.footballer[data-build="1"] .sprite-body{width:13px;left:2px}
+.footballer[data-build="2"] .sprite-body{width:14px;left:2px;height:12px}
+.footballer[data-kit-detail="hoops"] .sprite-body{background:repeating-linear-gradient(0deg,var(--shirt) 0 3px,#f5f1df 3px 5px)}
+.footballer[data-kit-detail="center"] .sprite-body{background:linear-gradient(90deg,var(--shirt) 0 38%,#f5f1df 38% 62%,var(--shirt) 62%)}
+.footballer[data-kit-detail="sash"] .sprite-body{background:linear-gradient(145deg,var(--shirt) 0 42%,#f5f1df 43% 55%,var(--shirt) 56%)}
+.footballer[data-kit-detail="plain"] .sprite-kit-stripe{display:none}
+.footballer .sprite-sleeve{position:absolute;z-index:3;top:9px;width:4px;height:5px;background:var(--shirt);border:1px solid #17191d}
+.footballer .sleeve-left{left:1px}.footballer .sleeve-right{right:1px}
+.footballer.is-running .sprite-head,.footballer.is-sprinting .sprite-head{animation:player-head-bob .28s ease-in-out infinite alternate}
+@keyframes player-head-bob{from{transform:translateY(0)}to{transform:translateY(-1px)}}
