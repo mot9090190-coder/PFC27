@@ -161,7 +161,8 @@ function render(dt=1/60){sim.players.forEach(p=>{const dx=p.x-p._lastX,dy=p.y-p.
 function nearestTeammate(){return sim.players.filter(p=>p.team===localTeam&&p.id!==active).sort((a,b)=>Math.hypot(a.x-sim.players[active].x,a.y-sim.players[active].y)-Math.hypot(b.x-sim.players[active].x,b.y-sim.players[active].y))[0];}
 function act(type){
  const owner=sim.owner;
- if(type==='sprint'){sprintToggle=!sprintToggle;say(sprintToggle?'Рывок включён.':'Рывок выключен.');return;}\n if(type==='pause'){paused=!paused;say(paused?'ПАУЗА — нажми START для продолжения.':'Игра продолжается.');return;}
+ if(type==='sprint'){sprintToggle=!sprintToggle;say(sprintToggle?'Рывок включён.':'Рывок выключен.');return;}
+ if(type==='pause'){paused=!paused;say(paused?'ПАУЗА — нажми START для продолжения.':'Игра продолжается.');return;}
  if(type==='switch'){
   const candidates=sim.players.filter(p=>p.team===localTeam).sort((a,b)=>Math.hypot(a.x-sim.ball.x,a.y-sim.ball.y)-Math.hypot(b.x-sim.ball.x,b.y-sim.ball.y));
   const index=candidates.findIndex(p=>p.id===active);active=candidates[(index+1)%candidates.length].id;
