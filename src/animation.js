@@ -151,7 +151,7 @@ function encodeVoxelPng(width,height,rgba){
 function hexRgb(hex){const h=String(hex||"#263c91").replace("#","");return[parseInt(h.slice(0,2),16)||38,parseInt(h.slice(2,4),16)||60,parseInt(h.slice(4,6),16)||145];}
 function shade(rgb,f){return rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*f))));}
 function renderVoxelSheet(look,shirt,number,surname){
- const key=[look.hair,look.hairTone,look.hairHighlight,look.beard,look.skin,look.build,look.bodyType,look.heightCode,look.face,look.style,look.hairLength,look.headShape,shirt,number,surname].join("|");
+ const key=[look.iconic,look.hair,look.hairTone,look.hairHighlight,look.beard,look.skin,look.build,look.bodyType,look.heightCode,look.face,look.style,look.hairLength,look.headShape,shirt,number,surname].join("|");
  if(voxelPngCache.has(key))return voxelPngCache.get(key);
  const W=160,H=72,rgba=new Uint8Array(W*H*4),skin=hexRgb(SKIN_TONES[look.skin%SKIN_TONES.length]),hair=hexRgb(HAIR_TONES[look.hairTone%HAIR_TONES.length]),hairGlow=hexRgb(look.hairHighlight||HAIR_TONES[look.hairTone%HAIR_TONES.length]),kit=hexRgb(shirt);
  const dark=[25,23,25],white=[235,232,220],shorts=shade(kit,.58),sock=shade(kit,.78),boot=[34,36,42],gold=[244,197,65];
@@ -222,6 +222,13 @@ function renderVoxelSheet(look,shirt,number,surname){
    if(hairStyle===2){rect(v,10,7,20,2,shade(hair,.72));}
    if(hairStyle===3){rect(v,12,4,16,2,shade(hair,1.25));}
    if(hairStyle===4){rect(v,10,11,4,9,hair);rect(v,26,11,4,9,hair);}
+   if(look.iconic==='messi'){
+    // Short, dark brown Messi cut: low tapered sides, textured top and subtle fringe.
+    rect(v,11,6,18,3,hair);rect(v,12,4,15,2,shade(hair,1.18));
+    rect(v,10,9,3,4,shade(hair,.82));rect(v,27,9,3,4,shade(hair,.82));
+    rect(v,13,9,14,2,hair);rect(v,14,11,3,1,shade(hair,.72));
+    rect(v,18,5,3,1,hairGlow);rect(v,23,6,2,1,hairGlow);
+   }
   }
   if(!back){
    if(side){rect(v,25,15,2,2,dark);rect(v,29,17,3,2,shade(skin,.72));}
@@ -235,12 +242,26 @@ function renderVoxelSheet(look,shirt,number,surname){
     rect(v,19+(faceStyle===2?1:0),18,2,4,shade(skin,.72));
     rect(v,17,24,faceStyle===1?5:6,1,shade(skin,.68));
     if(faceStyle===3)rect(v,18,25,4,1,shade(hair,.82));
+    // Extra facial structure for the signature Messi preview: compact eyes,
+    // asymmetric brows, nose bridge and a softer jaw rather than a blank block.
+    if(look.iconic==='messi'){
+     rect(v,13,17,4,1,shade(skin,.82));rect(v,23,17,4,1,shade(skin,.82));
+     rect(v,18,19,1,3,shade(skin,.66));rect(v,20,21,2,1,shade(skin,.58));
+     rect(v,17,24,6,1,shade(skin,.78));
+     rect(v,12,20,2,2,shade(skin,.88));rect(v,26,20,2,2,shade(skin,.88));
+    }
    }
    if(look.beard>0){
     const beard=shade(hair,.72);
     if(look.beard===1){rect(v,14,23,12,2,beard);rect(v,16,25,8,1,beard);}
     else if(look.beard===2){rect(v,13,22,14,4,beard);rect(v,15,25,10,3,beard);rect(v,17,27,6,1,beard);}
     else{rect(v,14,22,12,3,beard);rect(v,12,24,4,2,beard);rect(v,24,24,4,2,beard);}
+    if(look.iconic==='messi'){
+     // Dense, trimmed 2016/17 beard with a clean moustache line and cheek contour.
+     rect(v,13,22,14,2,beard);rect(v,14,24,12,2,beard);rect(v,16,26,8,1,beard);
+     rect(v,14,21,4,1,shade(hair,.86));rect(v,22,21,4,1,shade(hair,.86));
+     rect(v,18,27,4,1,shade(beard,.78));
+    }
    }
   }else{
    rect(v,13,12,14,12,hair);
@@ -256,13 +277,13 @@ function renderVoxelSheet(look,shirt,number,surname){
 function paintPixelFootballer(el){
  if(!el)return;
  const direction=el.dataset.direction||'north',view=({north:0,east:40,south:80,west:120})[direction]??0;
- const look={hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0)};
+ const look={iconic:el.dataset.iconic||'',hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),hairHighlight:el.dataset.hairHighlight||'',beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0)};
  const club=String(el.dataset.club||'').toLowerCase();
  const clubColors=[['barcelona','#a50044'],['real madrid','#f5f2e9'],['bayern','#dc052d'],['manchester city','#6cabdd'],['arsenal','#ef0107'],['liverpool','#c8102e'],['chelsea','#034694'],['manchester united','#da291c'],['juventus','#f0eee8'],['milan','#c51e32'],['inter','#164194'],['psg','#004170'],['dortmund','#fdee00'],['ajax','#d71920'],['tottenham','#f4f4f4']];
  const customShirt=el.style.getPropertyValue('--shirt').trim();
  const shirt=customShirt||clubColors.find(([name])=>club.includes(name))?.[1]||(el.classList.contains('team-away')?'#c9363e':'#28519a');
  const scale=Number.parseFloat(el.style.getPropertyValue('--sprite-scale'))||0.6;
- const signature=[direction,look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,el.dataset.number||'',el.dataset.surname||'',scale].join("|");
+ const signature=[direction,look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,look.iconic,shirt,el.dataset.number||'',el.dataset.surname||'',scale].join("|");
  if(el.dataset.voxelSignature===signature)return;
  el.style.backgroundImage='url("'+renderVoxelSheet(look,shirt,el.dataset.number,el.dataset.surname)+'")';
  el.style.backgroundSize=(160*scale)+'px '+(72*scale)+'px';
