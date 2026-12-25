@@ -350,3 +350,40 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @keyframes player-fall{0%{transform:translate(-50%,-58%) rotate(0)}65%{transform:translate(-50%,-58%) rotate(78deg)}100%{transform:translate(-50%,-58%) rotate(90deg)}}
 @keyframes player-keeper-reach{0%{transform:rotate(0)}55%{transform:rotate(-65deg)}100%{transform:rotate(-35deg)}}
 @keyframes player-slide-leg{0%{transform:rotate(0)}70%{transform:rotate(85deg)}100%{transform:rotate(25deg)}}
+
+/* Procedural clip player for the 300-entry PFC27 animation catalogue. */
+.footballer.clip-playing{animation:clip-whole-body var(--clip-duration,420ms) cubic-bezier(.2,.7,.25,1) both!important}
+.footballer.clip-feint{z-index:8;filter:drop-shadow(0 1px 1px #101810)}
+.footballer.clip-celebration{z-index:9}
+.footballer.clip-playing .sprite-body{animation:clip-torso var(--clip-duration,420ms) ease-in-out both}
+.footballer.clip-playing .sprite-arm{animation:clip-arms var(--clip-duration,420ms) ease-in-out both}
+.footballer.clip-playing .sprite-leg{animation:clip-legs var(--clip-duration,420ms) ease-in-out both}
+.footballer.clip-playing[data-clip-direction="left"]{--clip-x:-1}
+.footballer.clip-playing[data-clip-direction="right"]{--clip-x:1}
+.footballer.clip-playing[data-clip-direction="forward"]{--clip-x:0}
+.footballer.clip-playing[data-clip-direction="back"]{--clip-x:0}
+.footballer.clip-celebration .sprite-arm{transform-origin:50% 15%}
+.footballer.clip-feint .sprite-body{transform-origin:50% 80%}
+@keyframes clip-whole-body{
+ 0%{translate:0 0;rotate:0deg}
+ 18%{translate:calc(var(--clip-x,0)*-2px) -1px;rotate:calc(var(--clip-x,0)*-5deg)}
+ 42%{translate:calc(var(--clip-x,0)*3px) 0;rotate:calc(var(--clip-x,0)*8deg)}
+ 68%{translate:calc(var(--clip-x,0)*-1px) -2px;rotate:calc(var(--clip-x,0)*-3deg)}
+ 100%{translate:0 0;rotate:0deg}
+}
+@keyframes clip-torso{
+ 0%{transform:rotate(0) scale(1)}
+ 24%{transform:rotate(calc(var(--clip-x,0)*-10deg)) scale(1.02,.97)}
+ 52%{transform:rotate(calc(var(--clip-x,0)*12deg)) scale(.98,1.03)}
+ 100%{transform:rotate(0) scale(1)}
+}
+@keyframes clip-arms{
+ 0%,100%{rotate:0deg}
+ 30%{rotate:calc(var(--clip-x,0)*-38deg)}
+ 65%{rotate:calc(var(--clip-x,0)*48deg)}
+}
+@keyframes clip-legs{
+ 0%,100%{rotate:0deg}
+ 28%{rotate:calc(var(--clip-x,0)*-55deg)}
+ 60%{rotate:calc(var(--clip-x,0)*65deg)}
+}
