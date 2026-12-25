@@ -269,7 +269,7 @@ def main():
         candidates = defaultdict(dict)
         def key_name(value):
             value = norm(value)
-            value = re.sub(r"\b(football club|fc|cf|afc|sc|sk|club|calcio|societa sportiva)\b", " ", value)
+            value = re.sub(r"\b(football club|f c|c f|a f c|fc|cf|afc|s c|s k|a c|sc|sk|club|calcio|societa sportiva|r c d|r c|s s|a s)\b", " ", value)
             return re.sub(r"\s+", " ", value).strip()
         def register_candidates(league_id, names):
             for canonical in names:
@@ -325,6 +325,12 @@ def main():
                             continue
                         raw_key = norm(source_club)
                         club = aliases.get((league_id, raw_key)) or candidates[league_id].get(raw_key) or candidates[league_id].get(key_name(source_club))
+                        if not club:
+                            reduced = key_name(source_club)
+                            for candidate_key, candidate_name in candidates[league_id].items():
+                                if reduced.endswith(" " + candidate_key) or candidate_key.endswith(" " + reduced):
+                                    club = candidate_name
+                                    break
                         if not club:
                             continue
                         try:
