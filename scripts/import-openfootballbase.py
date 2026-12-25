@@ -370,7 +370,7 @@ def main():
         "// Sources: ewenme/squads and footballcsv/cache.footballsquads (historical squad data).\n"
         f"export const importedRosters = {json.dumps(clean_rosters, ensure_ascii=False, separators=(',', ':'))};\n"
         f"export const importedSeasonClubs = {json.dumps(clean_clubs, ensure_ascii=False, separators=(',', ':'))};\n"
-        "export const importedRosterMeta = { generatedAt: new Date().toISOString(), source: 'ewenme/squads + footballcsv/cache.footballsquads', seasons: ['2007/08','2016/17','2026/27'] };\n",
+        "export const importedRosterMeta = { generatedAt: new Date().toISOString(), source: 'ewenme/squads + footballcsv/cache.footballsquads + Saudi SPL squad datasets', seasons: ['2007/08','2016/17','2026/27'] };\n",
         encoding="utf-8"
     )
     club_count = sum(len(v) for leagues in clean_clubs.values() for v in leagues.values())
