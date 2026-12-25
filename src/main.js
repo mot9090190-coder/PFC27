@@ -77,12 +77,30 @@ function setup(){
   renderTeamSelect({state,leagueCatalog,importedSeasonClubs,season:state.season,availableClubs:available,onBack:setup,onStart:()=>openTactics()});
  });
 }
-function rosterForSelectedClub(club){
- const imported=importedRosters[state.season]?.[club];
+function canonicalClubName(club){return club==='FC Barcelona'?'Barcelona':club;}
+function fullRosterForClub(club){
+ const canonical=canonicalClubName(club);
+ if(state.season==='2016/17'){
+  const historical=season2016_17.clubs.find(c=>c.name===canonical);
+  if(historical?.players?.length)return historical.players;
+ }
+ const imported=importedRosters[state.season]?.[club]||importedRosters[state.season]?.[canonical];
  if(imported?.length)return imported;
- if(state.season==='2016/17')return season2016_17.clubs.find(c=>c.name===club)?.players||getStartingXI2016_17(club);
- return season2026_27.clubs.find(c=>c.name===club)?.players||getStartingXI(club);
+ if(state.season==='2026/27')return season2026_27.clubs.find(c=>c.name===canonical)?.players||[];
+ return season2016_17.clubs.find(c=>c.name===canonical)?.players||[];
 }
+function genericStartingXI(players){
+ const groups=p=>{const g=String(p.group||'').toUpperCase(),v=String(p.position||'').toLowerCase();if(['GK','G','GOALKEEPER'].includes(g)||v.includes('goalkeeper'))return'GK';if(['DEF','D'].includes(g)||/back|centre-back|center-back|defender/.test(v))return'DEF';if(['MID','M'].includes(g)||/midfield/.test(v))return'MID';if(['FWD','F'].includes(g)||/forward|striker|winger/.test(v))return'FWD';return g;};
+ const used=new Set(),xi=[];for(const group of ['GK','DEF','DEF','DEF','DEF','MID','MID','MID','FWD','FWD','FWD']){const p=players.find(x=>groups(x)===group&&!used.has(x.name));if(p){used.add(p.name);xi.push(p);}}
+ for(const p of players){if(xi.length>=11)break;if(!used.has(p.name)){used.add(p.name);xi.push(p);}}return xi.slice(0,11);
+}
+function startingXIForClub(club){
+ const canonical=canonicalClubName(club);
+ if(state.season==='2016/17'){const xi=getStartingXI2016_17(canonical);if(xi.length===11)return xi;}
+ if(state.season==='2026/27'){const xi=getStartingXI(canonical);if(xi.length===11)return xi;}
+ return genericStartingXI(fullRosterForClub(club));
+}
+function rosterForSelectedClub(club){return fullRosterForClub(club);}
 function openTactics(){
  const players=state.lineups[state.season+'|'+state.home]||rosterForSelectedClub(state.home);
  renderTactics({state,players,onBack:()=>renderTeamSelect({state,leagueCatalog,importedSeasonClubs,season:state.season,availableClubs:state.season==='2026/27'?[...new Set(Object.values(importedSeasonClubs?.[state.season]||{}).flat())]:Object.keys(importedRosters?.[state.season]||{}),onBack:setup,onStart:()=>openTactics()}),onStart:()=>match()});
@@ -100,17 +118,13 @@ function match(network=null){
 root.classList.add('in-match');
 const online=Boolean(network),localTeam=network?.role==='guest'?1:0;
 const sim=new FootballMatch({duration:state.matchDuration, difficulty:state.difficulty, home:state.home, away:state.away, fuzMode:state.fuzUnlocked&&!online, multiplayer:online, formation:state.formation||'4-3-3'});
-const rosterFor=(club)=>state.lineups[state.season+'|'+club]||importedRosters[state.season]?.[club]?.slice(0,11)||(state.season==='2016/17'?getStartingXI2016_17(club):getStartingXI(club));const homeXI=rosterFor(state.home);const awayXI=rosterFor(state.away);
+const rosterFor=(club)=>state.lineups[state.season+'|'+club]||startingXIForClub(club);const homeXI=rosterFor(state.home);const awayXI=rosterFor(state.away);
 sim.players.forEach((p,i)=>{const bio=i<11?homeXI[i]:awayXI[i-11];if(bio){p.bio=bio;p.name=bio.name;p.number=bio.number;}});
 shell('MATCH DAY','<div class="panel game-panel"><div class="scorebar"><span>'+state.home+'</span><strong id="score">0 — 0</strong><span>'+state.away+'</span><b id="clock">00:00</b></div><div class="pitch" id="pitch"><div class="pitch-center"></div><div class="players" id="players"></div><div class="ball" id="ball"></div></div><div class="control-row"><button class="shoulder shoulder-left" data-act="tackle" aria-label="Отбор">L</button><div class="joystick" id="joystick" aria-label="Движение"><div class="joy-knob" id="joy-knob"></div></div><div class="match-actions"><button data-act="pass" aria-label="Пас">×</button><button data-act="through" aria-label="Пас вразрез">△</button><button data-act="shoot" aria-label="Удар">○</button><button data-act="cross" aria-label="Навес">□</button></div><button class="shoulder shoulder-right" data-act="sprint" aria-label="Рывок">R</button><button class="sub-button" id="sub-open">ЗАМЕНА</button></div><div class="sub-panel" id="sub-panel" hidden><div class="sub-panel-head"><b>ЗАМЕНА ИГРОКА</b><button id="sub-close">✕</button></div><label>Уходит<select id="sub-out"></select></label><label>Выходит<select id="sub-in"></select></label><button class="action" id="sub-confirm">ПОДТВЕРДИТЬ ЗАМЕНУ</button><small id="sub-status">Осталось 5 замен.</small></div><p class="note" id="match-note">Управляй джойстиком. WASD/стрелки тоже работают. Передачи и удары — кнопками.</p><button class="back" id="finish">ЗАВЕРШИТЬ МАТЧ</button></div>');
 const field=document.querySelector('#players'),ball=document.querySelector('#ball'),note=document.querySelector('#match-note');
 const usedSubs=[0,0];
 const subsUsed=[new Set(),new Set()];
-function fullRoster(club){
- const imported=importedRosters[state.season]?.[club];if(imported?.length)return imported;
- if(state.season==='2026/27')return season2026_27.clubs.find(c=>c.name===club)?.players||[];
- return season2016_17.clubs.find(c=>c.name===club)?.players||[];
-}
+function fullRoster(club){return fullRosterForClub(club);}
 function benchFor(team){
  const xi=team===0?homeXI:awayXI,club=team===0?state.home:state.away;
  const selected=new Set(xi.map(p=>p?.name));
