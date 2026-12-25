@@ -1,26 +1,33 @@
 # PFC27 — PIXEL FOOTBALL CAREER 27
 
-PFC27 is an original pixel-art football game project. Its focus is a playable football match and a modular player editor.
+PFC27 is an original browser-based pixel football game. The current build is a playable prototype, not a finished commercial-quality football simulator.
 
-## Current prototype
-- Main menu with Match and Player Editor.
-- Match setup screen with club, season, difficulty, duration and weather selectors.
-- A real-time 11v11 match prototype with player movement, possession, passing, through balls, crosses, shots, tackles, a match clock and score.
-- Starter pixel-player editor with name, position, kit colour and height.
-- Gameplay and attribute specification in `docs/GAMEPLAY_SPEC.md`.
-- A separate simulation module in `src/engine.js`, connected to the match screen.
-- Procedural pixel-player sprites with varied hair/skin palettes, club kit colours, idle, run, sprint, dribble, pass, shot, cross, tackle, header, celebration and goalkeeper-save animations.\n- Match engine with two-sided shooting, opponent carry/pass/shot decisions, aerial headers and a basic goalkeeper save check.\n- Automated Node regression tests: run `npm test`.
-- Separate 2025/26 and 2026/27 roster packs for six clubs each; uncertain historical shirt numbers remain blank instead of being guessed.
+## Playable systems
+- 11v11 real-time match prototype with movement, possession, passing, through balls, crosses, shots, tackles, match clock and score.
+- Procedural pixel footballers with idle, run, sprint, dribble, pass, shot, cross, tackle, header, celebration and goalkeeper-dive clips.
+- Match setup with league, club, season, difficulty, match length and weather selectors.
+- Starter player editor.
+- Settings page with the FUZ promo mode.
+- Friend match prototype using PeerJS/WebRTC data connections. The host creates a room code; the friend joins with that code. This still requires browser testing on real devices and networks.
 
-## Original project direction
-PFC27 is its own original game. SMH may be consulted only as a reference when useful; it is not the game's base and its code or identity is not being copied. Touchline is unrelated and is not part of PFC27.
+## Leagues
+The selector currently contains 14 league catalogues: England, Spain, Germany, Italy, France, Türkiye, Netherlands, Russia, Kazakhstan, Ukraine, China, MLS, Saudi Arabia and Brazil. Clubs without an imported player roster are playable with generic match squads.
 
-## Roadmap
-See `docs/ROADMAP.md` for milestones, `docs/GAMEPLAY_SPEC.md` for controls and attributes, and `docs/DATABASE_AND_ANIMATION.md` for roster coverage and animation scope.
+## Season databases
+- 2026/27: separate roster pack for six clubs.
+- 2025/26: separate roster pack for six clubs.
+- 2016/17: historical starter roster pack for Arsenal, Manchester City, Liverpool, Barcelona, Real Madrid and Bayern Munich. The displayed ratings are original PFC27 estimates, not copied FIFA/SoFIFA ratings. Shirt numbers remain blank until verified.
+- Historical club lists are available for the 14 leagues; they do not imply that every club has a fully imported historical player roster.
 
-## Development principles
-- Prioritize a genuinely playable match over menu-only features.
-- Separate match simulation, rendering, controls, data and UI as the project grows.
-- Keep Android and iOS behavior consistent.
-- Never mark a feature complete until it has been tested.
-- Do not claim season database accuracy until source data is imported and verified.
+The official EA FIFA 17 club/league list was used as a reference for supported 2016/17 competitions and club membership: https://www.easports.com/es/fifa/noticias/2016/fifa-17-leagues-and-teams
+
+## Development
+- Match simulation: `src/engine.js`
+- Animation controller: `src/animation.js`
+- Peer-to-peer transport: `src/online.js`
+- Season and league data: `src/data/`
+- Automated regression tests: run `npm test`
+- GitHub Actions test workflow: `.github/workflows/tests.yml`
+
+## Important status
+Recent code changes have been committed to GitHub, but the browser game has not yet been tested on Android/iOS, the online mode has not been verified with two real devices, and no live deployment has been confirmed. Do not treat the current prototype as fully tested.
