@@ -108,10 +108,10 @@ function paintPixelFootballer(el){
  if(!el)return;
  const index=Math.max(0,Math.min(899,Number(el.dataset.spriteIndex)||0));
  const direction=el.dataset.direction||'north';
- const col=index%30,row=Math.floor(index/30),view=direction==='south'?16:0;
+ const col=index%30,row=Math.floor(index/30),view=direction==='south'?24:0;
  const signature=index+'|'+direction;
  if(el.dataset.spriteSignature===signature&&el.dataset.atlasLoaded==='1')return;
- el.style.backgroundPosition=(-((col*32)+view))+'px '+(-(row*32))+'px';
+ el.style.backgroundPosition=(-((col*48)+view))+'px '+(-(row*48))+'px';
  el.classList.toggle('dir-east',direction==='east');
  el.classList.toggle('dir-west',direction==='west');
  if(playerAtlasObjectUrl){
@@ -123,7 +123,7 @@ function paintPixelFootballer(el){
   playerAtlasReady.then(url=>{
    if(!url||!el.isConnected)return;
    el.style.backgroundImage='url("'+url+'")';
-   el.style.backgroundPosition=(-((col*32)+view))+'px '+(-(row*32))+'px';
+   el.style.backgroundPosition=(-((col*48)+view))+'px '+(-(row*48))+'px';
    el.dataset.atlasLoaded='1';
    el.dataset.spriteSignature=signature;
   }).catch(error=>console.error('PFC27 PNG sprite atlas:',error));
