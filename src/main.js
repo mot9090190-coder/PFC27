@@ -2,7 +2,7 @@ import { season2026_27, getStartingXI, validateSeasonDatabase } from './data/sea
 import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from './data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from './data/leagues.js';
 import { importedRosters, importedSeasonClubs, importedLeagueNames } from './data/imported-rosters.js';
-import { createFootballerSprite, setAppearanceDatabase, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
+import { createFootballerSprite, applyFootballerAppearance, setAppearanceDatabase, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
 import { FootballMatch } from './engine.js';
 import { openPeer, waitForFriend, joinFriend } from './online.js';
 // FC27 snapshot: expose every additional licensed league/club in the season selector.
@@ -202,7 +202,7 @@ function consumeMatchEvents(){
       const passer=sim.players.filter(p=>p.team===1).sort((a,b)=>Math.hypot(a.x-sim.ball.x,a.y-sim.ball.y)-Math.hypot(b.x-sim.ball.x,b.y-sim.ball.y))[0];
       if(passer?.el)triggerFootballerAction(passer.el,'pass');
     }else if(event.type==='substitution'){
-      const p=sim.players[event.playerId];if(p){const previous=p.name;p.name=event.name;p.number=event.number;p.stamina=100;p.vx=0;p.vy=0;p.el.title=(event.number?'#'+event.number+' ':'')+event.name;p.el.dataset.number=event.number??'';if(network?.role==='guest'&&p.team===1){usedSubs[1]++;subsUsed[1].add(previous);subsUsed[1].add(event.name);refreshSubPanelIfOpen();}triggerFootballerAction(p.el,'jump');}
+      const p=sim.players[event.playerId];if(p){const previous=p.name;p.name=event.name;p.number=event.number;p.stamina=100;p.vx=0;p.vy=0;p.el.title=(event.number?'#'+event.number+' ':'')+event.name;p.el.dataset.number=event.number??'';applyFootballerAppearance(p.el,{name:event.name,number:event.number,season:state.season});if(network?.role==='guest'&&p.team===1){usedSubs[1]++;subsUsed[1].add(previous);subsUsed[1].add(event.name);refreshSubPanelIfOpen();}triggerFootballerAction(p.el,'jump');}
     }
   }
 }
@@ -237,7 +237,7 @@ function applySubstitution(team,playerId,name,notify=true){
  out.name=incoming.name;out.number=incoming.number;out.bio=incoming;out.stamina=100;out.actionCooldown=0;out.vx=0;out.vy=0;
  out.el.title=(incoming.number?'#'+incoming.number+' ':'')+incoming.name;
  out.el.dataset.number=incoming.number??'';
- out.el.dataset.look=String((out.index+usedSubs[team]+2)%6);
+ applyFootballerAppearance(out.el,{name:incoming.name,number:incoming.number,season:state.season});
  out.el.style.setProperty('--shirt',team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));
  subsUsed[team].add(incoming.name);subsUsed[team].add(previous);usedSubs[team]++;
  if(online&&network.role==='host')pendingNetworkEvents.push({type:'substitution',playerId:out.id,name:incoming.name,number:incoming.number});
