@@ -32,10 +32,21 @@ export const historical2016_17Clubs = {
  ksa:['Al-Hilal','Al-Nassr','Al-Ittihad','Al-Ahli','Al-Shabab','Al-Ettifaq','Al-Taawoun','Al-Fateh','Al-Faisaly','Al-Wehda','Al-Raed','Al-Khaleej','Al-Qadsiah','Al-Batin'],
  bra:['Palmeiras','Botafogo','Fluminense','Cruzeiro','São Paulo','Atlético Mineiro','Athletico Paranaense','Internacional','Santos','Grêmio','Vitória','Ponte Preta','Coritiba','Figueirense','Sport Recife','Santa Cruz','América Mineiro','Chapecoense']
 };
+// Historical club membership for 2007/08 (calendar-year competitions use 2007).
+// Club membership is based on the published season tables; squad data is separate.
+export const historical2007_08Clubs = {
+ tur:['Galatasaray','Fenerbahçe','Beşiktaş','Sivasspor','Kayserispor','Trabzonspor','Denizlispor','Ankaragücü','Gaziantepspor','Ankaraspor','Gençlerbirliği OFTAŞ','İstanbul BB','Bursaspor','Konyaspor','Gençlerbirliği','Manisaspor','Çaykur Rizespor','Kasımpaşa'],
+ kaz:['Aktobe','Tobol','Shakhter Karagandy','Irtysh Pavlodar','Zhetysu','Alma-Ata','Vostok','Astana','Ordabasy','Kaisar','Esil Bogatyr','Ekibastuzets','Kairat','Atyrau','Okzhetpes','Taraz'],
+ ukr:['Shakhtar Donetsk','Dynamo Kyiv','Metalist Kharkiv','Dnipro','Tavriya Simferopol','Arsenal Kyiv','Chornomorets Odesa','Vorskla Poltava','Metalurh Zaporizhzhia','Karpaty Lviv','Zorya Luhansk','Metalurh Donetsk','Kryvbas','FC Kharkiv','Naftovyk-Ukrnafta Okhtyrka','Zakarpattia Uzhhorod'],
+ chn:['Changchun Yatai','Beijing Guoan','Shandong Luneng','Shanghai Shenhua','Dalian Shide','Tianjin TEDA','Wuhan Guanggu','Qingdao Zhongneng','Liaoning FC','Changsha Ginde','Zhejiang Lucheng','Henan Jianye','Shaanxi Baorong','Shenzhen Shangqingyin','Xiamen Lanshi'],
+ mls:['D.C. United','New England Revolution','New York Red Bulls','Kansas City Wizards','Chicago Fire','Columbus Crew','Toronto FC','Chivas USA','Houston Dynamo','FC Dallas','Colorado Rapids','LA Galaxy','Real Salt Lake'],
+ ksa:['Al-Hilal','Al-Ittihad','Al-Shabab','Al-Ettifaq','Al-Nassr','Al-Wehda','Al-Hazem','Al-Ahli','Al-Watani','Najran','Al-Tai','Al-Qadsiah'],
+ bra:['São Paulo','Santos','Flamengo','Fluminense','Cruzeiro','Grêmio','Palmeiras','Atlético Mineiro','Botafogo','Vasco da Gama','Internacional','Athletico Paranaense','Figueirense','Sport Recife','Náutico','Goiás','Corinthians','Juventude','Paraná','América-RN']
+};
 export const leagueClubNames = leagueCatalog.flatMap(league=>league.clubs);
 export const leagueForClub = name => leagueCatalog.find(league=>league.clubs.includes(name)) || null;
 export function clubsForSeason(leagueId, season='2026/27') {
  const league=leagueCatalog.find(item=>item.id===leagueId);
  if(!league)return [];
- return season==='2016/17' ? (historical2016_17Clubs[leagueId]||[]) : league.clubs;
+ return season==='2016/17' ? (historical2016_17Clubs[leagueId]||[]) : season==='2007/08' ? (historical2007_08Clubs[leagueId]||league.clubs) : league.clubs;
 }
