@@ -156,10 +156,10 @@ body:has(.in-match) { overflow:hidden; }
 .in-match .match-actions { position:absolute; right:6vw; bottom:5vh; width:clamp(190px,25vw,310px); height:clamp(190px,25vw,310px); display:block; pointer-events:none; }
 .in-match .match-actions button { position:absolute; width:31%; height:31%; min-height:0; border:2px solid #858585; border-radius:50%; background:#050607e8; color:#ddd; font:400 clamp(32px,5vw,62px)/1 Arial,sans-serif; box-shadow:0 0 0 2px #000; pointer-events:auto; padding:0; }
 .in-match .match-actions button:active,.in-match .shoulder:active { background:#333; }
-.in-match .match-actions button:nth-child(1) { left:0; top:49%; }
+.in-match .match-actions button:nth-child(1) { left:49%; bottom:0; top:auto; }
 .in-match .match-actions button:nth-child(2) { left:49%; top:0; }
 .in-match .match-actions button:nth-child(3) { right:0; top:49%; }
-.in-match .match-actions button:nth-child(4) { left:49%; bottom:0; }
+.in-match .match-actions button:nth-child(4) { left:0; top:49%; bottom:auto; }
 .in-match .shoulder { position:absolute; top:5vh; width:clamp(82px,17vw,220px); height:clamp(40px,9vh,76px); border:2px solid #858585; border-radius:8px 22px 5px 5px; background:#050607e8; color:#ddd; font:400 clamp(20px,3vw,34px) Arial,sans-serif; pointer-events:auto; }
 .in-match .shoulder-left { left:6vw; }
 .in-match .shoulder-right { right:6vw; }
@@ -681,3 +681,40 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @keyframes cinema-ball-save{0%{left:83%;top:52%}60%{left:60%;top:61%}100%{left:56%;top:63%}}
 @keyframes cinema-ball-volley{0%{left:35%;top:46%}48%{left:66%;top:53%}100%{left:88%;top:38%}}
 @media(max-width:600px){.cinema-player.footballer{transform:translate(-50%,-50%) scale(1.65)!important}.cinema-defender{transform:translate(-50%,-50%) scale(1.5)!important}.cinema-brand{font-size:32px}.cinema-tag{bottom:10%;font-size:12px}}
+
+
+/* Reference-matched match presentation and FIFA-style club selection. */
+.team-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.team-picker{position:relative;min-width:0;padding:16px;border:1px solid #3c4655;border-radius:12px;background:linear-gradient(155deg,#20294a,#11182e 72%);overflow:hidden}
+.team-picker:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#27d6c3,#8b5cff)}
+.team-picker-head{position:relative;display:flex;flex-direction:column;gap:8px;min-height:92px;justify-content:center;text-align:center}
+.team-picker-head span{font-size:10px;letter-spacing:1.5px;color:#9aa9cb}
+.team-picker-head b{font:800 clamp(25px,3vw,40px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#fff}
+.country-grid{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:thin}
+.country-chip{flex:0 0 auto;border:1px solid #43506b;background:#17213c;color:#c9d5ef;border-radius:6px;padding:7px 9px;font-size:10px}
+.country-chip.selected{background:#7350e8;border-color:#a48bff;color:#fff}
+.competition-row{display:flex;gap:6px;overflow-x:auto;padding:7px 0}
+.competition-chip{flex:0 0 auto;border:1px solid #35445f;border-radius:5px;background:#121c34;color:#aebbd7;padding:7px 9px;font-size:10px}
+.competition-chip.selected{background:#203e70;border-color:#4c8de2;color:#fff}
+.club-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:260px;overflow:auto;padding:8px 2px}
+.club-chip{min-width:0;min-height:56px;display:flex;align-items:center;gap:9px;text-align:left;border:1px solid #33415b;border-radius:7px;background:#151f37;color:#dce5fa;padding:8px}
+.club-chip .club-crest{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#e8e8e8,#aab4c8);color:#17213a;font:900 12px 'Barlow Condensed',sans-serif;border:2px solid #fff}
+.club-chip b{font:700 13px 'Barlow Condensed',sans-serif;line-height:1.05}
+.club-chip.selected{grid-column:1/-1;min-height:104px;justify-content:center;background:linear-gradient(135deg,#7047e8,#352a80 75%);border:2px solid #b6a2ff;box-shadow:0 8px 25px #0005}
+.club-chip.selected .club-crest{width:66px;height:66px;flex-basis:66px;font-size:21px;border-width:3px}
+.club-chip.selected b{font-size:clamp(23px,3vw,34px);color:#fff}
+.in-match .pitch{background-color:#438c36;background-image:repeating-linear-gradient(90deg,#ffffff0c 0 12.5%,#00000008 12.5% 25%)}
+.in-match .footballer{width:23px;height:38px;transform:translate(-50%,-58%) scale(1.25);image-rendering:pixelated}
+.in-match .footballer .sprite-body{left:4px;top:10px;width:15px;height:14px}
+.in-match .footballer .sprite-head{left:7px;top:1px;width:10px;height:10px}
+.in-match .footballer .sprite-hair{left:7px;top:0;width:10px;height:4px}
+.in-match .footballer .sprite-leg{top:23px;height:10px;width:6px}
+.in-match .footballer .sprite-boot{top:32px;width:7px}
+.in-match .scorebar{border-radius:7px;box-shadow:0 5px 18px #0008}
+.stadium-art{position:relative;min-height:clamp(170px,24vw,300px);margin:24px 0 28px;border:1px solid #536a5b;border-radius:10px;overflow:hidden;background:linear-gradient(#16243b 0 24%,#31445b 24% 32%,#286b37 32% 100%)}
+.stadium-art:before{content:"";position:absolute;inset:0 0 68%;background:repeating-linear-gradient(90deg,#d2d8df20 0 2px,transparent 2px 24px),repeating-linear-gradient(0deg,#ffffff10 0 2px,transparent 2px 18px),linear-gradient(90deg,#111a2c,#48556a 50%,#111a2c)}
+.stadium-pitch{position:absolute;left:4%;right:4%;bottom:-12%;height:75%;transform:perspective(420px) rotateX(18deg);background:repeating-linear-gradient(90deg,#4d9b45 0 12.5%,#438b3c 12.5% 25%);border:2px solid #d7e5d0;box-shadow:0 0 0 8px #0003}
+.stadium-pitch:before{content:"";position:absolute;inset:0;border:2px solid #ffffffa8}
+.stadium-pitch:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #ffffffa8}
+.stadium-caption{position:absolute;right:16px;top:12px;color:#fff;font:800 10px 'Barlow Condensed',sans-serif;letter-spacing:2px;text-shadow:0 2px 5px #000}
+@media(max-width:760px){.team-pickers{grid-template-columns:1fr}.team-picker{padding:11px}.club-grid{max-height:190px}.club-chip.selected{min-height:84px}.in-match .footballer{transform:translate(-50%,-58%) scale(1.05)}}
