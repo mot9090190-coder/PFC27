@@ -124,8 +124,20 @@ const online=Boolean(network),localTeam=network?.role==='guest'?1:0;
 const sim=new FootballMatch({duration:state.matchDuration, difficulty:state.difficulty, home:state.home, away:state.away, fuzMode:state.fuzUnlocked&&!online, multiplayer:online});
 const rosterFor=(club)=>state.lineups[state.season+'|'+club]||(state.season==='2016/17'?getStartingXI2016_17(club):state.season==='2025/26'?getStartingXI2025_26(club):getStartingXI(club));const homeXI=rosterFor(state.home);const awayXI=rosterFor(state.away);
 sim.players.forEach((p,i)=>{const bio=i<11?homeXI[i]:awayXI[i-11];if(bio){p.bio=bio;p.name=bio.name;p.number=bio.number;}});
-shell('MATCH DAY','<div class="panel game-panel"><div class="scorebar"><span>'+state.home+'</span><strong id="score">0 — 0</strong><span>'+state.away+'</span><b id="clock">00:00</b></div><div class="pitch" id="pitch"><div class="pitch-center"></div><div class="players" id="players"></div><div class="ball" id="ball"></div></div><div class="control-row"><button class="shoulder shoulder-left" data-act="tackle" aria-label="Отбор">L</button><div class="joystick" id="joystick" aria-label="Движение"><div class="joy-knob" id="joy-knob"></div></div><div class="match-actions"><button data-act="pass" aria-label="Пас">×</button><button data-act="through" aria-label="Пас вразрез">△</button><button data-act="shoot" aria-label="Удар">○</button><button data-act="cross" aria-label="Навес">□</button></div><button class="shoulder shoulder-right" data-act="switch" aria-label="Смена игрока">R</button></div><p class="note" id="match-note">Управляй джойстиком. WASD/стрелки тоже работают. Передачи и удары — кнопками.</p><button class="back" id="finish">ЗАВЕРШИТЬ МАТЧ</button></div>');
+shell('MATCH DAY','<div class="panel game-panel"><div class="scorebar"><span>'+state.home+'</span><strong id="score">0 — 0</strong><span>'+state.away+'</span><b id="clock">00:00</b></div><div class="pitch" id="pitch"><div class="pitch-center"></div><div class="players" id="players"></div><div class="ball" id="ball"></div></div><div class="control-row"><button class="shoulder shoulder-left" data-act="tackle" aria-label="Отбор">L</button><div class="joystick" id="joystick" aria-label="Движение"><div class="joy-knob" id="joy-knob"></div></div><div class="match-actions"><button data-act="pass" aria-label="Пас">×</button><button data-act="through" aria-label="Пас вразрез">△</button><button data-act="shoot" aria-label="Удар">○</button><button data-act="cross" aria-label="Навес">□</button></div><button class="shoulder shoulder-right" data-act="switch" aria-label="Смена игрока">R</button><button class="sub-button" id="sub-open">ЗАМЕНА</button></div><div class="sub-panel" id="sub-panel" hidden><div class="sub-panel-head"><b>ЗАМЕНА ИГРОКА</b><button id="sub-close">✕</button></div><label>Уходит<select id="sub-out"></select></label><label>Выходит<select id="sub-in"></select></label><button class="action" id="sub-confirm">ПОДТВЕРДИТЬ ЗАМЕНУ</button><small id="sub-status">Осталось 5 замен.</small></div><p class="note" id="match-note">Управляй джойстиком. WASD/стрелки тоже работают. Передачи и удары — кнопками.</p><button class="back" id="finish">ЗАВЕРШИТЬ МАТЧ</button></div>');
 const field=document.querySelector('#players'),ball=document.querySelector('#ball'),note=document.querySelector('#match-note');
+const usedSubs=[0,0];
+const subsUsed=[new Set(),new Set()];
+function fullRoster(club){
+ if(state.season==='2026/27')return season2026_27.clubs.find(c=>c.name===club)?.players||[];
+ if(state.season==='2025/26')return season2025_26.clubs.find(c=>c.name===club)?.players||[];
+ return season2016_17.clubs.find(c=>c.name===club)?.players||[];
+}
+function benchFor(team){
+ const xi=team===0?homeXI:awayXI,club=team===0?state.home:state.away;
+ const selected=new Set(xi.map(p=>p?.name));
+ return fullRoster(club).filter(p=>!selected.has(p.name));
+}
 sim.players.forEach(p=>{const el=createFootballerSprite(p.team,p.index);el.style.setProperty('--shirt',p.team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));el.dataset.id=p.id;if(p.bio){if(Number.isInteger(p.bio.number))el.dataset.number=p.bio.number;el.title=(Number.isInteger(p.bio.number)?'#'+p.bio.number+' ':'')+p.bio.name;}field.appendChild(el);p.el=el;p._lastX=p.x;p._lastY=p.y;});
 let active=localTeam*11+9,joy={x:0,y:0},sprint=false,last=performance.now(),frame=0,ended=false,lastInputSend=0,lastSnapshot=0,remoteActive=20;const pendingNetworkEvents=[];const sendNetwork=data=>{if(network?.connection?.open)network.connection.send(data);};
 function say(t){note.textContent=t;}
@@ -158,6 +170,35 @@ function act(type){
  else{const target=nearestTeammate();if(target){triggerFootballerAction(sim.players[active].el,type==='cross'?'cross':'pass');if(network?.role==='guest')sendNetwork({type:'action',action:'pass',playerId:active,targetId:target.id,through:type==='through',lofted:type==='cross'});else sim.pass(active,target.id,type==='through',type==='cross');say(type==='through'?'Пас вразрез!':type==='cross'?'Навес в штрафную!':'Передача выполнена.');}}
 }
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+const subPanel=document.querySelector('#sub-panel');
+function refreshSubPanel(){
+ const team=localTeam,teamPlayers=sim.players.filter(p=>p.team===team);
+ const out=document.querySelector('#sub-out'),incoming=document.querySelector('#sub-in');
+ out.innerHTML=teamPlayers.map(p=>'<option value="'+p.id+'">'+(p.number?'#'+p.number+' ':'')+(p.name||'Игрок '+(p.index+1))+'</option>').join('');
+ const bench=benchFor(team).filter(p=>!subsUsed[team].has(p.name));
+ incoming.innerHTML=bench.map(p=>'<option value="'+p.name.replace(/"/g,'&quot;')+'">'+(p.number?'#'+p.number+' ':'')+p.name+'</option>').join('');
+ document.querySelector('#sub-status').textContent='Осталось замен: '+(5-usedSubs[team])+'.';
+ document.querySelector('#sub-confirm').disabled=usedSubs[team]>=5||!bench.length;
+}
+document.querySelector('#sub-open').onclick=()=>{if(online&&network.role==='guest'){say('Замены выполняет хозяин комнаты.');return;}refreshSubPanel();subPanel.hidden=false;};
+document.querySelector('#sub-close').onclick=()=>subPanel.hidden=true;
+document.querySelector('#sub-confirm').onclick=()=>{
+ const team=localTeam;if(usedSubs[team]>=5){say('Лимит замен исчерпан.');return;}
+ const out=sim.players[Number(document.querySelector('#sub-out').value)],name=document.querySelector('#sub-in').value;
+ const incoming=benchFor(team).find(p=>p.name===name);
+ if(!out||!incoming){say('Выбери игрока на замену.');return;}
+ const previous=out.name;out.name=incoming.name;out.number=incoming.number;out.bio=incoming;out.stamina=100;out.actionCooldown=0;
+ out.el.title=(incoming.number?'#'+incoming.number+' ':'')+incoming.name;
+ out.el.dataset.number=incoming.number??'';
+ out.el.dataset.look=String((out.index+usedSubs[team]+2)%6);
+ out.el.style.setProperty('--shirt',team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));
+ subsUsed[team].add(incoming.name);subsUsed[team].add(previous);usedSubs[team]++;
+ triggerFootballerAction(out.el,'jump');refreshSubPanel();say(incoming.name+' выходит вместо '+previous+'.');
+ if(online&&network.role==='host')sendNetwork({type:'substitution',playerId:out.id,name:incoming.name,number:incoming.number});
+ if(online&&network.role==='host')pendingNetworkEvents.push({type:'substitution',playerId:out.id,name:incoming.name,number:incoming.number});
+ if(usedSubs[team]>=5)document.querySelector('#sub-open').disabled=true;
+};
+
 const pad=document.querySelector('#joystick'),knob=document.querySelector('#joy-knob');if(pad){let down=false;const update=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=r.width*.32,l=Math.hypot(dx,dy)||1,k=Math.min(1,m/l);joy={x:dx*k/m,y:dy*k/m};knob.style.transform='translate('+joy.x*m+'px,'+joy.y*m+'px)';};pad.onpointerdown=e=>{down=true;pad.setPointerCapture(e.pointerId);update(e);};pad.onpointermove=e=>{if(down)update(e);};const reset=()=>{down=false;joy={x:0,y:0};knob.style.transform='translate(0,0)';};pad.onpointerup=reset;pad.onpointercancel=reset;}
 const keys={};window.onkeydown=e=>{keys[e.key.toLowerCase()]=true;};window.onkeyup=e=>{keys[e.key.toLowerCase()]=false;};
 function tick(now){if(ended)return;const dt=Math.min((now-last)/1000,.05);last=now;const dx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(Math.hypot(dx,dy)>.05){if(network?.role==='guest'){if(now-lastInputSend>45){sendNetwork({type:'move',playerId:active,dx,dy,sprint,dt});lastInputSend=now;}}else sim.movePlayer(active,dx,dy,sprint,dt);}if(network?.role!=='guest')sim.step(dt);consumeMatchEvents();if(sim.owner&&sim.owner.team===localTeam)active=sim.owner.id;if(network?.role==='host'&&(now-lastSnapshot>90||sim.phase==='finished')){sendNetwork({type:'state',players:sim.players.map(p=>({x:p.x,y:p.y,stamina:p.stamina})),ball:{...sim.ball},score:[...sim.score],clock:sim.clock,phase:sim.phase,events:pendingNetworkEvents.splice(0),remoteActive});lastSnapshot=now;}render(dt);if(sim.phase==='finished'){ended=true;say('Финальный свисток. Итоговый счёт: '+sim.score[0]+' — '+sim.score[1]);document.querySelector('#finish').textContent='В МЕНЮ';}else frame=requestAnimationFrame(tick);}
