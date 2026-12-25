@@ -222,6 +222,8 @@ def main():
                 for league_id, folder in source_folders.items():
                     root = source_roots[league_id]
                     year_folder = source_years[league_id][season]
+                    if league_id == "bra" and season == "2007/08":
+                        folder = "campeon"
                     prefix = f"cache.footballsquads-master/{root}/{year_folder}/{folder}/"
                     for member in zf.namelist():
                         if not member.startswith(prefix) or not member.endswith(".txt") or member.endswith("/README.md"):
