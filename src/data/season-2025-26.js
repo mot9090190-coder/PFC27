@@ -63,7 +63,7 @@ export const season2025_26 = {
 -|Omar Marmoush
 -|Antoine Semenyo`, 'FWD')
     ]},
-    { id:'liverpool', name:'Liverpool', country:'ENG', source:'https://www.liverpoolfc.com/news/liverpools-squad-numbers-confirmed-2025-26', players:[
+    { id:'liverpool', name:'Liverpool', country:'ENG', source:'https://www.liverpoolfc.com/news/liverpools-squad-numbers-confirmed-2025-26', sources:['https://www.premierleague.com/en/news/4407896/202526-premier-league-squad-lists'], players:[
       ...make(`-|Alisson Becker
 25|Giorgi Mamardashvili
 28|Freddie Woodman
@@ -82,7 +82,6 @@ export const season2025_26 = {
 -|Dominik Szoboszlai
 -|Alexis Mac Allister
 -|Curtis Jones
--|Harvey Elliott
 -|Ryan Gravenberch
 42|Trey Nyoni
 -|Stefan Bajcetic`, 'MID'),
