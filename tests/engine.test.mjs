@@ -182,3 +182,14 @@ test('supports selectable tactical formations with eleven valid player positions
     assert.ok(match.shape.every(([x,y]) => x >= 0 && x <= 100 && y >= 0 && y <= 100));
   }
 });
+
+
+test('home goalkeeper remains on the goal line while teammates attack', () => {
+  const match = new FootballMatch();
+  const keeper = match.players[0];
+  const startX = keeper.x;
+  match.ball.y = 90;
+  for (let i = 0; i < 20; i++) match.step(0.05);
+  assert.ok(Math.abs(keeper.x - startX) < 0.01);
+  assert.ok(keeper.y <= 61 && keeper.y >= 39);
+});
