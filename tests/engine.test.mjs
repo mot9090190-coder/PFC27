@@ -6,6 +6,8 @@ import { season2025_26, getStartingXI2025_26, validateSeason2025_26 } from '../s
 import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from '../src/data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from '../src/data/leagues.js';
 import { importedRosters, importedSeasonClubs, importedLeagueNames } from '../src/data/imported-rosters.js';
+import { chooseStartingXI } from '../src/tactics.js';
+import { ANIMATION_LIBRARY, ANIMATION_COUNTS } from '../src/animation.js';
 
 test('creates two complete teams and starts with a kickoff owner', () => {
   const match = new FootballMatch();
@@ -209,4 +211,25 @@ test('FC27 snapshot imports all discovered competitions and complete current squ
     assert.ok(currentSeasonClubs[id]?.length > 0, id + ' must have clubs');
     assert.ok(leagueCatalog.every(league => league.id !== id), 'main.js adds dynamic leagues at runtime');
   }
+});
+
+test('tactics builds a balanced eleven from imported position codes', () => {
+  const players = [
+    ...Array.from({length:2},(_,i)=>({name:'GK '+i,position:'GK',rating:80+i})),
+    ...['LB','CB','CB','RB','LWB','RWB'].map((position,i)=>({name:'DEF '+i,position,rating:80+i})),
+    ...['CDM','CM','CM','CAM','LM','RM'].map((position,i)=>({name:'MID '+i,position,rating:80+i})),
+    ...['ST','ST','LW','RW','CF','SS'].map((position,i)=>({name:'FWD '+i,position,rating:80+i}))
+  ];
+  const xi=chooseStartingXI(players);
+  assert.equal(xi.length,11);
+  assert.equal(xi.filter(p=>p.position==='GK').length,1);
+  assert.equal(xi.filter(p=>['LB','CB','RB','LWB','RWB'].includes(p.position)).length,4);
+  assert.equal(xi.filter(p=>['CDM','CM','CAM','LM','RM'].includes(p.position)).length,3);
+  assert.equal(xi.filter(p=>['ST','LW','RW','SS'].includes(p.position)).length,3);
+  assert.equal(new Set(xi.map(p=>p.name)).size,11);
+});
+
+test('Messi preview animation panel exposes the current real clip library', () => {
+  assert.equal(ANIMATION_LIBRARY.length,300);
+  assert.deepEqual(ANIMATION_COUNTS,{total:300,actions:120,feints:80,celebrations:100});
 });
