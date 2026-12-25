@@ -88,6 +88,8 @@ export class FootballMatch {
     const p = this.players[playerId], target = this.players[targetId];
     if (!p || !target || this.ball.owner !== playerId || p.team !== target.team) return false;
     this.giveBall(-1);
+    this.ball.x=p.x+(p.team===0?1.2:-1.2);
+    this.ball.y=p.y;
     let receiver=target;
     if(this.fuzMode&&p.team===0){
       receiver=this.players.filter(q=>q.team===0&&q.id!==p.id).sort((a,b)=>{
@@ -96,7 +98,7 @@ export class FootballMatch {
       })[0]||target;
     }
     const lead = through ? (p.team === 0 ? (this.fuzMode?10:6) : -6) : 0;
-    const dx = receiver.x + lead - p.x, dy = receiver.y - p.y;
+    const dx = receiver.x + lead - this.ball.x, dy = receiver.y - this.ball.y;
     const distance = Math.hypot(dx,dy);
     const travel = this.clamp(distance / (lofted ? 31 : 43), .28, 1.35);
     this.ball.vx = dx / travel;
@@ -116,7 +118,9 @@ export class FootballMatch {
     const goalX = p.team === 0 ? 100 : 0;
     const goalY = this.fuzMode && p.team===0 ? 50 + (Math.random()-.5)*1.2 : 50 + (Math.random() - .5) * (finesse ? 12 : 24);
     this.giveBall(-1);
-    const distance = Math.max(1, Math.abs(goalX-p.x));
+    this.ball.x=p.x+(direction*1.4);
+    this.ball.y=p.y;
+    const distance = Math.max(1, Math.abs(goalX-this.ball.x));
     const travel = this.clamp(distance / (28 + 10*this.clamp(power,.2,1)), .5, 2.2);
     this.ball.vx = direction * distance / travel;
     this.ball.vy = (goalY-p.y) / travel;
