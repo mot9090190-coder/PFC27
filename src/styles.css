@@ -38,7 +38,7 @@
 @keyframes player-arm-b{from{transform:rotate(-30deg)}to{transform:rotate(24deg)}}
 @keyframes player-kick{0%{transform:rotate(0)}45%{transform:rotate(-72deg)}100%{transform:rotate(0)}}
 @keyframes player-breathe{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-@media(max-width:600px){.footballer{width:15px;height:26px;transform:translate(-50%,-58%) scale(.9) rotate(var(--facing,0deg)) rotate(var(--lean,0deg))}.footballer .sprite-body{height:10px}.footballer .sprite-leg{top:17px;height:7px}.footballer .sprite-boot{top:23px}}
+@media(max-width:600px){.footballer{width:18px;height:32.4px;background-size:72px 32.4px;transform:translate(-50%,-58%)}.footballer .sprite-body{height:10px}.footballer .sprite-leg{top:17px;height:7px}.footballer .sprite-boot{top:23px}}
 
 .footballer[data-number]::before{content:attr(data-number);position:absolute;z-index:8;left:50%;top:10px;transform:translateX(-50%);font:700 5px/1 Arial,sans-serif;color:#20232a;text-shadow:0 0 1px #fff;pointer-events:none}
 .footballer.team-away[data-number]::before{color:#fff;text-shadow:0 0 1px #222}
@@ -1071,3 +1071,11 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
   .role-row{display:grid;grid-template-columns:minmax(95px,.8fr) minmax(0,1.2fr);align-items:center;gap:8px;padding:7px 0}
   .tactic-player-info,.tactic-role-editor{margin-top:9px}
 }
+
+/* The match actors are single PNG sprites, so animate the sprite as a whole. */
+.footballer.is-idle:not(.clip-playing){animation:pfc-sprite-idle 1.8s ease-in-out infinite}
+.footballer.is-running:not(.clip-playing){animation:pfc-sprite-run .34s steps(2,end) infinite}
+.footballer.is-sprinting:not(.clip-playing){animation:pfc-sprite-sprint .2s steps(2,end) infinite}
+@keyframes pfc-sprite-idle{0%,100%{translate:0 0}50%{translate:0 -1px}}
+@keyframes pfc-sprite-run{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -2px;rotate:2deg}}
+@keyframes pfc-sprite-sprint{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -3px;rotate:4deg}}
