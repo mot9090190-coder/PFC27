@@ -4,6 +4,7 @@
 Source: https://github.com/ewenme/squads
 The source documents Transfermarkt as its upstream source. Names, positions,
 birth dates and nationalities are imported; PFC27 does not invent shirt numbers.
+The 2026/27 men's roster source is the public EA FC27 dataset, not SoFIFA.
 """
 from __future__ import annotations
 import csv, io, json, re, urllib.request, unicodedata
