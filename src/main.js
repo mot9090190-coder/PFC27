@@ -23,13 +23,10 @@ function say(t){note.textContent=t;}
 function consumeMatchEvents(){
   const pendingEvents=sim.pendingEvents.splice(0);
   for(const event of pendingEvents){
-    if(event.type==='shot'){
-      const keeper=sim.players[sim.ball.vx>=0?11:0];
-      if(keeper?.el)triggerFootballerAction(keeper.el,'dive');
-    }else if(event.type==='goal'){
+    if(event.type==='goal'){
       const scoringTeam=event.text.startsWith('ГОЛ')?0:1;
       sim.players.filter(p=>p.team===scoringTeam).forEach(p=>triggerFootballerAction(p.el,'jump'));
-    }else if(event.type==='save'){const keeper=sim.players[event.keeperId];if(keeper?.el)triggerFootballerAction(keeper.el,'dive');}else if(event.type==='opponent-feint'){const player=sim.players[event.playerId];if(player?.el)triggerFootballerAction(player.el,'feint');}else if(event.type==='opponent-pass'){
+    }else if(event.type==='save'){const keeper=sim.players[event.keeperId];if(keeper?.el)triggerFootballerAction(keeper.el,'dive');}else if(event.type==='header'){const player=sim.players[event.playerId];if(player?.el)triggerFootballerAction(player.el,'header');}else if(event.type==='opponent-feint'){const player=sim.players[event.playerId];if(player?.el)triggerFootballerAction(player.el,'feint');}else if(event.type==='opponent-pass'){
       const passer=sim.players.filter(p=>p.team===1).sort((a,b)=>Math.hypot(a.x-sim.ball.x,a.y-sim.ball.y)-Math.hypot(b.x-sim.ball.x,b.y-sim.ball.y))[0];
       if(passer?.el)triggerFootballerAction(passer.el,'pass');
     }
