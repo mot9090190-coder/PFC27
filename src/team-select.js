@@ -5,7 +5,7 @@ function strength(name){const n=name.toLowerCase();const elite=['real madrid','m
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStart,onBack=()=>{},season='2026/27',availableClubs=null}){
  const root=document.querySelector('#screen'),countryByCode={...COUNTRY_NAMES};
- const leagues=leagueCatalog.filter(l=>!l.id.startsWith('fc27-'));
+ const leagues=leagueCatalog;
  const pool=[...new Set((availableClubs||Object.values(importedSeasonClubs?.[season]||{}).flat()).filter(Boolean))];
  const clubsForLeague=l=>{const imported=importedSeasonClubs?.[season]?.[l.id];return Array.isArray(imported)&&imported.length?imported:(season==='2026/27'?(l.clubs||[]):Array.isArray(imported)?imported:[]);};
  const countries=[...new Set([...leagues.map(l=>l.country&&l.country!=='INT'?l.country:'INT'),'INT'])].sort((a,b)=>(countryByCode[a]||a).localeCompare(countryByCode[b]||b,'ru'));
