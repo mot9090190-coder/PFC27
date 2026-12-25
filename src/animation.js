@@ -103,7 +103,7 @@ const STAR_APPEARANCES = {
  'van dijk':{hair:7,hairTone:0,beard:2,skin:2,build:2,face:3,style:0}
 };
 let playerAtlasObjectUrl=null;
-const playerAtlasReady=fetch('/assets/player-atlas.png.b64').then(response=>{if(!response.ok)throw new Error('Player PNG atlas unavailable');return response.text();}).then(encoded=>{const binary=atob(encoded.trim());const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);playerAtlasObjectUrl=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));return playerAtlasObjectUrl;});
+const playerAtlasReady=typeof window!=='undefined'&&typeof document!=='undefined'?fetch(new URL('/assets/player-atlas.png.b64',window.location.href)).then(response=>{if(!response.ok)throw new Error('Player PNG atlas unavailable');return response.text();}).then(encoded=>{const binary=atob(encoded.trim());const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);playerAtlasObjectUrl=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));return playerAtlasObjectUrl;}):Promise.resolve(null);
 function paintPixelFootballer(el){
  if(!el)return;
  const index=Math.max(0,Math.min(899,Number(el.dataset.spriteIndex)||0));
@@ -121,7 +121,7 @@ function paintPixelFootballer(el){
  }else if(el.dataset.atlasPending!=='1'){
   el.dataset.atlasPending='1';
   playerAtlasReady.then(url=>{
-   if(!el.isConnected)return;
+   if(!url||!el.isConnected)return;
    el.style.backgroundImage='url("'+url+'")';
    el.style.backgroundPosition=(-((col*32)+view))+'px '+(-(row*32))+'px';
    el.dataset.atlasLoaded='1';
