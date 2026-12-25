@@ -67,56 +67,80 @@ export function playAnimationClip(el, id) {
 }
 
 
-const PLAYER_APPEARANCE_HINTS = [
-  [/messi/i,{hair:2,beard:2,skin:1,build:0}],
-  [/ronaldo|cristiano/i,{hair:1,beard:0,skin:0,build:1}],
-  [/mbapp/i,{hair:0,beard:0,skin:2,build:1}],
-  [/haaland/i,{hair:4,beard:0,skin:0,build:2}],
-  [/salah/i,{hair:5,beard:2,skin:2,build:1}],
-  [/neymar/i,{hair:6,beard:1,skin:1,build:0}],
-  [/vin[ií]cius/i,{hair:0,beard:0,skin:2,build:0}],
-  [/bellingham/i,{hair:3,beard:0,skin:2,build:1}],
-  [/kane/i,{hair:1,beard:1,skin:0,build:2}],
-  [/de bruyne/i,{hair:4,beard:1,skin:0,build:1}],
-  [/modri[cć]/i,{hair:2,beard:0,skin:0,build:0}],
-  [/griezmann/i,{hair:3,beard:1,skin:0,build:0}],
-  [/lewandowski/i,{hair:1,beard:0,skin:0,build:2}],
-  [/van dijk/i,{hair:5,beard:1,skin:2,build:2}],
-  [/courtois/i,{hair:1,beard:0,skin:0,build:2}],
-  [/buffon/i,{hair:1,beard:0,skin:0,build:2}],
-  [/ronaldinho/i,{hair:7,beard:1,skin:2,build:0}],
-  [/zlatan|ibrahimovic/i,{hair:3,beard:1,skin:0,build:2}]
-];
+const APPEARANCE_SEASONS = ['2007/08','2016/17','2026/27'];
+const appearanceDatabase = Object.create(null);
+const SKIN_TONES=['#efc49b','#c98f6b','#a96f50','#e0ad82','#8f5d43','#d69b76'];
+const HAIR_TONES=['#201a18','#35251e','#6b482c','#17191d','#a47b45','#4a3025','#d0b16c','#211b19'];
+const NAMED_SEASON_LOOKS = {
+ '2007/08': {
+  messi:{hair:2,beard:0,skin:1,build:0,style:1}, ronaldo:{hair:4,beard:0,skin:0,build:1,style:2},
+  neymar:{hair:2,beard:0,skin:1,build:0,style:3}
+ },
+ '2016/17': {
+  messi:{hair:2,beard:2,skin:1,build:0,style:1}, ronaldo:{hair:1,beard:0,skin:0,build:1,style:0},
+  neymar:{hair:6,beard:1,skin:1,build:0,style:4}
+ },
+ '2026/27': {
+  messi:{hair:1,beard:2,skin:1,build:0,style:0}, ronaldo:{hair:1,beard:0,skin:0,build:1,style:0},
+  neymar:{hair:6,beard:1,skin:1,build:0,style:4}
+ }
+};
 function stableHash(value) {
-  let hash=2166136261;
-  for(const char of String(value||'')){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
-  return hash>>>0;
+ let hash=2166136261;
+ for(const char of String(value||'')){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
+ return hash>>>0;
+}
+function normalizedName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/gi,'').toLowerCase();}
+function namedLook(name,season){
+ const n=normalizedName(name),catalog=NAMED_SEASON_LOOKS[season]||{};
+ for(const [key,look] of Object.entries(catalog))if(n.includes(key))return look;
+ if(n.includes('cristiano')||n==='ronaldo')return catalog.ronaldo||null;
+ return null;
+}
+function makeAppearance(name,season){
+ const seed=stableHash(season+'|'+normalizedName(name));
+ const base={hair:seed%8,beard:(seed>>>4)%4,skin:(seed>>>7)%6,build:(seed>>>11)%3,style:(seed>>>14)%5,face:(seed>>>18)%4,hairTone:(seed>>>21)%8};
+ return Object.freeze({...base,...(namedLook(name,season)||{}),hairTone:(namedLook(name,season)?.hairTone??base.hairTone)});
+}
+export function setAppearanceDatabase(rosters){
+ for(const season of APPEARANCE_SEASONS){
+  const players=rosters?.[season]||{};
+  const names=new Set();
+  for(const squad of Object.values(players))for(const player of squad||[])if(player?.name)names.add(player.name);
+  appearanceDatabase[season]=new Map([...names].map(name=>[normalizedName(name),makeAppearance(name,season)]));
+ }
+ return getAppearanceProfileCounts();
+}
+export function getAppearanceProfileCounts(){
+ return Object.freeze(Object.fromEntries(APPEARANCE_SEASONS.map(season=>[season,appearanceDatabase[season]?.size||0])));
+}
+function resolveAppearance(player){
+ const season=APPEARANCE_SEASONS.includes(player?.season)?player.season:'2026/27';
+ const name=player?.name||player?.bio?.name||'';
+ const profile=appearanceDatabase[season]?.get(normalizedName(name));
+ return profile||makeAppearance(name||'unnamed-player',season);
 }
 export function createFootballerSprite(team, index = 0, player = null) {
-  const el = document.createElement('div');
-  el.className = 'footballer ' + (team ? 'team-away' : 'team-home') + ' is-idle';
-  el.innerHTML = spriteMarkup;
-  el.dataset.playerIndex = String(index);
-  const name=player?.name||player?.bio?.name||'';
-  const seed=stableHash(name||('player-'+index+'-'+team));
-  const hinted=PLAYER_APPEARANCE_HINTS.find(([pattern])=>pattern.test(name))?.[1];
-  const look=hinted||{hair:seed%8,beard:(seed>>>4)%4,skin:(seed>>>7)%6,build:(seed>>>11)%3};
-  const skinTones=['#efc49b','#c98f6b','#a96f50','#e0ad82','#8f5d43','#d69b76'];
-  const hairTones=['#201a18','#35251e','#6b482c','#17191d','#a47b45','#4a3025','#d0b16c','#211b19'];
-  const kitDetails=['stripe','plain','hoops','center','sash'][(seed>>>14)%5];
-  el.dataset.look=String(look.skin);
-  el.dataset.hair=String(look.hair);
-  el.dataset.beard=String(look.beard);
-  el.dataset.build=String(look.build);
-  el.dataset.kitDetail=kitDetails;
-  el.style.setProperty('--skin',skinTones[look.skin]);
-  el.style.setProperty('--hair',hairTones[look.hair]);
-  el.dataset.direction=team?'south':'north';
-  if(player?.number!=null)el.dataset.number=String(player.number);
-  if(name)el.title=(player?.number?'#'+player.number+' ':'')+name;
-  return el;
+ const el=document.createElement('div');
+ el.className='footballer '+(team?'team-away':'team-home')+' is-idle';
+ el.innerHTML=spriteMarkup;
+ el.dataset.playerIndex=String(index);
+ const name=player?.name||player?.bio?.name||'';
+ const look=resolveAppearance(player);
+ el.dataset.look=String(look.skin);
+ el.dataset.hair=String(look.hair);
+ el.dataset.beard=String(look.beard);
+ el.dataset.build=String(look.build);
+ el.dataset.hairStyle=String(look.style);
+ el.dataset.face=String(look.face);
+ el.dataset.kitDetail=['stripe','plain','hoops','center','sash'][look.style];
+ el.style.setProperty('--skin',SKIN_TONES[look.skin]);
+ el.style.setProperty('--hair',HAIR_TONES[look.hairTone]);
+ el.dataset.direction=team?'south':'north';
+ if(player?.number!=null)el.dataset.number=String(player.number);
+ if(name)el.title=(player?.number?'#'+player.number+' ':'')+name;
+ return el;
 }
-
 export function updateFootballerAnimation(el, dx, dy, dt, sprinting = false, hasBall = false) {
   if (!el) return;
   const safeDt = Math.max(dt || 0, 0.001);
