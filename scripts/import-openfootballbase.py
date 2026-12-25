@@ -45,13 +45,13 @@ def group(position):
     return None
 
 def main():
-    api = f"https://api.github.com/repos/{REPO}/releases/tags/data-1.54.0"
-    req = urllib.request.Request(api, headers={"Accept":"application/vnd.github+json","User-Agent":"PFC27-roster-import"})
-    release = json.load(urllib.request.urlopen(req, timeout=60))
-    assets = [a for a in release.get("assets",[]) if a["name"].endswith("-data.tar.gz")]
-    if not assets: raise RuntimeError("Latest OpenFootballBase release has no *-data.tar.gz asset")
-    req = urllib.request.Request(assets[0]["browser_download_url"], headers={"User-Agent":"PFC27-roster-import"})
-    archive = urllib.request.urlopen(req, timeout=180).read()
+    # Use the public release asset URL directly. GitHub's Releases API returns
+    # 404 for this public data repository in some runner environments.
+    tag = "data-1.54.0"
+    asset_url = f"https://github.com/{REPO}/releases/download/{tag}/openfootballbase-data.tar.gz"
+    req = urllib.request.Request(asset_url, headers={"User-Agent":"PFC27-roster-import"})
+    archive = urllib.request.urlopen(req, timeout=240).read()
+    release = {"tag_name": tag, "published_at": "2026-12-17"}
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tf:
         members = [m for m in tf.getmembers() if m.isfile() and (m.name.endswith(".parquet") or m.name.endswith("manifest.json"))]
         temp = ROOT / ".roster-import-tmp"
