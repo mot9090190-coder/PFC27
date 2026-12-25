@@ -8,6 +8,7 @@ import { leagueCatalog, clubsForSeason } from '../src/data/leagues.js';
 import { importedRosters, importedSeasonClubs, importedLeagueNames } from '../src/data/imported-rosters.js';
 import { chooseStartingXI } from '../src/tactics.js';
 import { ANIMATION_LIBRARY, ANIMATION_COUNTS } from '../src/animation.js';
+import { clubLogoUrl } from '../src/data/club-logos.js';
 
 test('creates two complete teams and starts with a kickoff owner', () => {
   const match = new FootballMatch();
@@ -232,4 +233,10 @@ test('tactics builds a balanced eleven from imported position codes', () => {
 test('Messi preview animation panel exposes the current real clip library', () => {
   assert.equal(ANIMATION_LIBRARY.length,300);
   assert.deepEqual(ANIMATION_COUNTS,{total:300,actions:120,feints:80,celebrations:100});
+});
+
+test('authentic club crest lookup handles canonical and imported club names', () => {
+  assert.match(clubLogoUrl('Liverpool','ENG'),/Liverpool_FC\.svg/);
+  assert.match(clubLogoUrl('Manchester City','INT'),/Manchester_City\.svg/);
+  assert.match(clubLogoUrl('Barcelona','ESP'),/Barcelona\.svg/);
 });
