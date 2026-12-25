@@ -2,7 +2,7 @@ import { season2026_27, getStartingXI, validateSeasonDatabase } from './data/sea
 import { season2025_26, getStartingXI2025_26, validateSeason2025_26 } from './data/season-2025-26.js';
 import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from './data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from './data/leagues.js';
-import { importedRosters } from './data/imported-rosters.js';
+import { importedRosters, importedSeasonClubs } from './data/imported-rosters.js';
 import { createFootballerSprite, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
 import { FootballMatch } from './engine.js';
 import { openPeer, waitForFriend, joinFriend } from './online.js';
@@ -68,7 +68,8 @@ function setup(){
  season.value=state.season;
  function fillClubs(){
   state.league=league.value;state.season=season.value;
-  const clubs=clubsForSeason(state.league,state.season);
+  const importedClubs=importedSeasonClubs[state.season]?.[state.league];
+  const clubs=importedClubs?.length ? importedClubs : clubsForSeason(state.league,state.season);
   const priorHome=state.home,priorAway=state.away;
   const options=clubs.map(name=>`<option>${name}</option>`).join('');
   homeSelect.innerHTML=options;awaySelect.innerHTML=options;
