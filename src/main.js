@@ -70,10 +70,10 @@ function setup(){
  root.querySelectorAll('[data-season]').forEach(button=>button.onclick=()=>{
   state.season=button.dataset.season;
   const available=state.season==='2026/27'?[...new Set(Object.values(importedSeasonClubs?.[state.season]||{}).flat())]:Object.keys(importedRosters?.[state.season]||{});
-  if(!available.length){state.season='2026/27';return;}
+  if(!available.length){state.season='2026/27';const head=root.querySelector('.season-select-head p');if(head)head.textContent='Для этого сезона пока нет загруженных клубов. Выбери другой сезон.';return;}
   state.home=available.includes(state.home)?state.home:available[0];
   state.away=available.find(name=>name!==state.home)||available[1]||available[0];
-  renderTeamSelect({state,leagueCatalog,importedSeasonClubs,season:state.season,availableClubs:available,onStart:()=>openTactics()});
+  renderTeamSelect({state,leagueCatalog,importedSeasonClubs,season:state.season,availableClubs:available,onBack:setup,onStart:()=>openTactics()});
  });
 }
 function rosterForSelectedClub(club){
@@ -84,7 +84,7 @@ function rosterForSelectedClub(club){
 }
 function openTactics(){
  const players=state.lineups[state.season+'|'+state.home]||rosterForSelectedClub(state.home);
- renderTactics({state,players,onBack:()=>renderTeamSelect({state,leagueCatalog,importedSeasonClubs,season:state.season,availableClubs:state.season==='2026/27'?[...new Set(Object.values(importedSeasonClubs?.[state.season]||{}).flat())]:Object.keys(importedRosters?.[state.season]||{}),onStart:()=>openTactics()}),onStart:()=>match()});
+ renderTactics({state,players,onBack:()=>renderTeamSelect({state,leagueCatalog,importedSeasonClubs,season:state.season,availableClubs:state.season==='2026/27'?[...new Set(Object.values(importedSeasonClubs?.[state.season]||{}).flat())]:Object.keys(importedRosters?.[state.season]||{}),onBack:setup,onStart:()=>openTactics()}),onStart:()=>match()});
 }
 function settings(){
  shell('НАСТРОЙКИ',`<div class="panel"><h3>ПРОМОКОД</h3><p class="note">Введи код, чтобы открыть секретный режим матча.</p><div class="form-grid"><label class="field">PROMO CODE<input id="promo-code" maxlength="20" autocomplete="off" placeholder="Введите код"></label></div><button class="action" id="redeem">АКТИВИРОВАТЬ</button><p class="note" id="promo-note">${state.fuzUnlocked?'FUZ активирован: режим непобедимой команды доступен.':'Секретные коды активируют дополнительные игровые режимы.'}</p></div>`);
