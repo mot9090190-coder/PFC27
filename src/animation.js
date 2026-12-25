@@ -154,12 +154,13 @@ function makeAppearance(name,season){
  const base={hair:seed%8,beard:(seed>>>4)%4,skin:(seed>>>7)%6,build:(seed>>>11)%3,style:(seed>>>14)%5,face:(seed>>>18)%4,hairTone:(seed>>>21)%8,bodyType:(seed>>>3)%5,headShape:(seed>>>9)%5,hairLength:(seed>>>13)%4,heightCode:(seed>>>17)%5,hairHighlight:HAIR_TONES[(seed>>>23)%8]};
  const legacy=namedLook(name,season)||{}; return Object.freeze({...base,...legacy,...(star||{}),hairTone:(star?.hairTone??legacy.hairTone??base.hairTone)});
 }
-export function setAppearanceDatabase(rosters){
+export function setAppearanceDatabase(rosters, curatedProfiles = {}){
  for(const season of APPEARANCE_SEASONS){
   const players=rosters?.[season]||{};
   const names=new Set();
   for(const squad of Object.values(players))for(const player of squad||[])if(player?.name)names.add(player.name);
-  appearanceDatabase[season]=new Map([...names].map(name=>[normalizedName(name),makeAppearance(name,season)]));
+  const curated=new Map((curatedProfiles?.[season]||[]).map(entry=>[normalizedName(entry.name),Object.freeze({...makeAppearance(entry.name,season),...(entry.profile||{}),season,club:entry.club,number:entry.number,position:entry.position})]));
+  appearanceDatabase[season]=new Map([...names].map(name=>[normalizedName(name),curated.get(normalizedName(name))||makeAppearance(name,season)]));
  }
  return getAppearanceProfileCounts();
 }
