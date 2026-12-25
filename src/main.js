@@ -57,7 +57,7 @@ function editor(){shell('PLAYER EDITOR',`<div class="panel"><div class="editor-p
 function setup(){
  shell('MATCH SETUP',`<div class="panel"><div class="form-grid">
  <label class="field">ЛИГА<select id="league">${leagueCatalog.map(l=>`<option value="${l.id}" ${l.id===state.league?'selected':''}>${l.name} — ${l.competition}</option>`).join('')}</select></label>
- <label class="field">СЕЗОН<select id="season"><option value="2026/27">2026/27</option><option value="2025/26">2025/26</option><option value="2016/17">2016/17</option></select></label>
+ <label class="field">СЕЗОН<select id="season"><option value="2026/27">2026/27</option><option value="2016/17">2016/17</option><option value="2007/08">2007/08</option></select></label>
  <label class="field">HOME TEAM<select id="home"></select></label><label class="field">AWAY TEAM<select id="away"></select></label>
  <label class="field">DIFFICULTY<select id="difficulty"><option value="0">Casual</option><option value="1" selected>Balanced</option><option value="2">Competitive</option><option value="3">Hard</option></select></label>
  <label class="field">FORMATION<select id="formation"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label>
@@ -75,7 +75,7 @@ function setup(){
   homeSelect.innerHTML=options;awaySelect.innerHTML=options;
   homeSelect.value=clubs.includes(priorHome)?priorHome:(clubs[0]||'');
   awaySelect.value=clubs.includes(priorAway)&&priorAway!==homeSelect.value?priorAway:(clubs.find(x=>x!==homeSelect.value)||clubs[1]||'');
-  document.querySelector('#league-note').textContent=state.season==='2016/17'?'Архивный сезон: исторические составы PFC27 доступны для Arsenal, Manchester City, Liverpool, Barcelona, Real Madrid и Bayern Munich. Для остальных клубов пока используются базовые игровые составы.':'Составы 2025/26 и 2026/27 загружены для шести основных клубов; остальные клубы доступны с базовым составом матча.';
+  document.querySelector('#league-note').textContent=state.season==='2016/17'?'Сезон 2016/17: доступны исторические клубы и загруженные составы из архива.':state.season==='2007/08'?'Сезон 2007/08: список клубов и составы берутся из исторического архива там, где источник содержит данные.':'Сезон 2026/27: актуальные клубы и составы берутся из загруженной базы.';
  }
  let lineupTeam='home';
  function squadFor(club){
@@ -90,7 +90,8 @@ function setup(){
  function drawLineup(){
   const club=lineupTeam==='home'?homeSelect.value:awaySelect.value;
   const roster=squadFor(club);
-  const defaultXI=(state.season==='2016/17'?getStartingXI2016_17(club):state.season==='2025/26'?getStartingXI2025_26(club):getStartingXI(club));
+  const fallbackXI=(state.season==='2016/17'?getStartingXI2016_17(club):getStartingXI(club));
+  const defaultXI=roster.length>=11?roster.slice(0,11):fallbackXI;
   const saved=state.lineups[state.season+'|'+club]||defaultXI;
   const slots=document.querySelector('#lineup-slots');
   slots.innerHTML=Array.from({length:11},(_,i)=>{
@@ -127,7 +128,7 @@ function match(network=null){
 root.classList.add('in-match');
 const online=Boolean(network),localTeam=network?.role==='guest'?1:0;
 const sim=new FootballMatch({duration:state.matchDuration, difficulty:state.difficulty, home:state.home, away:state.away, fuzMode:state.fuzUnlocked&&!online, multiplayer:online, formation:state.formation||'4-3-3'});
-const rosterFor=(club)=>state.lineups[state.season+'|'+club]||(state.season==='2016/17'?getStartingXI2016_17(club):state.season==='2025/26'?getStartingXI2025_26(club):getStartingXI(club));const homeXI=rosterFor(state.home);const awayXI=rosterFor(state.away);
+const rosterFor=(club)=>state.lineups[state.season+'|'+club]||importedRosters[state.season]?.[club]?.slice(0,11)||(state.season==='2016/17'?getStartingXI2016_17(club):getStartingXI(club));const homeXI=rosterFor(state.home);const awayXI=rosterFor(state.away);
 sim.players.forEach((p,i)=>{const bio=i<11?homeXI[i]:awayXI[i-11];if(bio){p.bio=bio;p.name=bio.name;p.number=bio.number;}});
 shell('MATCH DAY','<div class="panel game-panel"><div class="scorebar"><span>'+state.home+'</span><strong id="score">0 — 0</strong><span>'+state.away+'</span><b id="clock">00:00</b></div><div class="pitch" id="pitch"><div class="pitch-center"></div><div class="players" id="players"></div><div class="ball" id="ball"></div></div><div class="control-row"><button class="shoulder shoulder-left" data-act="tackle" aria-label="Отбор">L</button><div class="joystick" id="joystick" aria-label="Движение"><div class="joy-knob" id="joy-knob"></div></div><div class="match-actions"><button data-act="pass" aria-label="Пас">×</button><button data-act="through" aria-label="Пас вразрез">△</button><button data-act="shoot" aria-label="Удар">○</button><button data-act="cross" aria-label="Навес">□</button></div><button class="shoulder shoulder-right" data-act="sprint" aria-label="Рывок">R</button><button class="sub-button" id="sub-open">ЗАМЕНА</button></div><div class="sub-panel" id="sub-panel" hidden><div class="sub-panel-head"><b>ЗАМЕНА ИГРОКА</b><button id="sub-close">✕</button></div><label>Уходит<select id="sub-out"></select></label><label>Выходит<select id="sub-in"></select></label><button class="action" id="sub-confirm">ПОДТВЕРДИТЬ ЗАМЕНУ</button><small id="sub-status">Осталось 5 замен.</small></div><p class="note" id="match-note">Управляй джойстиком. WASD/стрелки тоже работают. Передачи и удары — кнопками.</p><button class="back" id="finish">ЗАВЕРШИТЬ МАТЧ</button></div>');
 const field=document.querySelector('#players'),ball=document.querySelector('#ball'),note=document.querySelector('#match-note');
