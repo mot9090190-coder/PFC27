@@ -1,5 +1,11 @@
 # PFC27 data and animation notes
 
+## 2025/26 historical squad database
+
+Source module: `src/data/season-2025-26.js`.
+
+A separate historical pack is now selectable for Arsenal, Manchester City, Liverpool, Barcelona, Real Madrid and Bayern Munich. It uses 2025/26 league/club/UEFA/DFB roster sources. Shirt numbers are nullable and are only filled where the season-specific source confirms them; missing numbers are intentionally not copied from a later season. Position groups are broad categories for match line-up generation, not verified tactical roles.
+
 ## 2026/27 squad database
 
 Source module: `src/data/season-2026-27.js`.
