@@ -156,6 +156,19 @@ function renderVoxelSheet(look,shirt,number,surname){
  const W=160,H=72,rgba=new Uint8Array(W*H*4),skin=hexRgb(SKIN_TONES[look.skin%SKIN_TONES.length]),hair=hexRgb(HAIR_TONES[look.hairTone%HAIR_TONES.length]),hairGlow=hexRgb(look.hairHighlight||HAIR_TONES[look.hairTone%HAIR_TONES.length]),kit=hexRgb(shirt);
  const dark=[25,23,25],white=[235,232,220],shorts=shade(kit,.58),sock=shade(kit,.78),boot=[34,36,42],gold=[244,197,65];
  function rect(view,x,y,w,h,c){if(y>=25&&y<55&&w>=4){const bulk=(Number(look.build)||0)-1;x-=bulk;w=Math.max(2,w+bulk*2);}if(view===3)x=40-x-w;const ox=view*40;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(40,x+w);xx++){const i=((yy*W+ox+xx)*4);rgba[i]=c[0];rgba[i+1]=c[1];rgba[i+2]=c[2];rgba[i+3]=255;}}
+ function poly(view,points,color){
+  const pts=view===3?points.map(([x,y])=>[40-x,y]).reverse():points;
+  const minY=Math.max(0,Math.floor(Math.min(...pts.map(p=>p[1])))),maxY=Math.min(H-1,Math.ceil(Math.max(...pts.map(p=>p[1]))));
+  const ox=view*40;
+  for(let y=minY;y<=maxY;y++)for(let x=0;x<40;x++){
+   let inside=false;
+   for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const [xi,yi]=pts[i],[xj,yj]=pts[j];
+    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+   }
+   if(inside){const k=((y*W+ox+x)*4);rgba[k]=color[0];rgba[k+1]=color[1];rgba[k+2]=color[2];rgba[k+3]=255;}
+  }
+ }
  function box(v,x,y,w,h,c){rect(v,x,y,w,h,dark);rect(v,x+1,y+1,w-2,h-2,c);rect(v,x+1,y+1,Math.max(1,w>>2),Math.max(1,h-2),shade(c,1.18));}
  function person(v,kind){
   const side=kind===1||kind===3,back=kind===2;
@@ -197,6 +210,52 @@ function renderVoxelSheet(look,shirt,number,surname){
    if(look.style%3===2){rect(v,15,27,2,15,shade(kit,.72));rect(v,23,27,2,15,shade(kit,1.24));}
    rect(v,11,28,3,3,gold);rect(v,26,28,3,2,white);
    // player-specific chest number and finer club-kit detailing\n   const frontNumber=String(number||'').slice(0,2);if(frontNumber){for(let q=0;q<frontNumber.length;q++){const d=Number(frontNumber[q]);rect(v,17+q*3,33,2,4,d%2?white:gold);}}\n   if(look.style%2===0){rect(v,8,43,24,1,shade(kit,.55));}else{rect(v,8,43,24,1,shade(kit,1.28));}
+  }
+  // Multi-point anatomical mesh: shoulders, tapered rib cage, waist,
+  // pelvis, separate biceps/forearms, thighs and shaped calves. Facets are
+  // rasterized into the PNG atlas so the silhouette is not a stack of blocks.
+  const build=Number(look.build)||0,body=Number(look.bodyType)||0;
+  const shoulder=build===2?1:build===0?-1:0,waist=body===0?-1:body>=3?1:0;
+  if(!side){
+   const torso=[[8-shoulder,27],[11,25],[15,24],[18,25],[22,25],[26,24],[29,25],[32+shoulder,28],[30,34],[28,39],[26,43],[14,43],[12,39],[10,34]];
+   poly(v,torso,kit);
+   poly(v,[[9-shoulder,28],[13,26],[16,26],[14,31],[12,38],[10,35]],shade(kit,1.2));
+   poly(v,[[27,26],[31+shoulder,28],[30,35],[28,40],[26,42],[25,35]],shade(kit,.68));
+   poly(v,[[14,39],[18,41],[22,41],[26,39],[25,44],[15,44]],shade(kit,.82));
+   // arm mesh with shoulder cap, elbow bend and tapered wrist
+   poly(v,[[7,27],[10,27],[12,31],[11,36],[10,42],[9,47],[7,47],[7,41],[8,36],[6,32]],skin);
+   poly(v,[[30,27],[33,27],[34,32],[32,36],[33,42],[32,47],[30,47],[29,41],[29,36],[28,32]],shade(skin,.82));
+   poly(v,[[7,28],[10,28],[11,32],[9,35],[7,34]],shade(skin,1.12));
+   poly(v,[[30,28],[32,28],[33,32],[31,35],[29,34]],shade(skin,.72));
+   // shorts and pelvic transition
+   poly(v,[[10,42],[15,43],[19,44],[22,43],[27,42],[29,46],[27,53],[22,54],[20,49],[18,54],[12,53],[9,46]],shorts);
+   poly(v,[[11,44],[16,45],[18,49],[16,52],[12,51]],shade(shorts,1.18));
+   poly(v,[[23,45],[27,44],[28,49],[25,52],[22,51]],shade(shorts,.72));
+   // thigh quadriceps, knees, calves and ankle taper
+   poly(v,[[11,51],[18,51],[18,57],[17,60],[15,62],[11,61],[10,57]],skin);
+   poly(v,[[22,51],[28,51],[30,57],[29,61],[25,62],[23,60],[22,57]],shade(skin,.86));
+   poly(v,[[12,53],[16,53],[17,58],[14,60],[12,58]],shade(skin,1.12));
+   poly(v,[[24,53],[27,53],[28,58],[25,60],[24,57]],shade(skin,.72));
+   poly(v,[[11,60],[16,60],[16,65],[14,66],[11,65],[10,63]],skin);
+   poly(v,[[24,60],[29,60],[30,63],[28,66],[25,65],[24,63]],shade(skin,.82));
+   poly(v,[[12,61],[14,61],[14,64],[12,64]],shade(skin,1.16));
+   poly(v,[[26,61],[28,61],[28,64],[26,64]],shade(skin,.72));
+  }else{
+   // Profile: depth-aware chest, glute/hamstring curve, bent arm and calf.
+   poly(v,[[15,26],[20,24],[26,25],[29,28],[28,34],[30,39],[27,44],[16,44],[14,39],[16,34]],kit);
+   poly(v,[[25,26],[29,29],[28,35],[30,39],[27,43],[23,41],[25,34]],shade(kit,.72));
+   poly(v,[[15,28],[18,26],[20,31],[19,39],[17,42],[14,38]],shade(kit,1.16));
+   poly(v,[[15,28],[18,28],[17,35],[19,39],[17,44],[14,42],[14,35]],skin);
+   poly(v,[[25,29],[28,30],[29,36],[27,41],[25,45],[23,43],[25,37]],shade(skin,.8));
+   poly(v,[[15,43],[26,43],[29,47],[27,53],[22,55],[17,52],[14,47]],shorts);
+   poly(v,[[17,51],[24,51],[25,57],[23,61],[19,62],[16,58]],skin);
+   poly(v,[[19,59],[24,59],[25,64],[22,66],[18,64]],shade(skin,.82));
+  }
+  // Subtle jersey folds, clavicle and abdominal planes add depth without noise.
+  if(!back&&!side){
+   poly(v,[[13,27],[17,28],[18,32],[16,36],[13,34]],shade(kit,1.12));
+   poly(v,[[23,28],[27,27],[27,34],[24,36],[22,32]],shade(kit,.82));
+   poly(v,[[17,36],[22,36],[23,41],[19,42],[16,40]],shade(kit,.9));
   }
   // neck and squared head
   if(side){box(v,18,19,7,8,skin);box(v,15,8,14,17,skin);rect(v,26,14,4,4,shade(skin,.78));}
