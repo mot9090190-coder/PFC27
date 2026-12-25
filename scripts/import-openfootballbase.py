@@ -279,6 +279,75 @@ def main():
         print(f"footballcsv supplement unavailable: {exc}")
 
 
+
+    # Saudi Pro League: season-aligned historical squad snapshots (2011/12-2025/26)
+    # plus the current-season fantasy bootstrap. Import only roster fields.
+    saudi_aliases = {
+        "al ahli": "Al-Ahli", "al ahly": "Al-Ahli", "al hilal": "Al-Hilal",
+        "al ittihad": "Al-Ittihad", "al nassr": "Al-Nassr",
+        "al shabab": "Al-Shabab", "al ettifaq": "Al-Ettifaq",
+        "al taawoun": "Al-Taawoun", "al fateh": "Al-Fateh",
+        "al fayha": "Al-Fayha", "al faisaly": "Al-Faisaly",
+        "al wehda": "Al-Wehda", "al raed": "Al-Raed",
+        "al khaleej": "Al-Khaleej", "al qadsiah": "Al-Qadsiah",
+        "al hazem": "Al-Hazem", "al najmah": "Al-Najmah",
+        "al kholood": "Al-Kholood", "neom s c": "Neom SC",
+        "neom sc": "Neom SC", "al okhdood": "Al-Okhdood",
+        "al riyadh": "Al-Riyadh", "damac": "Damac",
+    }
+    try:
+        history_url = "https://raw.githubusercontent.com/AbdulmajeedSalmeen/saudi-pro-league-analyzer/main/data/squad_history_clean.csv"
+        history = csv.DictReader(io.StringIO(download(history_url)))
+        for row in history:
+            if row.get("season") != "2016/17":
+                continue
+            club = saudi_aliases.get(norm(row.get("team")), row.get("team", "").strip())
+            name = (row.get("player_name") or "").strip()
+            pos = (row.get("position") or "").strip()
+            group = group_for(pos)
+            if not name or not group:
+                continue
+            try:
+                number = int(float(row.get("shirt_number") or ""))
+            except (TypeError, ValueError):
+                number = None
+            player = {
+                "name": name, "number": number, "group": group,
+                "position": pos, "nationality": (row.get("nationality") or "").strip(),
+                "dateOfBirth": "",
+            }
+            bucket = rosters["2016/17"][club]
+            if not any(norm(p["name"]) == norm(name) for p in bucket):
+                bucket.append(player)
+                season_clubs["2016/17"]["ksa"].add(club)
+        print("Saudi historical squads imported for 2016/17")
+    except Exception as exc:
+        print(f"Saudi historical squads unavailable: {exc}")
+
+    try:
+        current_spl_url = "https://raw.githubusercontent.com/TopMarx/spl/main/data/2026/csv/players.csv"
+        current_spl = csv.DictReader(io.StringIO(download(current_spl_url)))
+        for row in current_spl:
+            name = (row.get("web_name") or row.get("known_name") or row.get("name") or "").strip()
+            team = (row.get("team_name") or "").strip()
+            club = saudi_aliases.get(norm(team))
+            pos = (row.get("position") or "").strip().upper()
+            group = {"GK":"GK", "DEF":"DEF", "MID":"MID", "FWD":"FWD"}.get(pos)
+            if not club or not name or not group:
+                continue
+            nationality = (row.get("nationality") or "").strip().strip("[]").replace("'", "")
+            player = {
+                "name": name, "number": None, "group": group,
+                "position": pos, "nationality": nationality, "dateOfBirth": "",
+            }
+            bucket = rosters["2026/27"][club]
+            if not any(norm(p["name"]) == norm(name) for p in bucket):
+                bucket.append(player)
+                season_clubs["2026/27"]["ksa"].add(club)
+        print(f"2026/27 ksa: {len(season_clubs['2026/27']['ksa'])} clubs")
+    except Exception as exc:
+        print(f"Saudi current squads unavailable: {exc}")
+
     # Keep clubs only when a usable squad of at least 12 distinct players exists.
     for season in list(season_clubs):
         for league_id in list(season_clubs[season]):
