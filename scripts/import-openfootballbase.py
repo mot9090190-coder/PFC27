@@ -109,33 +109,32 @@ def main():
     # 2026/27 English top-flight club squads. The source has a calendar-year
     # folder and includes the clubs it has published; only PFC27 Premier League
     # clubs are accepted, so Championship entries are ignored.
-    current_dir = "https://api.github.com/repos/Samoilov2004/premier_league_dataset/contents/dataset/DATA_CSV/Season_2026"
+    current_names = {
+        "AFC_Bournemouth_989_2026.csv": "Bournemouth",
+        "Arsenal_FC_11_2026.csv": "Arsenal",
+        "Aston_Villa_405_2026.csv": "Aston Villa",
+        "Brentford_FC_1148_2026.csv": "Brentford",
+        "Brighton_and_Hove_Albion_1237_2026.csv": "Brighton & Hove Albion",
+        "Chelsea_FC_631_2026.csv": "Chelsea",
+        "Crystal_Palace_873_2026.csv": "Crystal Palace",
+        "Everton_FC_29_2026.csv": "Everton",
+        "Fulham_FC_931_2026.csv": "Fulham",
+        "Leeds_United_399_2026.csv": "Leeds United",
+        "Liverpool_FC_31_2026.csv": "Liverpool",
+        "Manchester_City_281_2026.csv": "Manchester City",
+        "Manchester_United_985_2026.csv": "Manchester United",
+        "Newcastle_United_762_2026.csv": "Newcastle United",
+        "Nottingham_Forest_703_2026.csv": "Nottingham Forest",
+        "Sunderland_AFC_289_2026.csv": "Sunderland",
+        "Tottenham_Hotspur_148_2026.csv": "Tottenham Hotspur",
+    }
     try:
-        listing = json.loads(download(current_dir))
-        current_names = {
-            "AFC_Bournemouth_989_2026.csv": "Bournemouth",
-            "Arsenal_FC_11_2026.csv": "Arsenal",
-            "Aston_Villa_405_2026.csv": "Aston Villa",
-            "Brentford_FC_1148_2026.csv": "Brentford",
-            "Brighton_and_Hove_Albion_1237_2026.csv": "Brighton & Hove Albion",
-            "Chelsea_FC_631_2026.csv": "Chelsea",
-            "Crystal_Palace_873_2026.csv": "Crystal Palace",
-            "Everton_FC_29_2026.csv": "Everton",
-            "Fulham_FC_931_2026.csv": "Fulham",
-            "Leeds_United_399_2026.csv": "Leeds United",
-            "Liverpool_FC_31_2026.csv": "Liverpool",
-            "Manchester_City_281_2026.csv": "Manchester City",
-            "Manchester_United_985_2026.csv": "Manchester United",
-            "Newcastle_United_762_2026.csv": "Newcastle United",
-            "Nottingham_Forest_703_2026.csv": "Nottingham Forest",
-            "Sunderland_AFC_289_2026.csv": "Sunderland",
-            "Tottenham_Hotspur_148_2026.csv": "Tottenham Hotspur",
-        }
-        for asset in listing:
-            club = current_names.get(asset.get("name"))
-            if not club:
+        for filename, club in current_names.items():
+            url = f"https://raw.githubusercontent.com/Samoilov2004/premier_league_dataset/main/dataset/DATA_CSV/Season_2026/{filename}"
+            try:
+                raw = download(url)
+            except Exception:
                 continue
-            raw = download(asset["download_url"])
             for row in csv.DictReader(io.StringIO(raw)):
                 name = (row.get("name") or "").strip()
                 group = group_for(row.get("position") or "")
@@ -161,7 +160,6 @@ def main():
         print(f"2026/27 eng: {len(season_clubs['2026/27']['eng'])} clubs")
     except Exception as exc:
         print(f"2026/27 English squads unavailable: {exc}")
-
 
     # Supplement the CSV archive with real club squad sheets from footballcsv.
     # This source covers several additional top-flight leagues and includes shirt numbers.
