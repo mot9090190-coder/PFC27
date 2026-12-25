@@ -112,6 +112,8 @@ function paintPixelFootballer(el){
  const shirt=getComputedStyle(el).getPropertyValue('--shirt').trim()||'#eee9d9';
  const away=el.classList.contains('team-away');
  const shorts=away?'#eee9d9':'#27334a';
+ const signature=[shirt,skin,hair,shorts,el.dataset.number,el.dataset.hair,el.dataset.beard,el.dataset.build,el.dataset.face,el.dataset.kitDetail].join('|');
+ if(el.dataset.artSignature===signature)return;
  const boot='#17191d',sock=away?'#d7d6ce':'#f0eee4';
  const hairStyle=Number(el.dataset.hair)||0, beard=Number(el.dataset.beard)||0;
  const build=Number(el.dataset.build)||0,face=Number(el.dataset.face)||0,kit=el.dataset.kitDetail||'plain';
@@ -156,6 +158,7 @@ function paintPixelFootballer(el){
  else {d(10,2,12,4,hair);d(9,4,3,5,hair);d(20,4,3,5,hair);d(11,1,10,2,hair);d(12,6,8,2,hair);}
  // Shirt number and small sleeve trim.
  if(el.dataset.number){c.fillStyle=away?'#222':'#242424';c.font='bold 5px Arial';c.textAlign='center';c.fillText(String(el.dataset.number).slice(0,2),16,22);}
+ el.dataset.artSignature=signature;
 }
 
 function stableHash(value) {
