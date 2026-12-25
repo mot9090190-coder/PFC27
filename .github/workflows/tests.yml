@@ -17,6 +17,6 @@ jobs:
         with:
           node-version: 22
       - name: Check browser module syntax
-        run: node --check src/main.js && node --check src/animation.js
+        run: for file in src/*.js src/data/*.js; do node --check "$file" || exit 1; done
       - name: Run engine regression tests
         run: npm test
