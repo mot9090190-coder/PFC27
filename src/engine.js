@@ -135,7 +135,7 @@ export class FootballMatch {
     const defenders = this.players.filter(q => q.team !== p.team);
     const pressure = defenders.map(q=>({p:q,d:Math.hypot(q.x-p.x,q.y-p.y)})).sort((a,b)=>a.d-b.d)[0];
     const goalDistance = Math.abs((p.team===0?100:0)-p.x);
-    const chanceFactor = this.difficulty >= 2 ? 1.25 : this.difficulty <= 0 ? .72 : 1;
+    const chanceFactor = this.difficulty >= 3 ? 1.5 : this.difficulty >= 2 ? 1.25 : this.difficulty <= 0 ? .72 : 1;
     if (goalDistance < 27 && p.actionCooldown <= 0 && Math.random() < dt * .75 * chanceFactor) {
       this.shoot(p.id,.72+Math.random()*.25,Math.random()<.25);
       p.actionCooldown = 1.1;
