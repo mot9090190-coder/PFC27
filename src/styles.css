@@ -971,3 +971,31 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .season-option:active{transform:scale(.985);border-color:#d8f36a}.season-option b{font:900 clamp(28px,5vw,52px)/1 'Barlow Condensed',sans-serif;color:#d8f36a}.season-option span{font:900 11px Arial;letter-spacing:1.3px}.season-option small{font-size:10px;color:#b4c3b5}
 .season-back{cursor:pointer;position:relative;z-index:2}
 @media(max-width:650px){.season-options{grid-template-columns:1fr;max-width:420px}.season-option{min-height:100px}.season-select-screen{overflow:auto;justify-content:flex-start;padding-top:8vh}}
+
+
+/* FC27-inspired squad cards and responsive touch-first tactics editor */
+.tactics-screen{overflow:hidden;min-height:100dvh}
+.tactics-main{grid-template-columns:minmax(0,1fr) minmax(245px,27%);min-height:0}
+.tactics-board-wrap{min-height:0}
+.tactics-pitch{min-height:260px}
+.tactic-player-card{position:absolute;transform:translate(-50%,-50%);width:clamp(66px,7.3vw,91px);min-height:104px;padding:5px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #d4d9c9;border-radius:7px;background:linear-gradient(155deg,#e6e8d8 0%,#c9d0bd 48%,#8d9a86 100%);color:#152018;box-shadow:0 4px 12px #0008;cursor:pointer;touch-action:manipulation;z-index:2}
+.tactic-player-card:after{content:"";position:absolute;inset:3px;border:1px solid #17231935;border-radius:4px;pointer-events:none}
+.tactic-player-card.is-selected{outline:3px solid #d8f36a;z-index:8;transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 0 5px #d8f36a44,0 8px 18px #000b}
+.tactic-card-rating{position:absolute;left:5px;top:4px;font:900 12px/1 Arial,sans-serif;color:#18251b}
+.tactic-card-portrait{width:43px;height:48px;margin-top:7px;overflow:hidden;display:block;position:relative;border-radius:4px 4px 2px 2px;background:linear-gradient(#b9c8ba,#e0dfc9);border:1px solid #6f7d6c}
+.tactic-card-portrait .footballer{position:absolute!important;left:50%!important;top:72%!important;width:40px!important;height:72px!important;transform:translate(-50%,-58%) scale(.82)!important;transform-origin:center bottom!important;pointer-events:none}
+.tactic-card-number{position:absolute;right:5px;top:5px;font:800 8px Arial;color:#435444}
+.tactic-player-card b{width:100%;font:900 clamp(8px,.85vw,10px)/1.05 Arial,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tactic-player-card small{font:800 8px Arial;color:#425442}
+.tactic-player-card em{max-width:100%;font:700 7px/1.1 Arial;color:#253b29;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tactics-team-settings{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:9px;padding:9px;background:#0d1510;border:1px solid #354638;border-radius:6px}
+.tactics-team-settings label{display:flex;flex-direction:column;gap:5px;color:#cbd7c9;font:800 9px Arial}
+.tactics-team-settings select{width:100%;background:#17231a;color:#fff;border:1px solid #536357;border-radius:4px;padding:7px;font-size:10px}
+.tactics-team-settings input{width:100%;accent-color:#d8f36a}
+.tactic-role-editor{margin-top:10px;padding:10px;background:#0d1510;border:1px solid #536357;border-radius:6px}
+.tactic-role-editor b{display:block;margin-bottom:8px;color:#d8f36a;font-size:11px}
+.tactic-role-editor label{display:block;margin-top:8px;color:#cbd7c9;font-size:9px;font-weight:800}
+.tactic-role-editor select{width:100%;margin-top:4px;background:#17231a;color:#fff;border:1px solid #536357;border-radius:4px;padding:7px}
+@media(orientation:landscape) and (max-height:560px){
+ .tactics-screen{padding:6px;gap:5px}.tactics-head{min-height:34px}.tactics-head h2{font-size:19px}.tactics-main{grid-template-columns:minmax(0,1fr) 225px;gap:6px}.tactics-board-wrap,.tactics-roles{padding:6px;gap:5px}.tactics-pitch{min-height:190px}.tactic-player-card{width:57px;min-height:78px;padding:3px}.tactic-card-portrait{width:31px;height:34px;margin-top:5px}.tactic-card-portrait .footballer{transform:translate(-50%,-58%) scale(.65)!important}.tactic-player-card b{font-size:7px}.tactic-player-card em{font-size:6px}.tactics-team-settings{padding:5px;gap:5px}.tactics-team-settings select{padding:4px}}
+@media(orientation:portrait){.tactics-screen{overflow:auto}.tactics-main{grid-template-columns:1fr}.tactics-pitch{min-height:430px}.tactic-player-card{width:70px;min-height:94px}.tactics-team-settings{grid-template-columns:1fr 1fr}.tactics-team-settings label:last-child{grid-column:1/-1}}
