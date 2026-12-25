@@ -10,7 +10,7 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
  const countries=[...new Set(leagues.map(l=>l.country&&l.country!=='INT'?l.country:'INT'))].sort((a,b)=>(countryByCode[a]||a).localeCompare(countryByCode[b]||b,'ru'));
  const picks={home:state.home||'Manchester City',away:state.away||'Arsenal'};
  const filters={home:'ENG',away:'ENG'};
- let started=false;
+ let started=false;const userPicked=new Set();
  root.innerHTML='<section class="team-select-screen"><div class="team-select-side" data-side="home"><select class="country-filter" aria-label="Страна"></select><div class="club-carousel"></div></div><div class="team-select-side" data-side="away"><select class="country-filter" aria-label="Страна"></select><div class="club-carousel"></div></div></section>';
  function countryLeagues(code){return leagues.filter(l=>(l.country&&l.country!=='INT'?l.country:'INT')===code);}
  function clubItems(code){
@@ -40,9 +40,10 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
   }).join('');
   box.querySelectorAll('[data-club]').forEach(card=>card.onclick=()=>{
    picks[side]=card.dataset.club;
+   userPicked.add(side);
    state[side]=picks[side];
    renderSide(side);
-   if(picks.home&&picks.away&&picks.home!==picks.away){
+   if(userPicked.has('home')&&userPicked.has('away')&&picks.home&&picks.away&&picks.home!==picks.away){
     if(started)return;
     started=true;
     state.home=picks.home;state.away=picks.away;
