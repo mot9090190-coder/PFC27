@@ -263,9 +263,15 @@ function paintPixelFootballer(el){
  const shirt=customShirt||clubColors.find(([name])=>club.includes(name))?.[1]||(el.classList.contains('team-away')?'#c9363e':'#28519a');
  const signature=[direction,look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,el.dataset.number||'',el.dataset.surname||''].join("|");
  if(el.dataset.voxelSignature===signature)return;
+ const scale=Number.parseFloat(el.style.getPropertyValue('--sprite-scale'))||0.6;
  el.style.backgroundImage='url("'+renderVoxelSheet(look,shirt,el.dataset.number,el.dataset.surname)+'")';
- el.style.backgroundPosition=(-view*0.45)+'px 0px';
+ el.style.backgroundSize=(160*scale)+'px '+(72*scale)+'px';
+ el.style.backgroundPosition=(-view*scale)+'px 0px';
  el.dataset.voxelSignature=signature;
+}
+export function setFootballerDirection(el,direction){
+ if(!el||!['north','east','south','west'].includes(direction))return false;
+ el.dataset.direction=direction;el.dataset.artDirty='1';paintPixelFootballer(el);return true;
 }
 function stableHash(value) {
  let hash=2166136261;
