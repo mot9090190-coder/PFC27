@@ -269,20 +269,20 @@ def main():
         candidates = defaultdict(dict)
         def key_name(value):
             value = norm(value)
-            value = re.sub(r"\\b(football club|fc|cf|afc|sc|sk|club|calcio|societa sportiva)\\b", " ", value)
-            return re.sub(r"\\s+", " ", value).strip()
+            value = re.sub(r"\b(football club|fc|cf|afc|sc|sk|club|calcio|societa sportiva)\b", " ", value)
+            return re.sub(r"\s+", " ", value).strip()
         def register_candidates(league_id, names):
             for canonical in names:
                 for key in {norm(canonical), key_name(canonical)}:
                     if key:
                         candidates[league_id].setdefault(key, canonical)
-        for match in re.finditer(r"\\{id:'(\\w+)'[^}]*?clubs:\[(.*?)\\]\\}", league_source, re.S):
+        for match in re.finditer(r"\{id:'(\w+)'[^}]*?clubs:\[(.*?)\]\}", league_source, re.S):
             register_candidates(match.group(1), re.findall(r"'([^']*)'", match.group(2)))
         for block_name in ("historical2016_17Clubs", "historical2007_08Clubs"):
-            block = re.search(rf"export const {block_name} = \\{{(.*?)\\n\\}};", league_source, re.S)
+            block = re.search(rf"export const {block_name} = \{{(.*?)\n\}};", league_source, re.S)
             if block:
                 for line in block.group(1).splitlines():
-                    row = re.match(r"\\s*(\\w+):\\[(.*?)\\],?\\s*$", line)
+                    row = re.match(r"\s*(\w+):\[(.*?)\],?\s*$", line)
                     if row:
                         register_candidates(row.group(1), re.findall(r"'([^']*)'", row.group(2)))
         aliases = {
@@ -301,10 +301,10 @@ def main():
             with tarfile.open(fileobj=_io.BytesIO(archive), mode="r:gz") as tar:
                 selected = []
                 for member in tar.getmembers():
-                    if member.isfile() and re.search(r"/squad/(2007-08|2016-17|2026-27)\\.[^/]+\\.parquet$", member.name):
+                    if member.isfile() and re.search(r"/squad/(2007-08|2016-17|2026-27)\.[^/]+\.parquet$", member.name):
                         selected.append(member)
                 for member in selected:
-                    match = re.search(r"/squad/(2007-08|2016-17|2026-27)\\.[^/]+\\.parquet$", member.name)
+                    match = re.search(r"/squad/(2007-08|2016-17|2026-27)\.[^/]+\.parquet$", member.name)
                     season = {"2007-08":"2007/08","2016-17":"2016/17","2026-27":"2026/27"}[match.group(1)]
                     target = Path(temp_dir) / (season.replace("/","-") + ".parquet")
                     target.write_bytes(tar.extractfile(member).read())
