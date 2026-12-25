@@ -722,14 +722,14 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 
 /* High-detail canvas pixel footballer models (replaces the old 18x30 CSS stick figures). */
 .footballer{
-  width:32px!important;height:48px!important;
+  width:42px!important;height:63px!important;
   transform:translate(-50%,-68%) rotate(var(--facing,0deg)) rotate(var(--lean,0deg));
   transform-origin:50% 68%;
   image-rendering:pixelated;
   filter:drop-shadow(0 2px 1px #07100b66);
 }
 .footballer .sprite-art{
-  display:block;width:32px;height:48px;
+  display:block;width:42px;height:63px;
   image-rendering:pixelated;
   image-rendering:crisp-edges;
   overflow:visible;
@@ -744,6 +744,6 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @keyframes pixel-sprint{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-3px) rotate(3deg)}}
 @keyframes pixel-action{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
 @media(max-width:600px){
- .footballer{width:27px!important;height:41px!important;transform:translate(-50%,-68%) scale(.86) rotate(var(--facing,0deg)) rotate(var(--lean,0deg))}
- .footballer .sprite-art{width:32px;height:48px}
+ .footballer{width:36px!important;height:54px!important;transform:translate(-50%,-68%) scale(.86) rotate(var(--facing,0deg)) rotate(var(--lean,0deg))}
+ .footballer .sprite-art{width:42px;height:63px}
 }
