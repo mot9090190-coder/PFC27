@@ -17,10 +17,9 @@ const field=document.querySelector('#players'),ball=document.querySelector('#bal
 sim.players.forEach(p=>{const el=createFootballerSprite(p.team,p.index);el.dataset.id=p.id;if(p.bio){el.dataset.number=p.bio.number;el.title='#'+p.bio.number+' '+p.bio.name;}field.appendChild(el);p.el=el;p._lastX=p.x;p._lastY=p.y;});
 let active=9,joy={x:0,y:0},sprint=false,last=performance.now(),frame=0,ended=false;
 function say(t){note.textContent=t;}
-let eventCursor=0;
 function consumeMatchEvents(){
-  while(eventCursor<sim.events.length){
-    const event=sim.events[eventCursor++];
+  const pendingEvents=sim.pendingEvents.splice(0);
+  for(const event of pendingEvents){
     if(event.type==='shot'){
       const keeper=sim.players[sim.ball.vx>=0?11:0];
       if(keeper?.el)triggerFootballerAction(keeper.el,'dive');
