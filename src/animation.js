@@ -102,32 +102,106 @@ const STAR_APPEARANCES = {
  kane:{hair:3,hairTone:5,beard:1,skin:0,build:2,face:2,style:0},
  'van dijk':{hair:7,hairTone:0,beard:2,skin:2,build:2,face:3,style:0}
 };
-let playerAtlasObjectUrl=null;
-const playerAtlasReady=typeof window!=='undefined'&&typeof document!=='undefined'?fetch(new URL('/assets/player-atlas.png.b64',window.location.href)).then(response=>{if(!response.ok)throw new Error('Player PNG atlas unavailable');return response.text();}).then(encoded=>{const binary=atob(encoded.trim());const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);playerAtlasObjectUrl=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));return playerAtlasObjectUrl;}):Promise.resolve(null);
+
+// Canvas-free voxel sprite renderer. Each player gets a real RGBA PNG sheet with
+// four separately rasterized views: front, profile, back, opposite profile.
+const voxelPngCache=new Map();
+const PNG_CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function pngCrc(bytes){let c=0xffffffff;for(const b of bytes)c=PNG_CRC_TABLE[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
+function u32(n){return[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];}
+function pngChunk(type,data){const t=[...type].map(c=>c.charCodeAt(0)),body=[...t,...data];return[...u32(data.length),...body,...u32(pngCrc(body))];}
+function encodeVoxelPng(width,height,rgba){
+ const scan=new Uint8Array((width*4+1)*height);
+ for(let y=0;y<height;y++)scan.set(rgba.subarray(y*width*4,(y+1)*width*4),y*(width*4+1)+1);
+ const z=[0x78,0x01];let p=0;
+ while(p<scan.length){const n=Math.min(65535,scan.length-p),last=p+n===scan.length?1:0;z.push(last,n&255,(n>>>8)&255,(~n)&255,((~n)>>>8)&255);for(let i=0;i<n;i++)z.push(scan[p+i]);p+=n;}
+ let a=1,b=0;for(const v of scan){a=(a+v)%65521;b=(b+a)%65521;}z.push(...u32(((b<<16)|a)>>>0));
+ const ihdr=[...u32(width),...u32(height),8,6,0,0,0];
+ const bytes=[137,80,78,71,13,10,26,10,...pngChunk("IHDR",ihdr),...pngChunk("IDAT",z),...pngChunk("IEND",[])];
+ let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.slice(i,i+0x8000));
+ return"data:image/png;base64,"+btoa(binary);
+}
+function hexRgb(hex){const h=String(hex||"#263c91").replace("#","");return[parseInt(h.slice(0,2),16)||38,parseInt(h.slice(2,4),16)||60,parseInt(h.slice(4,6),16)||145];}
+function shade(rgb,f){return rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*f))));}
+function renderVoxelSheet(look,shirt,number,surname){
+ const key=[look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,number,surname].join("|");
+ if(voxelPngCache.has(key))return voxelPngCache.get(key);
+ const W=160,H=72,rgba=new Uint8Array(W*H*4),skin=hexRgb(SKIN_TONES[look.skin%SKIN_TONES.length]),hair=hexRgb(HAIR_TONES[look.hairTone%HAIR_TONES.length]),kit=hexRgb(shirt);
+ const dark=[25,23,25],white=[235,232,220],shorts=shade(kit,.58),sock=shade(kit,.78),boot=[34,36,42],gold=[244,197,65];
+ function rect(view,x,y,w,h,c){const ox=view*40;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(40,x+w);xx++){const i=((yy*W+ox+xx)*4);rgba[i]=c[0];rgba[i+1]=c[1];rgba[i+2]=c[2];rgba[i+3]=255;}}
+ function box(v,x,y,w,h,c){rect(v,x,y,w,h,dark);rect(v,x+1,y+1,w-2,h-2,c);rect(v,x+1,y+1,Math.max(1,w>>2),Math.max(1,h-2),shade(c,1.18));}
+ function person(v,kind){
+  const side=kind===1||kind===3,back=kind===2;
+  // ground shadow
+  rect(v,8,68,24,1,[48,48,48]);
+  // boots and legs, with separate voxel highlights
+  if(side){box(v,16,55,8,11,skin);box(v,16,64,9,4,boot);rect(v,17,64,5,1,[115,121,130]);}
+  else{
+   box(v,11,53,7,13,skin);box(v,22,53,7,13,skin);
+   rect(v,11,53,7,3,sock);rect(v,22,53,7,3,sock);
+   rect(v,11,59,7,2,shade(kit,.92));rect(v,22,59,7,2,shade(kit,.92));
+   box(v,9,65,10,4,boot);box(v,21,65,10,4,boot);
+   rect(v,11,65,6,1,[155,160,166]);rect(v,23,65,6,1,[155,160,166]);
+  }
+  // shorts with beveled edges
+  if(side)box(v,15,43,11,12,shorts);
+  else{box(v,10,42,20,13,shorts);rect(v,19,43,1,10,shade(shorts,.72));}
+  // torso, arms and neck
+  if(side){
+   box(v,15,25,12,20,kit);rect(v,17,27,2,15,shade(kit,1.2));
+   box(v,12,28,5,16,skin);box(v,25,29,4,14,shade(skin,.8));
+   rect(v,18,25,6,2,shade(kit,1.3));
+  }else{
+   box(v,8,25,24,19,kit);rect(v,9,26,5,17,shade(kit,1.2));rect(v,26,26,4,17,shade(kit,.72));
+   box(v,5,27,5,17,skin);box(v,30,27,5,17,shade(skin,.82));
+   rect(v,6,28,3,2,shade(skin,1.15));rect(v,31,29,2,2,shade(skin,1.12));
+   // jersey style details and crest
+   if(look.style%5===1){rect(v,13,26,3,17,shade(kit,.58));rect(v,23,26,3,17,shade(kit,.58));}
+   if(look.style%5===2){rect(v,9,31,22,3,shade(kit,1.35));}
+   if(look.style%5===3){rect(v,19,26,3,17,shade(kit,1.35));}
+   if(look.style%5===4){for(let q=0;q<12;q++)rect(v,10+q,26+q,2,2,shade(kit,1.35));}
+   rect(v,11,28,3,3,gold);rect(v,26,28,3,2,white);
+  }
+  // neck and squared head
+  if(side){box(v,18,19,7,8,skin);box(v,15,8,14,17,skin);rect(v,26,14,4,4,shade(skin,.78));}
+  else{box(v,16,19,8,8,skin);box(v,11,7,18,19,skin);rect(v,10,14,2,6,shade(skin,.8));rect(v,29,14,2,6,shade(skin,.8));}
+  // hair cap and signature silhouette
+  if(side){
+   rect(v,14,7,16,5,hair);rect(v,14,10,4,9,hair);rect(v,25,8,5,6,shade(hair,.75));
+  }else{
+   rect(v,10,6,20,7,hair);rect(v,10,10,3,8,hair);rect(v,27,10,3,7,hair);
+   if(look.hairLength>=2){rect(v,10,16,3,7,hair);rect(v,27,15,3,8,hair);}
+   if(look.hair===2||look.hair===5||look.hair===7){for(let q=0;q<6;q++)rect(v,11+q*3,5+(q%2),2,3,shade(hair,1.22));}
+   if(look.hair===6){rect(v,12,4,16,4,shade(hair,1.25));}
+  }
+  if(!back){
+   if(side){rect(v,25,15,2,2,dark);rect(v,29,17,3,2,shade(skin,.72));}
+   else{
+    rect(v,14,16,3,2,white);rect(v,23,16,3,2,white);rect(v,15,16,2,2,dark);rect(v,24,16,2,2,dark);
+    rect(v,19,18,2,4,shade(skin,.72));rect(v,17,24,6,1,shade(skin,.68));
+   }
+   if(look.beard>0){rect(v,13,23,14,3,shade(hair,.75));if(look.beard>1)rect(v,15,25,10,3,shade(hair,.7));}
+  }else{
+   rect(v,13,12,14,12,hair);
+   if(surname){for(let q=0;q<Math.min(7,surname.length);q++)rect(v,11+q*2,30,1,1,white);}
+   const n=String(number||"");if(n.length){const digits=n.slice(0,2);for(let q=0;q<digits.length;q++){const d=Number(digits[q]);rect(v,17+q*5,34,3,5,d%2?gold:white);}}
+  }
+  // small block highlights make the figure read as a voxel miniature
+  rect(v,9,26,2,3,shade(kit,1.28));rect(v,29,26,2,3,shade(kit,.62));
+ }
+ for(let v=0;v<4;v++)person(v,v);
+ const uri=encodeVoxelPng(W,H,rgba);voxelPngCache.set(key,uri);return uri;
+}
 function paintPixelFootballer(el){
  if(!el)return;
- const index=Math.max(0,Math.min(899,Number(el.dataset.spriteIndex)||0));
- const direction=el.dataset.direction||'north';
- const col=index%30,row=Math.floor(index/30),view=direction==='south'?28:0;
- const signature=index+'|'+direction;
- if(el.dataset.spriteSignature===signature&&el.dataset.atlasLoaded==='1')return;
- el.style.backgroundPosition=(-((col*56)+view))+'px '+(-(row*56))+'px';
- el.classList.toggle('dir-east',direction==='east');
- el.classList.toggle('dir-west',direction==='west');
- if(playerAtlasObjectUrl){
-  el.style.backgroundImage='url("'+playerAtlasObjectUrl+'")';
-  el.dataset.atlasLoaded='1';
-  el.dataset.spriteSignature=signature;
- }else if(el.dataset.atlasPending!=='1'){
-  el.dataset.atlasPending='1';
-  playerAtlasReady.then(url=>{
-   if(!url||!el.isConnected)return;
-   el.style.backgroundImage='url("'+url+'")';
-   el.style.backgroundPosition=(-((col*56)+view))+'px '+(-(row*56))+'px';
-   el.dataset.atlasLoaded='1';
-   el.dataset.spriteSignature=signature;
-  }).catch(error=>console.error('PFC27 PNG sprite atlas:',error));
- }
+ const direction=el.dataset.direction||'north',view=({north:0,east:40,south:80,west:120})[direction]??0;
+ const look=resolveAppearance({name:el.dataset.playerName||'',season:el.dataset.season||'2026/27'});
+ const shirt=el.classList.contains('team-away')?'#c9363e':'#28519a';
+ const signature=[look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,el.dataset.number||'',el.dataset.surname||''].join("|");
+ if(el.dataset.voxelSignature===signature)return;
+ el.style.backgroundImage='url("'+renderVoxelSheet(look,shirt,el.dataset.number,el.dataset.surname)+'")';
+ el.style.backgroundPosition=(-view)+'px 0px';
+ el.dataset.voxelSignature=signature;
 }
 function stableHash(value) {
  let hash=2166136261;
