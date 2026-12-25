@@ -41,8 +41,11 @@ export function triggerFootballerAction(el, action = 'kick') {
   void el.offsetWidth;
   const className = 'action-' + action;
   el.classList.add(className);
-  el.addEventListener('animationend', event => {
-    // Child limb animations bubble; only the root action animation ends the action.
-    if (event.target === el) el.classList.remove(className);
-  }, { once: true });
+  const onActionEnd = event => {
+    // Ignore limb animation events; wait for the root action clip to finish.
+    if (event.target !== el) return;
+    el.classList.remove(className);
+    el.removeEventListener('animationend', onActionEnd);
+  };
+  el.addEventListener('animationend', onActionEnd);
 }
