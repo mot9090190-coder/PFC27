@@ -927,3 +927,37 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @media(orientation:landscape) and (max-height:520px){.team-select-screen{padding:8px;gap:8px}.team-select-side{padding:8px;gap:7px}.club-carousel{gap:6px}.club-team-card{flex-basis:clamp(112px,15vw,170px);min-height:130px;padding:7px 5px}.club-crest-art{width:42px;height:47px}}
 
 .club-crest-image{display:block;width:clamp(48px,6.8vw,82px);height:clamp(48px,6.8vw,82px);object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 5px 9px #0008)}.club-crest-missing{display:block;width:clamp(48px,6.8vw,82px);height:clamp(48px,6.8vw,82px);flex:0 0 auto}
+
+
+/* PFC27 squad tactics / responsive landscape manager */
+.tactics-screen{position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 48% 0,#263b30,#0b100d 68%);color:#f4f5ed;padding:clamp(10px,1.8vw,24px);display:flex;flex-direction:column;gap:12px;overflow:auto}
+.tactics-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.tactics-head small{color:#9baa9d;font-size:9px;letter-spacing:1.5px}.tactics-head h2{font:900 clamp(20px,2.7vw,34px)/1 'Barlow Condensed',sans-serif;margin:4px 0}
+.tactics-back,.tactics-start{border:1px solid #596a5d;background:#17231c;color:#fff;padding:10px 14px;border-radius:5px;font-weight:800;cursor:pointer}
+.tactics-start{background:#d8f36a;color:#172016;border-color:#d8f36a}
+.tactics-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,28%);gap:14px;min-height:0;flex:1}
+.tactics-board-wrap,.tactics-roles{background:#152019;border:1px solid #405044;border-radius:9px;padding:12px;min-width:0}
+.tactics-board-wrap{display:flex;flex-direction:column;gap:9px}
+.tactics-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:#b6c4b8}
+.tactics-toolbar label{display:flex;align-items:center;gap:8px;font-weight:900}
+.tactics-toolbar select,.role-row select{background:#0d1510;color:#fff;border:1px solid #536357;border-radius:4px;padding:8px}
+.tactics-pitch{position:relative;flex:1;min-height:260px;overflow:hidden;border:2px solid #dce7d5;background:repeating-linear-gradient(90deg,#39764a 0,#39764a 10%,#326d43 10%,#326d43 20%);border-radius:3px}
+.tactics-pitch:before{content:"";position:absolute;inset:4%;border:1px solid #e1ebd8}
+.tactic-half{position:absolute;left:50%;top:4%;bottom:4%;border-left:1px solid #e1ebd8}
+.tactic-circle{position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;border:1px solid #e1ebd8;border-radius:50%;transform:translate(-50%,-50%)}
+.tactic-box{position:absolute;top:28%;height:44%;width:12%;border:1px solid #e1ebd8}
+.tactic-box.left{left:4%}.tactic-box.right{right:4%}
+#tactic-slots{position:absolute;inset:0}
+.tactic-player{position:absolute;transform:translate(-50%,-50%);width:clamp(58px,7.4vw,88px);min-height:74px;border:1px solid #d4e4d2;border-radius:6px;background:#111b15ed;color:#fff;padding:3px 3px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:grab;box-shadow:0 3px 8px #0008;z-index:2}
+.tactic-player.is-selected{outline:3px solid #d8f36a;z-index:5;background:#293b2b}
+.tactic-face{position:relative;width:35px;height:34px;overflow:hidden;display:block;border-radius:50%;background:#b9a08a;border:1px solid #e5e5d5}
+.tactic-face .footballer{position:absolute!important;left:50%!important;top:55%!important;width:40px!important;height:72px!important;transform:translate(-50%,-50%) scale(.58)!important;transform-origin:center!important;pointer-events:none}
+.tactic-player b{max-width:100%;font:800 clamp(8px,.9vw,11px)/1.05 Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tactic-player small{font:700 8px Arial;color:#c4d0c5}.tactic-player em{position:absolute;right:3px;top:3px;font:900 9px Arial;color:#d8f36a;font-style:normal}
+.tactics-bench{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#aebdaf}.tactics-bench b{color:#eaf2e8}
+.tactics-roles h3{font:900 21px 'Barlow Condensed',sans-serif;margin:2px 0 5px}.tactics-roles p{font-size:10px;line-height:1.5;color:#aebdaf;margin:0 0 14px}
+.role-row{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 0;border-bottom:1px solid #ffffff18;font-size:10px;color:#d8e2d7;font-weight:800}
+.role-row select{width:100%;font-size:11px}
+.tactic-player-info{margin-top:16px;padding:10px;background:#0d1510;border:1px solid #334237;border-radius:5px;font-size:11px;color:#d8f36a}
+@media(orientation:portrait){.tactics-screen{overflow:auto}.tactics-main{grid-template-columns:1fr}.tactics-pitch{min-height:330px}.tactics-roles{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tactics-roles h3,.tactics-roles p,.tactic-player-info{grid-column:1/-1}.role-row{padding:4px}}
+@media(orientation:landscape) and (max-height:520px){.tactics-screen{padding:7px;gap:6px}.tactics-head{min-height:38px}.tactics-head h2{font-size:22px}.tactics-main{gap:7px}.tactics-board-wrap,.tactics-roles{padding:7px}.tactics-pitch{min-height:190px}.tactic-player{width:56px;min-height:55px}.tactic-face{width:25px;height:24px}.tactic-face .footballer{transform:translate(-50%,-50%) scale(.43)!important}.tactic-player b{font-size:7px}.role-row{padding:4px 0}}
