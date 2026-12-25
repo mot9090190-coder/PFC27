@@ -188,7 +188,7 @@ function benchFor(team){
  const selected=new Set(xi.map(p=>p?.name));
  return fullRoster(club).filter(p=>!selected.has(p.name));
 }
-sim.players.forEach(p=>{const el=createFootballerSprite(p.team,p.index,{...(p.bio||{name:p.name,number:p.number}),season:state.season});el.style.setProperty('--shirt',p.team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));el.dataset.id=p.id;if(p.bio){if(Number.isInteger(p.bio.number))el.dataset.number=p.bio.number;el.title=(Number.isInteger(p.bio.number)?'#'+p.bio.number+' ':'')+p.bio.name;}field.appendChild(el);p.el=el;p._lastX=p.x;p._lastY=p.y;});
+sim.players.forEach(p=>{const el=createFootballerSprite(p.team,p.index,{...(p.bio||{name:p.name,number:p.number}),season:state.season});el.style.setProperty('--shirt',p.team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));el.dataset.artDirty='1';el.dataset.id=p.id;if(p.bio){if(Number.isInteger(p.bio.number))el.dataset.number=p.bio.number;el.title=(Number.isInteger(p.bio.number)?'#'+p.bio.number+' ':'')+p.bio.name;}field.appendChild(el);p.el=el;p._lastX=p.x;p._lastY=p.y;});
 let active=localTeam*11+9,joy={x:0,y:0},sprint=false,sprintToggle=false,paused=false,last=performance.now(),frame=0,ended=false,lastInputSend=0,lastSnapshot=0,remoteActive=20;const pendingNetworkEvents=[];const sendNetwork=data=>{if(network?.connection?.open)network.connection.send(data);};
 function say(t){note.textContent=t;}
 function consumeMatchEvents(){
@@ -239,7 +239,7 @@ function applySubstitution(team,playerId,name,notify=true){
  out.el.title=(incoming.number?'#'+incoming.number+' ':'')+incoming.name;
  out.el.dataset.number=incoming.number??'';
  applyFootballerAppearance(out.el,{name:incoming.name,number:incoming.number,season:state.season});
- out.el.style.setProperty('--shirt',team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));
+ out.el.style.setProperty('--shirt',team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));out.el.dataset.artDirty='1';
  subsUsed[team].add(incoming.name);subsUsed[team].add(previous);usedSubs[team]++;
  if(online&&network.role==='host')pendingNetworkEvents.push({type:'substitution',playerId:out.id,name:incoming.name,number:incoming.number});
  triggerFootballerAction(out.el,'jump');
