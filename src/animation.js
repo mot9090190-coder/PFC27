@@ -263,7 +263,7 @@ function paintPixelFootballer(el){
  const signature=[direction,look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,el.dataset.number||'',el.dataset.surname||''].join("|");
  if(el.dataset.voxelSignature===signature)return;
  el.style.backgroundImage='url("'+renderVoxelSheet(look,shirt,el.dataset.number,el.dataset.surname)+'")';
- el.style.backgroundPosition=(-view)+'px 0px';
+ el.style.backgroundPosition=(-view*0.45)+'px 0px';
  el.dataset.voxelSignature=signature;
 }
 function stableHash(value) {
