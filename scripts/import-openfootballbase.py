@@ -101,6 +101,62 @@ def main():
                     season_clubs[season][league_id].add(canonical)
             total_rows += added
             print(f"{season} {league_id}: {added} player rows")
+    # 2026/27 English top-flight club squads. The source has a calendar-year
+    # folder and includes the clubs it has published; only PFC27 Premier League
+    # clubs are accepted, so Championship entries are ignored.
+    current_dir = "https://api.github.com/repos/Samoilov2004/premier_league_dataset/contents/dataset/DATA_CSV/Season_2026"
+    try:
+        listing = json.loads(download(current_dir))
+        current_names = {
+            "AFC_Bournemouth_989_2026.csv": "Bournemouth",
+            "Arsenal_FC_11_2026.csv": "Arsenal",
+            "Aston_Villa_405_2026.csv": "Aston Villa",
+            "Brentford_FC_1148_2026.csv": "Brentford",
+            "Brighton_and_Hove_Albion_1237_2026.csv": "Brighton & Hove Albion",
+            "Chelsea_FC_631_2026.csv": "Chelsea",
+            "Crystal_Palace_873_2026.csv": "Crystal Palace",
+            "Everton_FC_29_2026.csv": "Everton",
+            "Fulham_FC_931_2026.csv": "Fulham",
+            "Leeds_United_399_2026.csv": "Leeds United",
+            "Liverpool_FC_31_2026.csv": "Liverpool",
+            "Manchester_City_281_2026.csv": "Manchester City",
+            "Manchester_United_985_2026.csv": "Manchester United",
+            "Newcastle_United_762_2026.csv": "Newcastle United",
+            "Nottingham_Forest_703_2026.csv": "Nottingham Forest",
+            "Sunderland_AFC_289_2026.csv": "Sunderland",
+            "Tottenham_Hotspur_148_2026.csv": "Tottenham Hotspur",
+        }
+        for asset in listing:
+            club = current_names.get(asset.get("name"))
+            if not club:
+                continue
+            raw = download(asset["download_url"])
+            for row in csv.DictReader(io.StringIO(raw)):
+                name = (row.get("name") or "").strip()
+                group = group_for(row.get("position") or "")
+                if not name or not group:
+                    continue
+                nationality = (row.get("nationality") or "").strip().strip("[]").replace("'", "")
+                number_text = (row.get("jerseyNumber") or "").strip()
+                try:
+                    number = int(number_text) if number_text else None
+                except ValueError:
+                    number = None
+                player = {
+                    "name": name, "number": number, "group": group,
+                    "position": (row.get("position") or "").strip(),
+                    "nationality": nationality,
+                    "dateOfBirth": (row.get("dateOfBirth") or "").strip(),
+                }
+                bucket = rosters["2026/27"][club]
+                if not any(p["name"] == name for p in bucket):
+                    bucket.append(player)
+                    season_clubs["2026/27"]["eng"].add(club)
+                    total_rows += 1
+        print(f"2026/27 eng: {len(season_clubs['2026/27']['eng'])} clubs")
+    except Exception as exc:
+        print(f"2026/27 English squads unavailable: {exc}")
+
     # Keep clubs only when a usable squad of at least 12 distinct players exists.
     for season in list(season_clubs):
         for league_id in list(season_clubs[season]):
@@ -121,7 +177,7 @@ def main():
         "// Source: ewenme/squads (Transfermarkt-derived historical squad data).\n"
         f"export const importedRosters = {json.dumps(clean_rosters, ensure_ascii=False, separators=(',', ':'))};\n"
         f"export const importedSeasonClubs = {json.dumps(clean_clubs, ensure_ascii=False, separators=(',', ':'))};\n"
-        "export const importedRosterMeta = { generatedAt: new Date().toISOString(), source: 'ewenme/squads', seasons: ['2007/08','2016/17'] };\n",
+        "export const importedRosterMeta = { generatedAt: new Date().toISOString(), source: 'ewenme/squads', seasons: ['2007/08','2016/17','2026/27'] };\n",
         encoding="utf-8"
     )
     club_count = sum(len(v) for leagues in clean_clubs.values() for v in leagues.values())
