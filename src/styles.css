@@ -60,3 +60,22 @@
 @keyframes player-jump{0%{translate:0 0}45%{translate:0 -7px}100%{translate:0 0}}
 @keyframes player-dive{0%{transform:translate(-50%,-58%) rotate(0)}60%{transform:translate(-50%,-58%) rotate(82deg)}100%{transform:translate(-50%,-58%) rotate(0)}}
 @keyframes player-slide{0%{transform:rotate(0)}70%{transform:rotate(65deg)}100%{transform:rotate(0)}}
+
+
+/* Animation pass 2: root-level action clips always complete and release their state. */
+.footballer.action-tackle{animation:player-tackle .38s ease-out}
+.footballer.action-header{animation:player-header .3s ease-out}
+.footballer.action-feint{animation:player-feint .32s ease-in-out}
+.footballer.action-fall{animation:player-fall .55s ease-out}
+.footballer.action-dive{animation:player-dive-v2 .5s ease-out}
+.footballer.action-jump{animation:player-jump-v2 .48s ease-out}
+.footballer.action-header .sprite-head{animation:player-head .28s ease-in}
+.footballer.action-feint .sprite-body{animation:player-feint-body .32s ease-in-out}
+.footballer.action-fall .sprite-body{transform:skewY(12deg)}
+@keyframes player-tackle{0%{transform:translate(-50%,-58%) rotate(var(--facing,0deg)) rotate(var(--lean,0deg))}65%{transform:translate(-50%,-58%) rotate(calc(var(--facing,0deg) + 72deg))}100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}}
+@keyframes player-header{0%{transform:translate(-50%,-58%) rotate(var(--facing,0deg)) translateY(0)}45%{transform:translate(-50%,-58%) rotate(var(--facing,0deg)) translateY(-3px)}100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg)) translateY(0)}}
+@keyframes player-feint{0%,100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}35%{transform:translate(calc(-50% - 3px),-58%) rotate(calc(var(--facing,0deg) - 12deg))}70%{transform:translate(calc(-50% + 3px),-58%) rotate(calc(var(--facing,0deg) + 12deg))}}
+@keyframes player-feint-body{0%,100%{transform:translateX(0)}40%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@keyframes player-fall{0%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}65%{transform:translate(-50%,-58%) rotate(calc(var(--facing,0deg) + 78deg))}100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}}
+@keyframes player-dive-v2{0%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}60%{transform:translate(-50%,-58%) rotate(calc(var(--facing,0deg) + 82deg))}100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg))}}
+@keyframes player-jump-v2{0%,100%{transform:translate(-50%,-58%) rotate(var(--facing,0deg));filter:brightness(1)}45%{transform:translate(-50%,-72%) rotate(var(--facing,0deg));filter:brightness(1.18)}}
