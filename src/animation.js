@@ -155,7 +155,7 @@ function renderVoxelSheet(look,shirt,number,surname){
  if(voxelPngCache.has(key))return voxelPngCache.get(key);
  const W=160,H=72,rgba=new Uint8Array(W*H*4),skin=hexRgb(SKIN_TONES[look.skin%SKIN_TONES.length]),hair=hexRgb(HAIR_TONES[look.hairTone%HAIR_TONES.length]),kit=hexRgb(shirt);
  const dark=[25,23,25],white=[235,232,220],shorts=shade(kit,.58),sock=shade(kit,.78),boot=[34,36,42],gold=[244,197,65];
- function rect(view,x,y,w,h,c){if(view===3)x=40-x-w;const ox=view*40;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(40,x+w);xx++){const i=((yy*W+ox+xx)*4);rgba[i]=c[0];rgba[i+1]=c[1];rgba[i+2]=c[2];rgba[i+3]=255;}}
+ function rect(view,x,y,w,h,c){if(y>=25&&y<55){const bulk=(Number(look.build)||0)-1;x-=bulk;w+=bulk*2;}if(view===3)x=40-x-w;const ox=view*40;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(40,x+w);xx++){const i=((yy*W+ox+xx)*4);rgba[i]=c[0];rgba[i+1]=c[1];rgba[i+2]=c[2];rgba[i+3]=255;}}
  function box(v,x,y,w,h,c){rect(v,x,y,w,h,dark);rect(v,x+1,y+1,w-2,h-2,c);rect(v,x+1,y+1,Math.max(1,w>>2),Math.max(1,h-2),shade(c,1.18));}
  function person(v,kind){
   const side=kind===1||kind===3,back=kind===2;
@@ -205,7 +205,14 @@ function renderVoxelSheet(look,shirt,number,surname){
    if(side){rect(v,25,15,2,2,dark);rect(v,29,17,3,2,shade(skin,.72));}
    else{
     rect(v,14,16,3,2,white);rect(v,23,16,3,2,white);rect(v,15,16,2,2,dark);rect(v,24,16,2,2,dark);
-    rect(v,19,18,2,4,shade(skin,.72));rect(v,17,24,6,1,shade(skin,.68));
+    const brow=shade(hair,.82),faceStyle=Number(look.face)||0;
+    if(faceStyle===0){rect(v,13,14,5,1,brow);rect(v,22,14,5,1,brow);}
+    else if(faceStyle===1){rect(v,14,14,4,1,brow);rect(v,22,13,4,1,brow);}
+    else if(faceStyle===2){rect(v,13,14,4,2,brow);rect(v,23,14,4,2,brow);}
+    else{rect(v,14,13,4,1,brow);rect(v,22,13,4,1,brow);rect(v,18,20,4,1,shade(skin,.62));}
+    rect(v,19+(faceStyle===2?1:0),18,2,4,shade(skin,.72));
+    rect(v,17,24,faceStyle===1?5:6,1,shade(skin,.68));
+    if(faceStyle===3)rect(v,18,25,4,1,shade(hair,.82));
    }
    if(look.beard>0){rect(v,13,23,14,3,shade(hair,.75));if(look.beard>1)rect(v,15,25,10,3,shade(hair,.7));}
   }else{
