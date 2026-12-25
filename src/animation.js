@@ -196,8 +196,10 @@ function paintPixelFootballer(el){
  if(!el)return;
  const direction=el.dataset.direction||'north',view=({north:0,east:40,south:80,west:120})[direction]??0;
  const look={hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0)};
- const shirt=el.classList.contains('team-away')?'#c9363e':'#28519a';
- const signature=[look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,el.dataset.number||'',el.dataset.surname||''].join("|");
+ const club=String(el.dataset.club||'').toLowerCase();
+ const clubColors=[['barcelona','#a50044'],['real madrid','#f5f2e9'],['bayern','#dc052d'],['manchester city','#6cabdd'],['arsenal','#ef0107'],['liverpool','#c8102e'],['chelsea','#034694'],['manchester united','#da291c'],['juventus','#f0eee8'],['milan','#c51e32'],['inter','#164194'],['psg','#004170'],['dortmund','#fdee00'],['ajax','#d71920'],['tottenham','#f4f4f4']];
+ const shirt=clubColors.find(([name])=>club.includes(name))?.[1]||(el.classList.contains('team-away')?'#c9363e':'#28519a');
+ const signature=[direction,look.hair,look.hairTone,look.beard,look.skin,look.build,look.face,look.style,look.hairLength,look.headShape,shirt,el.dataset.number||'',el.dataset.surname||''].join("|");
  if(el.dataset.voxelSignature===signature)return;
  el.style.backgroundImage='url("'+renderVoxelSheet(look,shirt,el.dataset.number,el.dataset.surname)+'")';
  el.style.backgroundPosition=(-view)+'px 0px';
@@ -257,6 +259,7 @@ export function applyFootballerAppearance(el, player = null) {
  el.dataset.beard=String(look.beard);
  el.dataset.build=String(look.build);
  el.dataset.hairStyle=String(look.style);
+ el.dataset.club=String(look.club||player?.club||'');
  el.dataset.face=String(look.face);
  el.dataset.kitDetail=['stripe','plain','hoops','center','sash'][look.style];
  el.style.setProperty('--skin',SKIN_TONES[look.skin]);
