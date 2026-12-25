@@ -270,7 +270,7 @@ export class FootballMatch {
       if(p.id===this.ball.owner)return;
       const carrier=this.owner;
       let tx=p.homeX,ty=p.homeY;
-      if(p.index===0 && (!carrier || carrier.team!==p.team)){tx=p.homeX;ty=this.clamp(b.y,37,63);}
+      if(p.index===0){tx=p.homeX;ty=this.clamp(b.y,39,61);}
       else if(carrier){
         const isDefending=p.team!==carrier.team;
         if(isDefending){
