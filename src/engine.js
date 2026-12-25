@@ -258,6 +258,7 @@ export class FootballMatch {
       }
     }
 
+    this.resolvePlayerSpacing(dt);
     this.players.forEach(p=>{
       if(p.id===this.ball.owner)return;
       const carrier=this.owner;
@@ -287,6 +288,31 @@ export class FootballMatch {
         p.x=this.clamp(p.x+(p.vx||0)*dt,2,98);p.y=this.clamp(p.y+(p.vy||0)*dt,3,97);
       }else{p.vx=0;p.vy=0;}
     });
+  }
+
+  resolvePlayerSpacing(dt) {
+    const minDistance = 1.65;
+    for (let i = 0; i < this.players.length; i++) {
+      const a = this.players[i];
+      for (let j = i + 1; j < this.players.length; j++) {
+        const b = this.players[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < minDistance) {
+          const nx = distance > 0.001 ? dx / distance : (a.id < b.id ? 1 : -1);
+          const ny = distance > 0.001 ? dy / distance : 0;
+          const push = Math.min((minDistance - distance) * 0.22, 0.12) * Math.min(1, dt * 60);
+          if (a.id !== this.ball.owner) {
+            a.x = this.clamp(a.x - nx * push, 2, 98);
+            a.y = this.clamp(a.y - ny * push, 3, 97);
+          }
+          if (b.id !== this.ball.owner) {
+            b.x = this.clamp(b.x + nx * push, 2, 98);
+            b.y = this.clamp(b.y + ny * push, 3, 97);
+          }
+        }
+      }
+    }
   }
 
   goal(team) {
