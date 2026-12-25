@@ -1,6 +1,6 @@
 import { season2026_27, getStartingXI, validateSeasonDatabase } from './data/season-2026-27.js';
 import { season2025_26, getStartingXI2025_26, validateSeason2025_26 } from './data/season-2025-26.js';
-import { getStartingXI2016_17, validateSeason2016_17 } from './data/season-2016-17.js';
+import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from './data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from './data/leagues.js';
 import { createFootballerSprite, updateFootballerAnimation, triggerFootballerAction } from './animation.js';
 import { FootballMatch } from './engine.js';
