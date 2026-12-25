@@ -2,6 +2,51 @@
 const spriteMarkup = '<i class="sprite-shadow"></i><i class="sprite-leg leg-left"></i><i class="sprite-leg leg-right"></i><i class="sprite-boot boot-left"></i><i class="sprite-boot boot-right"></i><i class="sprite-body"></i><i class="sprite-arm arm-left"></i><i class="sprite-arm arm-right"></i><i class="sprite-neck"></i><i class="sprite-head"></i><i class="sprite-face"></i><i class="sprite-hair"></i><i class="sprite-kit-stripe"></i>';
 const ACTIONS = new Set(['kick', 'tackle', 'jump', 'pass', 'cross', 'dive', 'header', 'feint', 'fall']);
 const ACTIVE_ACTIONS = [...ACTIONS].map(name => 'action-' + name);
+/*
+ * PFC27 clip library: 120 match actions, 80 skill-move variants and
+ * 100 celebrations. Clips are deterministic procedural variants built from
+ * the same articulated pixel rig; each has its own timing, direction and
+ * intensity metadata and can be addressed by stable ID.
+ */
+const ACTION_BASES = ['run','sprint','jog','stop','turn','receive','trap','pass','through-pass','long-pass','cross','low-cross','shoot','volley','chip','header','jump','land','tackle','slide-tackle','block','intercept','clearance','shield','dribble','touch','weak-foot','keeper-set','keeper-dive','keeper-catch'];
+const FEINT_BASES = ['stepover','double-stepover','body-feint','shoulder-drop','scissors','reverse-scissors','roulette','drag-back','inside-cut','outside-cut','cruyff-turn','heel-to-heel','elastico','reverse-elastico','la-croqueta','rainbow','sombrero','nutmeg','fake-shot','fake-pass'];
+const CELEBRATION_BASES = ['arms-wide','knee-slide','fist-pump','point-to-sky','arms-crossed','corner-flag','team-huddle','jump-turn','calm-down','heart-hands','salute','run-to-crowd','backflip-pose','chest-tap','one-knee','both-knees','finger-to-lips','wrist-tap','muscle-flex','group-point'];
+const makeClip = (id, category, base, variant) => ({
+  id, category, base, variant,
+  duration: category === 'celebration' ? 850 + (variant % 5) * 110 : category === 'feint' ? 340 + (variant % 4) * 55 : 260 + (variant % 6) * 35,
+  direction: ['left','right','forward','back'][variant % 4],
+  intensity: 0.72 + (variant % 7) * 0.08,
+  phase: variant % 5
+});
+export const ANIMATION_LIBRARY = Object.freeze([
+  ...ACTION_BASES.flatMap((base, index) => Array.from({length:4}, (_,v) => makeClip('act-'+base+'-'+String(v+1).padStart(2,'0'),'action',base,index*4+v))),
+  ...FEINT_BASES.flatMap((base,index) => Array.from({length:4}, (_,v) => makeClip('skill-'+base+'-'+String(v+1).padStart(2,'0'),'feint',base,index*4+v))),
+  ...CELEBRATION_BASES.flatMap((base,index) => Array.from({length:5}, (_,v) => makeClip('celebrate-'+base+'-'+String(v+1).padStart(2,'0'),'celebration',base,index*5+v)))
+]);
+export const FEINT_CLIPS = Object.freeze(ANIMATION_LIBRARY.filter(clip => clip.category === 'feint'));
+export const CELEBRATION_CLIPS = Object.freeze(ANIMATION_LIBRARY.filter(clip => clip.category === 'celebration'));
+export const MATCH_ACTION_CLIPS = Object.freeze(ANIMATION_LIBRARY.filter(clip => clip.category === 'action'));
+export function getAnimationClip(id) { return ANIMATION_LIBRARY.find(clip => clip.id === id) || null; }
+export function playAnimationClip(el, id) {
+  const clip = getAnimationClip(id);
+  if (!el || !clip) return false;
+  el.classList.remove('is-running','is-sprinting','is-dribbling');
+  el.style.setProperty('--clip-duration', clip.duration + 'ms');
+  el.style.setProperty('--clip-intensity', String(clip.intensity));
+  el.style.setProperty('--clip-phase', String(clip.phase));
+  el.dataset.clip = clip.id;
+  el.dataset.clipDirection = clip.direction;
+  el.classList.remove('clip-playing');
+  void el.offsetWidth;
+  el.classList.add('clip-playing','clip-'+clip.category);
+  clearTimeout(el._pfcClipTimer);
+  el._pfcClipTimer = setTimeout(() => {
+    el.classList.remove('clip-playing','clip-'+clip.category);
+    delete el.dataset.clip;
+  }, clip.duration);
+  return true;
+}
+
 
 export function createFootballerSprite(team, index = 0) {
   const el = document.createElement('div');
