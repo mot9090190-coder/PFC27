@@ -30,7 +30,7 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
  }
  function crest(name,country){
   const src=clubLogoUrl(name,country);
-  return src?'<img class="club-crest-image" src="'+src+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'<span class="club-crest-missing" aria-hidden="true"></span>';
+  return src?'<img class="club-crest-image" src="'+src+'" alt="'+escapeHTML(name)+'" loading="lazy" decoding="async">':'<span class="club-crest-missing" aria-hidden="true"></span>';
  }
  function renderSide(side){
   const box=root.querySelector('[data-side="'+side+'"]'),picker=box.querySelector('[data-country-picker="'+side+'"]');
@@ -44,7 +44,7 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
    const active=picks[side]===item.name;
    return '<button type="button" class="club-team-card '+(active?'selected':'')+'" data-club="'+escapeHTML(item.name)+'"><span class="club-card-country">'+(FLAGS[item.country]||'🌍')+' '+escapeHTML(countryByCode[item.country]||item.country)+'</span>'+crest(item.name,item.country)+'<span class="club-card-name">'+escapeHTML(item.name)+'</span><span class="club-card-stars" aria-label="Сила команды '+strength(item.name)+' из 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<strength(item.name)?'lit':'')+'">★</i>').join('')+'</span><span class="club-card-league">'+escapeHTML(item.league)+'</span></button>';
   }).join(''):'<div class="team-empty">В этом сезоне нет клубов для выбранной страны.</div>';
-  box.querySelectorAll('.club-crest-image').forEach(img=>img.addEventListener('error',()=>{const fallback=document.createElement('span');fallback.className='club-crest-missing';fallback.setAttribute('aria-hidden','true');img.replaceWith(fallback);},{once:true}));
+  box.querySelectorAll('.club-crest-image').forEach(img=>img.addEventListener('error',()=>{if(!img.dataset.cdnFallback){img.dataset.cdnFallback='1';img.src=img.src.replace('https://raw.githubusercontent.com/','https://cdn.jsdelivr.net/gh/').replace('/main/','@main/');return;}const fallback=document.createElement('span');fallback.className='club-crest-missing';fallback.setAttribute('aria-hidden','true');img.replaceWith(fallback);},{once:true}));
   box.querySelectorAll('[data-club]').forEach(card=>card.onclick=()=>{
    picks[side]=card.dataset.club;state[side]=picks[side];renderSide(side);
    noticeEl.textContent=picks.home===picks.away?'Нужны две разные команды. Выбери другой клуб.':'Выбрано: '+picks.home+' — '+picks.away+'. Нажми «Далее», когда будешь готов.';
