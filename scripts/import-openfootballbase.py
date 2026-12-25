@@ -1,118 +1,133 @@
 #!/usr/bin/env python3
-"""Import real season squads from OpenFootballBase into PFC27's compact JS format.
+"""Build PFC27 historical squad data from the public ewenme/squads CSV archive.
 
-Source data is released as Parquet by OpenFootballBase-Data. Wikipedia-derived
-squad data is CC BY-SA 4.0; Wikidata is CC0. Keep this attribution in the game.
+Source: https://github.com/ewenme/squads
+The source documents Transfermarkt as its upstream source. Names, positions,
+birth dates and nationalities are imported; PFC27 does not invent shirt numbers.
 """
 from __future__ import annotations
-import io, json, re, tarfile, urllib.request
+import csv, io, json, re, urllib.request
+from collections import defaultdict
 from pathlib import Path
-import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/data/imported-rosters.js"
-REPO = "florentfougeres/OpenFootballBase-Data"
-SEASONS = ("2007-08", "2016-17", "2026-27")
-LEAGUE_CODES = {
-    "ENG-PL":"eng", "ESP-LL":"esp", "GER-BL":"ger", "ITA-SA":"ita",
-    "FRA-L1":"fra", "TUR-SL":"tur", "NED-ED":"ned", "RUS-PL":"rus",
-    "UKR-PL":"ukr", "BRA-SA":"bra", "USA-MLS":"mls",
+BASE = "https://raw.githubusercontent.com/ewenme/squads/master/data"
+FILES = {
+    "eng": "premier_league.csv",
+    "esp": "primera_division.csv",
+    "ger": "1_bundesliga.csv",
+    "ita": "serie_a.csv",
+    "fra": "ligue_1.csv",
+    "ned": "eredivisie.csv",
+    "rus": "premier_liga.csv",
+}
+SEASONS = {"2007/08": "2007", "2016/17": "2016"}
+POSITION_GROUPS = {
+    "goalkeeper": "GK", "centre-back": "DEF", "left-back": "DEF",
+    "right-back": "DEF", "sweeper": "DEF", "defender": "DEF",
+    "defensive midfield": "MID", "central midfield": "MID",
+    "attacking midfield": "MID", "left midfield": "MID",
+    "right midfield": "MID", "midfielder": "MID",
+    "centre-forward": "FWD", "second striker": "FWD",
+    "left winger": "FWD", "right winger": "FWD", "striker": "FWD",
+    "forward": "FWD",
 }
 ALIASES = {
-    "manchester city":"Manchester City", "manchester united":"Manchester United",
-    "real madrid":"Real Madrid", "atletico madrid":"Atlético de Madrid",
-    "athletic bilbao":"Athletic Club", "inter milan":"Inter", "ac milan":"AC Milan",
-    "bayern munich":"Bayern Munich", "paris saint germain":"Paris Saint-Germain",
-    "psv eindhoven":"PSV", "ajax amsterdam":"Ajax", "feyenoord rotterdam":"Feyenoord",
-    "zenit saint petersburg":"Zenit", "cska moscow":"CSKA Moscow",
-    "dynamo kyiv":"Dynamo Kyiv", "shakhtar donetsk":"Shakhtar Donetsk",
-    "los angeles fc":"Los Angeles FC", "inter miami cf":"Inter Miami",
-    "flamengo":"Flamengo", "palmeiras":"Palmeiras", "sao paulo":"São Paulo",
+    "manchester city": "Manchester City", "manchester united": "Manchester United",
+    "tottenham hotspur": "Tottenham Hotspur", "west ham united": "West Ham United",
+    "borussia mönchengladbach": "Borussia Mönchengladbach",
+    "bayer 04 leverkusen": "Bayer Leverkusen", "bayer leverkusen": "Bayer Leverkusen",
+    "fc bayern münchen": "Bayern Munich", "bayern munich": "Bayern Munich",
+    "inter milan": "Inter", "fc internazionale": "Inter",
+    "ac milan": "Milan", "as roma": "Roma", "ss lazio": "Lazio",
+    "paris saint-germain": "Paris Saint-Germain", "psg": "Paris Saint-Germain",
+    "zenit st. petersburg": "Zenit", "zenit saint petersburg": "Zenit",
+    "spartak moskau": "Spartak Moscow", "cska moskau": "CSKA Moscow",
+    "lokomotive moskau": "Lokomotiv Moscow",
+    "ajax amsterdam": "Ajax", "psv eindhoven": "PSV",
+    "feyenoord rotterdam": "Feyenoord", "az alkmaar": "AZ Alkmaar",
 }
-def norm(value):
-    value = value.lower().replace("&", "and")
-    value = re.sub(r"[^a-z0-9]+", " ", value).strip()
-    for suffix in (" football club", " fc", " cf", " afc", " sc", " f c"):
-        if value.endswith(suffix): value = value[:-len(suffix)].strip()
-    return value
+def norm(s):
+    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
 
-def group(position):
-    p = (position or "").lower()
-    if any(x in p for x in ("goalkeeper", "goal keeper", "keeper")) or p in ("gk","g"): return "GK"
-    if any(x in p for x in ("defend", "back")) or p in ("df","def"): return "DEF"
-    if any(x in p for x in ("forward", "striker", "winger", "attack")) or p in ("fw","st","f"): return "FWD"
-    if any(x in p for x in ("midfield", "midfielder")) or p in ("mf","mid"): return "MID"
+def group_for(position):
+    p = norm(position)
+    for label, group in POSITION_GROUPS.items():
+        if norm(label) == p:
+            return group
+    if "goal" in p: return "GK"
+    if "back" in p or "defen" in p: return "DEF"
+    if "mid" in p: return "MID"
+    if "wing" in p or "strik" in p or "forward" in p or "attack" in p: return "FWD"
     return None
 
+def download(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "PFC27-roster-import/1.0"})
+    with urllib.request.urlopen(req, timeout=90) as response:
+        return response.read().decode("utf-8-sig")
+
 def main():
-    # Use the public release asset URL directly. GitHub's Releases API returns
-    # 404 for this public data repository in some runner environments.
-    tag = "latest"
-    asset_url = f"https://github.com/{REPO}/releases/latest/download/openfootballbase-data.tar.gz"
-    req = urllib.request.Request(asset_url, headers={"User-Agent":"PFC27-roster-import"})
-    archive = urllib.request.urlopen(req, timeout=240).read()
-    release = {"tag_name": tag, "published_at": None}
-    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tf:
-        members = [m for m in tf.getmembers() if m.isfile() and (m.name.endswith(".parquet") or m.name.endswith("manifest.json"))]
-        temp = ROOT / ".roster-import-tmp"
-        temp.mkdir(exist_ok=True)
-        tf.extractall(temp, members=members, filter="data")
-    files = list((temp / "squad").glob("*.parquet"))
-    if not files: raise RuntimeError("No squad Parquet files found in release archive")
-    con = duckdb.connect()
-    rows = []
-    for season in SEASONS:
-        matches = [str(p) for p in files if p.name.startswith(season)]
-        if not matches: continue
-        query = "SELECT season, competition, club, player, shirt_number, position FROM read_parquet(?)"
-        rows.extend(con.execute(query, [matches]).fetchall())
-    con.close()
-    # Catalog names are read from the existing JS source so this importer never
-    # invents clubs. Matching is conservative; unmatched source clubs are skipped.
-    catalog_text = (ROOT / "src/data/leagues.js").read_text(encoding="utf-8")
-    club_blocks = re.findall(r"clubs:\[([^]]*)\]", catalog_text)
-    catalog_names = {name for block in club_blocks for name in re.findall(r"'([^']+)'", block)}
-    historical_block = catalog_text.split("export const historical2016_17Clubs", 1)[-1].split("};", 1)[0]
-    catalog_names.update(re.findall(r"'([^']+)'", historical_block))
-    catalog_by_norm = {norm(name): name for name in catalog_names}
-    out = {}
-    season_clubs = {}
-    for season, competition, club, player, number, position in rows:
-        league_id = LEAGUE_CODES.get(competition)
-        if not league_id: continue
-        canonical = ALIASES.get(norm(club), catalog_by_norm.get(norm(club), club))
-        role = group(position)
-        if not role or not player: continue
-        season_label = season.replace("-", "/")
-        season_clubs.setdefault(season_label, {}).setdefault(league_id, set()).add(canonical)
-        out.setdefault(season_label, {}).setdefault(canonical, []).append({
-            "name": player, "number": number if isinstance(number, int) else None, "group": role
-        })
-    # Deduplicate while preserving source order and discard suspiciously tiny squads.
-    for season, clubs in out.items():
-        for club, players in list(clubs.items()):
-            seen=set(); unique=[]
-            for p in players:
-                key=p["name"].casefold()
-                if key not in seen: seen.add(key); unique.append(p)
-            if len(unique) >= 14: clubs[club]=unique
-            else: del clubs[club]
-    for season, leagues in season_clubs.items():
-        for league, clubs in list(leagues.items()):
-            leagues[league] = {club for club in clubs if len(out.get(season, {}).get(club, [])) >= 14}
-            if not leagues[league]: del leagues[league]
-    payload = json.dumps(out, ensure_ascii=False, separators=(",",":"))
-    clubs_payload = json.dumps({season:{league:sorted(clubs) for league,clubs in leagues.items()} for season,leagues in season_clubs.items()}, ensure_ascii=False, separators=(",",":"))
+    rosters = defaultdict(lambda: defaultdict(list))
+    season_clubs = defaultdict(lambda: defaultdict(set))
+    total_rows = 0
+    for season, year in SEASONS.items():
+        for league_id, filename in FILES.items():
+            url = f"{BASE}/{year}/{filename}"
+            try:
+                raw = download(url)
+            except Exception as exc:
+                print(f"SKIP {season} {league_id}: {exc}")
+                continue
+            reader = csv.DictReader(io.StringIO(raw))
+            added = 0
+            for row in reader:
+                club = (row.get("club_name") or "").strip()
+                name = (row.get("player_name") or "").strip()
+                group = group_for(row.get("position") or "")
+                if not club or not name or not group:
+                    continue
+                canonical = ALIASES.get(norm(club), club)
+                player = {
+                    "name": name, "number": None, "group": group,
+                    "position": (row.get("position") or "").strip(),
+                    "nationality": (row.get("nationality") or "").strip(),
+                    "dateOfBirth": (row.get("date_of_birth") or "").strip(),
+                }
+                bucket = rosters[season][canonical]
+                if not any(p["name"] == name for p in bucket):
+                    bucket.append(player)
+                    added += 1
+                    season_clubs[season][league_id].add(canonical)
+            total_rows += added
+            print(f"{season} {league_id}: {added} player rows")
+    # Keep clubs only when a usable squad of at least 12 distinct players exists.
+    for season in list(season_clubs):
+        for league_id in list(season_clubs[season]):
+            valid = {club for club in season_clubs[season][league_id]
+                     if len(rosters[season][club]) >= 12}
+            season_clubs[season][league_id] = valid
+            for club in list(rosters[season]):
+                if club not in valid and not any(club in clubs for clubs in season_clubs[season].values()):
+                    rosters[season].pop(club, None)
+            if not valid:
+                season_clubs[season].pop(league_id, None)
+    clean_rosters = {season: {club: players for club, players in clubs.items()}
+                     for season, clubs in rosters.items()}
+    clean_clubs = {season: {league: sorted(clubs) for league, clubs in leagues.items()}
+                   for season, leagues in season_clubs.items()}
     OUT.write_text(
         "// Generated by scripts/import-openfootballbase.py. Do not edit by hand.\n"
-        "// Attribution: OpenFootballBase-Data; squad rows sourced from Wikipedia (CC BY-SA 4.0), Wikidata (CC0).\n"
-        f"export const importedRosters = {payload};\n"
-        f"export const importedSeasonClubs = {clubs_payload};\n"
-        f"export const importedRosterMeta = {{ generatedAt: {json.dumps(release.get('published_at'))}, source: 'OpenFootballBase-Data {release.get('tag_name','latest')}' }};\n",
+        "// Source: ewenme/squads (Transfermarkt-derived historical squad data).\n"
+        f"export const importedRosters = {json.dumps(clean_rosters, ensure_ascii=False, separators=(',', ':'))};\n"
+        f"export const importedSeasonClubs = {json.dumps(clean_clubs, ensure_ascii=False, separators=(',', ':'))};\n"
+        "export const importedRosterMeta = { generatedAt: new Date().toISOString(), source: 'ewenme/squads', seasons: ['2007/08','2016/17'] };\n",
         encoding="utf-8"
     )
-    print("Imported", sum(len(v) for v in out.values()), "club-season squads across", len(out), "seasons")
-    print("Source release:", release.get("tag_name"))
-
+    club_count = sum(len(v) for leagues in clean_clubs.values() for v in leagues.values())
+    player_count = sum(len(players) for clubs in clean_rosters.values() for players in clubs.values())
+    if club_count < 50 or player_count < 1000:
+        raise RuntimeError(f"Import looks incomplete: {club_count} clubs, {player_count} players")
+    print(f"IMPORTED {club_count} club-season entries and {player_count} player-season entries")
 if __name__ == "__main__":
     main()
