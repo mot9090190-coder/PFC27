@@ -244,3 +244,21 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .footballer[data-direction="north"],.footballer[data-direction="south"]{transform:translate(-50%,-58%)}
 .footballer.action-tackle{animation:player-tackle .38s ease-out}
 @keyframes player-tackle{0%{transform:translate(-50%,-58%)}45%{transform:translate(-50%,-30%) rotate(55deg)}100%{transform:translate(-50%,-58%)}}
+
+
+/* Matchday stadium identity for the main menu */
+.stadium-art{position:relative;height:150px;max-width:900px;margin:0 0 26px;overflow:hidden;border:1px solid #ffffff18;background:linear-gradient(180deg,#161b1d,#0e1714 60%,#101713);display:flex;align-items:center;justify-content:center}
+.stadium-art:before,.stadium-art:after{content:"";position:absolute;left:0;right:0;height:24px;background:repeating-linear-gradient(90deg,#e8f1d0 0 4px,transparent 4px 18px);opacity:.08;filter:blur(8px)}
+.stadium-art:before{top:8px}.stadium-art:after{bottom:8px}
+.stadium-lights{position:absolute;inset:0;background:radial-gradient(ellipse at 15% 5%,#e9f4d544,transparent 28%),radial-gradient(ellipse at 85% 5%,#e9f4d544,transparent 28%)}
+.stadium-pitch{position:relative;width:72%;height:100px;border:1px solid #b9d1b244;background:repeating-linear-gradient(90deg,#234a35 0 12.5%,#1c402e 12.5% 25%);box-shadow:0 0 28px #5a9d6340}
+.stadium-pitch:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #d5e6d355}
+.pitch-half{position:absolute;left:50%;top:50%;width:32px;height:32px;transform:translate(-50%,-50%);border:1px solid #d5e6d355;border-radius:50%}
+.pitch-circle{position:absolute;left:50%;top:50%;width:4px;height:4px;background:#e6eedb;transform:translate(-50%,-50%);border-radius:50%}
+.pitch-box{position:absolute;top:22%;height:56%;width:10%;border:1px solid #d5e6d355}
+.pitch-box-left{left:0;border-left:0}.pitch-box-right{right:0;border-right:0}
+.pitch-player{position:absolute;width:7px;height:7px;border:1px solid #fff;border-radius:50%;background:#d8f36a;box-shadow:0 0 8px #d8f36a}
+.player-a{left:31%;top:35%}.player-b{left:57%;top:61%;background:#e34d43;box-shadow:0 0 8px #e34d43}.player-c{left:72%;top:26%;background:#e34d43;box-shadow:0 0 8px #e34d43}
+.pitch-ball{position:absolute;left:46%;top:46%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 9px #fff}
+.stadium-caption{position:absolute;right:12px;bottom:8px;color:#aab6a7;font:800 9px 'Barlow Condensed',sans-serif;letter-spacing:2px}
+@media(max-width:650px){.stadium-art{height:116px;margin-bottom:18px}.stadium-pitch{height:76px;width:78%}.stadium-caption{font-size:8px}}
