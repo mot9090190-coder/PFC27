@@ -47,11 +47,11 @@ def group(position):
 def main():
     # Use the public release asset URL directly. GitHub's Releases API returns
     # 404 for this public data repository in some runner environments.
-    tag = "data-1.54.0"
-    asset_url = f"https://github.com/{REPO}/releases/download/{tag}/openfootballbase-data.tar.gz"
+    tag = "latest"
+    asset_url = f"https://github.com/{REPO}/releases/latest/download/openfootballbase-data.tar.gz"
     req = urllib.request.Request(asset_url, headers={"User-Agent":"PFC27-roster-import"})
     archive = urllib.request.urlopen(req, timeout=240).read()
-    release = {"tag_name": tag, "published_at": "2026-12-17"}
+    release = {"tag_name": tag, "published_at": None}
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tf:
         members = [m for m in tf.getmembers() if m.isfile() and (m.name.endswith(".parquet") or m.name.endswith("manifest.json"))]
         temp = ROOT / ".roster-import-tmp"
