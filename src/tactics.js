@@ -30,7 +30,7 @@ export function renderTactics({state,players,onStart,onBack}){
  state.playerRoles=state.playerRoles||{};
  const assigned=state.assignments[key]||{},roles=state.playerRoles[key]||{};
  let selected=-1,swapMode=false;
- const roleFor=p=>roles[p.name]||{role:ROLE_OPTIONS[p.position]||['Универсал'],focus:'Сбалансированно'};
+ const roleFor=p=>roles[p.name]||{role:(ROLE_OPTIONS[p.position]||['Универсал'])[0],focus:'Сбалансированно'};
  root.classList.remove('in-match');
  root.innerHTML=`<section class="tactics-screen">
  <header class="tactics-head"><button type="button" class="tactics-back" id="tactics-back">← КОМАНДЫ</button><div><small>PFC27 / TEAM MANAGEMENT</small><h2>СОСТАВ И ТАКТИКА</h2></div><button type="button" class="tactics-start" id="tactics-start">СОХРАНИТЬ И ИГРАТЬ →</button></header>
