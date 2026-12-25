@@ -999,3 +999,39 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @media(orientation:landscape) and (max-height:560px){
  .tactics-screen{padding:6px;gap:5px}.tactics-head{min-height:34px}.tactics-head h2{font-size:19px}.tactics-main{grid-template-columns:minmax(0,1fr) 225px;gap:6px}.tactics-board-wrap,.tactics-roles{padding:6px;gap:5px}.tactics-pitch{min-height:190px}.tactic-player-card{width:57px;min-height:78px;padding:3px}.tactic-card-portrait{width:31px;height:34px;margin-top:5px}.tactic-card-portrait .footballer{transform:translate(-50%,-58%) scale(.65)!important}.tactic-player-card b{font-size:7px}.tactic-player-card em{font-size:6px}.tactics-team-settings{padding:5px;gap:5px}.tactics-team-settings select{padding:4px}}
 @media(orientation:portrait){.tactics-screen{overflow:auto}.tactics-main{grid-template-columns:1fr}.tactics-pitch{min-height:430px}.tactic-player-card{width:70px;min-height:94px}.tactics-team-settings{grid-template-columns:1fr 1fr}.tactics-team-settings label:last-child{grid-column:1/-1}}
+
+
+/* Reliable tap targets and team picker header */
+.team-select-screen{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto;align-items:stretch;z-index:90;touch-action:pan-x pan-y}
+.team-select-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;color:#f5f5ee}
+.team-select-head>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.team-select-head small{font:800 9px Arial;letter-spacing:1.5px;color:#9fb09f}
+.team-select-head b{font:900 clamp(17px,2.4vw,26px) 'Barlow Condensed',Arial;letter-spacing:1px}
+.team-select-back,.team-select-start{min-height:42px;padding:9px 15px;border:1px solid #657666;border-radius:6px;background:#17251b;color:#fff;font:900 11px Arial;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+.team-select-start{background:#d8f36a;color:#172016;border-color:#d8f36a}
+.team-side-label{font:900 10px Arial;letter-spacing:1.3px;color:#d8f36a}
+.team-select-notice{grid-column:1/-1;margin:0;text-align:center;color:#c3d0c4;font:700 10px Arial;min-height:14px}
+.team-select-screen button,.team-select-screen select,.tactics-screen button,.tactics-screen select{pointer-events:auto;touch-action:manipulation}
+.club-team-card{position:relative;z-index:2;user-select:none;-webkit-user-select:none}
+.club-carousel{touch-action:pan-x;overscroll-behavior:contain}
+.team-empty{display:grid;place-items:center;min-width:100%;color:#aebdaf;font-size:12px}
+@media(orientation:landscape) and (max-height:520px){
+ .team-select-screen{padding:6px;gap:5px}.team-select-head{min-height:34px}.team-select-back,.team-select-start{min-height:32px;padding:5px 10px;font-size:9px}.team-select-side{gap:5px;padding:7px}.team-side-label{font-size:8px}.country-filter{min-height:30px}.club-team-card{min-height:115px;flex-basis:clamp(104px,14vw,150px);gap:3px;padding:5px}.club-card-country{font-size:9px}.club-card-name{font-size:11px}.club-card-league{font-size:8px;padding-top:3px}.club-crest-image,.club-crest-missing{width:40px;height:40px}.team-select-notice{font-size:8px}}
+@media(max-width:650px){.team-select-screen{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto}.team-select-head b{font-size:16px}.team-select-head small{font-size:7px}.team-select-back,.team-select-start{padding:7px 9px;font-size:9px}.team-select-side{padding:7px}.club-team-card{flex-basis:clamp(112px,28vw,150px)}}
+
+/* Trailer corrections: equal player scale, full-frame pitch and a moving ball in every scene */
+.cinema-stadium{inset:0!important;min-height:100%;background:linear-gradient(#0a1424 0 25%,#253449 25% 43%,#17472d 43% 100%)}
+.cinema-field{left:-5%;right:-5%;top:39%;bottom:-22%;height:auto;transform:perspective(900px) rotateX(7deg);background:repeating-linear-gradient(90deg,#23613a 0 10%,#2b7044 10% 20%)}
+.cinema-player.footballer{width:40px!important;height:72px!important;transform:translate(-50%,-50%) scale(2.05)!important;transform-origin:center bottom!important}
+.cinema-attacker{left:36%;top:66%}
+.cinema-defender{left:64%;top:66%;transform:translate(-50%,-50%) scale(2.05)!important}
+.cinema-defender.defender-dribble{animation:cinema-defend 2.7s ease-in-out infinite}
+.cinema-defender.defender-feint{animation:cinema-feint-defender 1.6s ease-in-out infinite}
+.cinema-defender.defender-save{left:79%;top:63%;animation:cinema-dive 1s ease-in-out infinite alternate}
+.cinema-ball{width:20px;height:20px;background:radial-gradient(circle at 35% 28%,#fff 0 25%,#dce2e5 26% 48%,#1d252b 49% 54%,#f8f8f3 55%);border:1px solid #111;box-shadow:0 3px 7px #0009,0 0 10px #fff7}
+.cinema-ball:before{content:"";position:absolute;inset:4px;border:1px solid #252b30;border-radius:50%;transform:rotate(25deg)}
+.cinema-ball.ball-roll-away{animation:cinema-ball-roll 1.8s ease-in-out infinite}
+@keyframes cinema-feint-defender{0%,100%{left:64%;transform:translate(-50%,-50%) scale(2.05)}55%{left:70%;transform:translate(-50%,-50%) scale(2.05) rotate(35deg)}}
+@keyframes cinema-dive{to{left:57%;transform:translate(-50%,-50%) scale(2.05) rotate(70deg)}}
+@keyframes cinema-ball-roll{0%{left:58%;top:70%;transform:translate(-50%,-50%) rotate(0) scale(1)}100%{left:86%;top:76%;transform:translate(-50%,-50%) rotate(620deg) scale(.65)}}
+@media(max-width:600px){.cinema-player.footballer{width:40px!important;height:72px!important;transform:translate(-50%,-50%) scale(1.8)!important}.cinema-defender{transform:translate(-50%,-50%) scale(1.8)!important}}
