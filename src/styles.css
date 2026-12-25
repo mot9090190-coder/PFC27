@@ -298,3 +298,23 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
  .dpad{display:none}
  .system-buttons{flex-direction:row}
 }
+\n
+/* Direction-aware player art: front, back and both profiles are drawn differently. */
+.footballer .sprite-face{display:none;position:absolute;z-index:7;left:6px;top:4px;width:6px;height:3px}
+.footballer[data-direction="south"] .sprite-face{display:block;background:radial-gradient(circle at 1px 1px,#191817 0 1px,transparent 1.2px),radial-gradient(circle at 5px 1px,#191817 0 1px,transparent 1.2px)}
+.footballer[data-direction="south"] .sprite-head{border-radius:2px 2px 3px 3px}
+.footballer[data-direction="north"] .sprite-face{display:none}
+.footballer[data-direction="north"] .sprite-head{background:linear-gradient(180deg,var(--hair) 0 42%,var(--skin) 43%);border-color:#211c19}
+.footballer[data-direction="north"] .sprite-hair{height:6px;box-shadow:0 2px var(--hair),0 4px var(--hair)}
+.footballer[data-direction="east"] .sprite-face,.footballer[data-direction="west"] .sprite-face{display:block;left:10px;top:4px;width:2px;height:3px;background:#171717}
+.footballer[data-direction="west"] .sprite-face{left:5px}
+.footballer[data-direction="east"] .sprite-head,.footballer[data-direction="west"] .sprite-head{width:7px;height:8px;border-radius:3px}
+.footballer[data-direction="east"] .sprite-hair,.footballer[data-direction="west"] .sprite-hair{width:8px;height:4px}
+.footballer .sprite-kit-stripe{position:absolute;z-index:4;left:8px;top:9px;width:2px;height:8px;background:#ffffff70;pointer-events:none}
+.footballer.team-away .sprite-kit-stripe{background:#22222255}
+.footballer[data-direction="north"] .sprite-kit-stripe{opacity:.7}
+.footballer[data-direction="east"] .sprite-body,.footballer[data-direction="west"] .sprite-body{width:10px;left:4px}
+.footballer[data-direction="east"] .sprite-kit-stripe,.footballer[data-direction="west"] .sprite-kit-stripe{left:8px;height:7px}
+.footballer[data-direction="west"]{transform:translate(-50%,-58%) scaleX(-1)}
+.footballer[data-direction="east"]{transform:translate(-50%,-58%)}
+.footballer[data-direction="north"],.footballer[data-direction="south"]{transform:translate(-50%,-58%)}
