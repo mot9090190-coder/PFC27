@@ -97,6 +97,10 @@ def main():
                 if key not in seen: seen.add(key); unique.append(p)
             if len(unique) >= 14: clubs[club]=unique
             else: del clubs[club]
+    for season, leagues in season_clubs.items():
+        for league, clubs in list(leagues.items()):
+            leagues[league] = {club for club in clubs if len(out.get(season, {}).get(club, [])) >= 14}
+            if not leagues[league]: del leagues[league]
     payload = json.dumps(out, ensure_ascii=False, separators=(",",":"))
     clubs_payload = json.dumps({season:{league:sorted(clubs) for league,clubs in leagues.items()} for season,leagues in season_clubs.items()}, ensure_ascii=False, separators=(",",":"))
     OUT.write_text(
