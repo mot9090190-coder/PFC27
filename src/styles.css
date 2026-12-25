@@ -894,3 +894,13 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @keyframes png-player-sprint{from{translate:0 0}to{translate:0 -3px}}
 @keyframes png-player-kick{0%{rotate:0deg}45%{rotate:-18deg}100%{rotate:0deg}}
 @media(max-width:600px){.footballer{width:24px;height:48px;transform:translate(-50%,-58%)}.footballer.dir-east{transform:translate(-50%,-58%) scaleX(-1)}}
+
+
+/* Four-view voxel PNG footballer artwork generated from player identity data. */
+.footballer{
+ width:40px!important;height:72px!important;
+ background-repeat:no-repeat!important;background-size:160px 72px!important;
+ image-rendering:pixelated;overflow:visible;
+ filter:drop-shadow(0 2px 1px #07100899);
+}
+@media(max-width:600px){.footballer{width:34px!important;height:62px!important;background-size:136px 62px!important}}
