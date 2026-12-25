@@ -8,6 +8,12 @@ export function createFootballerSprite(team, index = 0) {
   el.className = 'footballer ' + (team ? 'team-away' : 'team-home') + ' is-idle';
   el.innerHTML = spriteMarkup;
   el.dataset.playerIndex = String(index);
+  const skinTones = ['#efc49b','#c98f6b','#a96f50','#e0ad82','#8f5d43','#d69b76'];
+  const hairTones = ['#201a18','#35251e','#6b482c','#17191d','#a47b45','#4a3025'];
+  const look = (index + (team ? 3 : 0)) % skinTones.length;
+  el.dataset.look = String(look);
+  el.style.setProperty('--skin', skinTones[look]);
+  el.style.setProperty('--hair', hairTones[(look + index % 3) % hairTones.length]);
   el.dataset.direction = team ? 'south' : 'north';
   return el;
 }
