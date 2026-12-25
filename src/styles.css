@@ -521,3 +521,52 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .footballer[data-kit-detail="center"] .sprite-body{background-image:linear-gradient(90deg,transparent 42%,#fff8 42% 58%,transparent 58%)}
 .footballer[data-kit-detail="sash"] .sprite-body{background-image:linear-gradient(135deg,transparent 38%,#fff8 39% 55%,transparent 56%)}
 .footballer[data-kit-detail="stripe"] .sprite-body{background-image:linear-gradient(90deg,transparent 42%,#fff8 42% 58%,transparent 58%)}
+
+
+/* PFC27 launch cinematic trailer */
+.pfc-trailer{position:fixed;z-index:9999;inset:0;background:#07090d;color:#fff;overflow:hidden;font-family:Manrope,Arial,sans-serif;animation:trailer-in .45s ease-out}
+.pfc-trailer.trailer-out{opacity:0;transition:opacity .45s}
+.trailer-stage{position:absolute;inset:0}
+.trailer-stadium{position:absolute;inset:0 0 34%;overflow:hidden;background:radial-gradient(ellipse at 50% 10%,#e8e9ff55,transparent 22%),linear-gradient(#101d32 0%,#253044 55%,#183d2c 56%,#1c5535 100%)}
+.trailer-roof{position:absolute;inset:0 0 auto;height:32%;background:linear-gradient(180deg,#080a11 0 40%,#283246 41% 44%,transparent 45%);clip-path:polygon(0 0,100% 0,100% 35%,50% 100%,0 35%)}
+.trailer-crowd{position:absolute;top:24%;left:0;right:0;height:35%;background:repeating-linear-gradient(90deg,#e9e6d7 0 2px,#d3483f 2px 4px,#244e8c 4px 6px,#101a2a 6px 8px);opacity:.48;filter:blur(1px);animation:crowd-wave .25s steps(2) infinite}
+.trailer-lights{position:absolute;top:15%;left:8%;right:8%;height:5px;background:#fff;box-shadow:0 0 20px 8px #dbe8ff99,0 0 55px 20px #8db5ff44}
+.trailer-pitch{position:absolute;left:0;right:0;bottom:-8%;height:44%;background:repeating-linear-gradient(90deg,#23623b 0 12%,#2b7044 12% 24%);transform:perspective(420px) rotateX(18deg);border-top:2px solid #e4eddb88}
+.trailer-line{position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #e8f2df88}
+.trailer-circle{position:absolute;left:50%;top:45%;width:18%;aspect-ratio:1;border:2px solid #e8f2df88;border-radius:50%;transform:translate(-50%,-50%)}
+.trailer-box{position:absolute;left:35%;right:35%;top:0;height:36%;border:2px solid #e8f2df88}
+.trailer-ball{position:absolute;left:50%;top:43%;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #151515;box-shadow:0 0 12px #fff;transform:translate(-50%,-50%)}
+.trailer-ball.ball-flight{animation:trailer-ball-flight 1.5s cubic-bezier(.2,.8,.2,1) infinite}
+.trailer-player{position:absolute!important;left:36%;top:56%;width:40px!important;height:66px!important;transform:translate(-50%,-50%) scale(2.1)!important;transform-origin:center!important;z-index:5}
+.trailer-opponent{left:66%;top:55%;transform:translate(-50%,-50%) scale(1.8)!important;filter:saturate(.7)}
+.trailer-star.overhead{animation:trailer-bicycle 1.6s ease-in-out infinite}
+.trailer-star.dribble{animation:trailer-dribble 2s ease-in-out infinite}
+.trailer-star.feint{animation:trailer-feint 1.7s ease-in-out infinite}
+.trailer-star.freekick{animation:trailer-kick 1.5s ease-in-out infinite}
+.trailer-opponent.opp-save{left:80%;animation:trailer-dive .9s ease-in-out infinite alternate}
+.trailer-star.volley{animation:trailer-volley 1.4s ease-in-out infinite}
+.trailer-star.celebrate{animation:trailer-celebrate 1.1s ease-in-out infinite}
+.trailer-caption{position:absolute;left:8%;right:8%;bottom:15%;text-align:center;z-index:8;text-shadow:0 3px 15px #000}
+.trailer-caption small{font-size:clamp(9px,1.4vw,13px);font-weight:900;letter-spacing:3px;color:#d8f36a}
+.trailer-caption h2{font:900 clamp(32px,7vw,82px)/.9 'Barlow Condensed',Impact,sans-serif;margin:13px 0;text-transform:uppercase}
+.trailer-caption p{max-width:650px;margin:0 auto;color:#d6d9e0;font-size:clamp(11px,1.7vw,16px);line-height:1.5}
+.trailer-brand{position:absolute;top:7%;left:7%;z-index:8;display:flex;flex-direction:column}
+.trailer-brand b{font:900 38px 'Barlow Condensed',sans-serif;letter-spacing:2px}
+.trailer-brand b span{color:#e04438}
+.trailer-brand small{font-size:8px;letter-spacing:2px;color:#b9c0ca}
+.trailer-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff22;z-index:12}
+.trailer-progress i{display:block;width:0;height:100%;background:#d8f36a;transition:width .3s}
+.trailer-controls{position:absolute;right:20px;top:18px;z-index:15;display:flex;gap:8px}
+.trailer-controls button{background:#080b10c9;border:1px solid #ffffff55;padding:10px 12px;color:white;font-size:9px;font-weight:800;letter-spacing:1px;cursor:pointer}
+.trailer-counter{position:absolute;right:22px;bottom:24px;z-index:10;font:700 13px 'Barlow Condensed';letter-spacing:2px;color:#d8f36a}
+@keyframes trailer-in{from{opacity:0}to{opacity:1}}
+@keyframes crowd-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@keyframes trailer-ball-flight{0%{left:50%;top:44%;transform:translate(-50%,-50%) scale(1)}55%{left:73%;top:16%;transform:translate(-50%,-50%) scale(.75)}100%{left:88%;top:42%;transform:translate(-50%,-50%) scale(.5)}}
+@keyframes trailer-bicycle{0%,100%{transform:translate(-50%,-50%) scale(2.1) rotate(0)}35%{transform:translate(-50%,-35%) scale(2.1) rotate(-65deg)}65%{transform:translate(-50%,-48%) scale(2.1) rotate(35deg)}}
+@keyframes trailer-dribble{0%,100%{left:36%}30%{left:48%}55%{left:57%}80%{left:69%}}
+@keyframes trailer-feint{0%,100%{left:36%}35%{left:55%;transform:translate(-50%,-50%) scale(2.1) rotate(28deg)}65%{left:43%;transform:translate(-50%,-50%) scale(2.1) rotate(-20deg)}}
+@keyframes trailer-kick{0%,100%{transform:translate(-50%,-50%) scale(2.1)}40%{transform:translate(-50%,-50%) scale(2.1) rotate(-28deg)}}
+@keyframes trailer-dive{to{transform:translate(-50%,-50%) scale(1.8) rotate(75deg);left:56%}}
+@keyframes trailer-volley{0%,100%{transform:translate(-50%,-50%) scale(2.1)}40%{transform:translate(-50%,-30%) scale(2.1) rotate(-32deg)}}
+@keyframes trailer-celebrate{0%,100%{transform:translate(-50%,-50%) scale(2.1)}50%{transform:translate(-50%,-62%) scale(2.1) rotate(8deg)}}
+@media(max-width:600px){.trailer-stadium{inset:0 0 38%}.trailer-player{left:31%;top:55%;transform:translate(-50%,-50%) scale(1.55)!important}.trailer-opponent{left:70%;transform:translate(-50%,-50%) scale(1.4)!important}.trailer-caption{bottom:12%;left:5%;right:5%}.trailer-controls{top:10px;right:8px;gap:4px}.trailer-controls button{padding:8px;font-size:8px}.trailer-brand{top:8%;left:6%}.trailer-brand b{font-size:30px}}
