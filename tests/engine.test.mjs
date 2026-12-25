@@ -58,3 +58,16 @@ test('pending event queue remains independent from the visible event history', (
   assert.equal(match.events.length, 40);
   assert.ok(match.pendingEvents.length >= 50);
 });
+
+test('AI match simulation keeps every player and ball coordinate finite', () => {
+  const match = new FootballMatch({ difficulty: 2 });
+  for (let i = 0; i < 160; i++) match.step(0.05);
+  for (const player of match.players) {
+    assert.ok(Number.isFinite(player.x));
+    assert.ok(Number.isFinite(player.y));
+    assert.ok(player.x >= 2 && player.x <= 98);
+    assert.ok(player.y >= 3 && player.y <= 97);
+  }
+  assert.ok(Number.isFinite(match.ball.x));
+  assert.ok(Number.isFinite(match.ball.y));
+});
