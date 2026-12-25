@@ -541,28 +541,34 @@ def main():
                         self.parts.append(data)
                 parser = TextParser(); parser.feed(html)
                 page_text = " ".join(" ".join(parser.parts).split())
+                headings = []
                 for label, group in group_labels:
-                    match = re.search(label + r"\s*:\s*(.*?)(?=(?:Вратари|Защитники|Полузащитники|Нападающие)\s*:|$)", page_text, re.I)
-                    if not match: continue
-                    section = match.group(1)
-                    # Each player entry starts with a shirt number. Split on
-                    # that marker first; this handles multiple names in one HTML text node.
-                    chunks = re.split(r"(?=№\s*\d+\s*[-–])", section)
-                    for chunk in chunks:
-                        entry = re.match(r"№\s*(\d+)?\s*[-–]\s*([^,(;]+)", chunk)
-                        if not entry: continue
-                        name = " ".join(entry.group(2).split()).strip(" ,.;")
-                        if len(name) < 3: continue
-                        number = as_int(entry.group(1))
-                        player = {
-                            "name": name.title(), "number": number, "group": group,
-                            "position": label, "nationality": "", "dateOfBirth": "",
-                        }
-                        bucket = rosters["2026/27"][club]
-                        if not any(norm(p["name"]) == norm(player["name"]) for p in bucket):
-                            bucket.append(player)
-                            season_clubs["2026/27"]["kaz"].add(club)
-                            added_kaz += 1
+                    headings.extend((match.start(), group) for match in re.finditer(label + r"\\s*:", page_text, re.I))
+                headings.sort(key=lambda item: item[0])
+                roster_entries = re.finditer(r"№\\s*(\\d+)\\s*[-–]\\s*([^,(;]+)", page_text)
+                for entry in roster_entries:
+                    prior = [item for item in headings if item[0] < entry.start()]
+                    if not prior:
+                        continue
+                    heading_at, group = prior[-1]
+                    # Exclude players explicitly listed as having left during the season.
+                    left_marker = page_text.rfind("Ушли по ходу сезона", heading_at, entry.start())
+                    joined_marker = page_text.rfind("пришли в ходе сезона", heading_at, entry.start())
+                    if left_marker > joined_marker:
+                        continue
+                    name = " ".join(entry.group(2).split()).strip(" ,.;")
+                    if len(name) < 3:
+                        continue
+                    number = as_int(entry.group(1))
+                    player = {
+                        "name": name.title(), "number": number, "group": group,
+                        "position": group, "nationality": "", "dateOfBirth": "",
+                    }
+                    bucket = rosters["2026/27"][club]
+                    if not any(norm(p["name"]) == norm(player["name"]) for p in bucket):
+                        bucket.append(player)
+                        season_clubs["2026/27"]["kaz"].add(club)
+                        added_kaz += 1
             except Exception as exc:
                 print(f"KAZ squad page skipped {page_url}: {exc}")
         print(f"2026/27 kaz: {len(season_clubs['2026/27']['kaz'])} clubs, {added_kaz} players")
