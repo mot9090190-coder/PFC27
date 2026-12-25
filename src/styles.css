@@ -806,3 +806,50 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .footballer.is-running .model-arm.arm-left,.footballer.is-running .model-arm.arm-right{animation:armStride .34s infinite alternate}
 @keyframes modelStride{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
 @keyframes armStride{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
+
+
+/* Pixel-voxel depth pass: chunky shaded planes, matching the four-view reference sheets. */
+.footballer{width:34px;height:54px;transform:translate(-50%,-67%);transform-style:preserve-3d}
+.model-3d{inset:0;transform-style:preserve-3d;perspective:220px;filter:drop-shadow(1px 2px 1px #0009)}
+.model-torso{left:7px;top:13px;width:20px;height:18px;clip-path:polygon(15% 0,85% 0,100% 13%,94% 100%,6% 100%,0 13%);transform:translateZ(1px) scaleX(var(--shoulder-scale,1));}
+.model-torso:before{content:'';position:absolute;left:1px;top:0;width:4px;height:100%;background:#fff2;clip-path:polygon(0 0,100% 0,100% 100%,0 95%)}
+.model-torso:after{content:'';position:absolute;right:0;top:0;width:4px;height:100%;background:#0003}
+.model-leg{top:29px;height:17px;width:8px;transform-style:preserve-3d}
+.model-leg:after{content:'';position:absolute;right:-2px;top:1px;width:3px;height:100%;background:#0003;transform:skewY(-10deg)}
+.model-leg.leg-left{left:9px}.model-leg.leg-right{right:9px}
+.model-shorts{left:8px;top:27px;width:18px;height:8px}
+.model-neck{left:14px;top:10px}
+.model-head{left:10px;top:1px;width:14px;height:14px;box-shadow:inset -2px 0 #0003,inset 1px 0 #ffffff22,0 0 0 1px #211b18}
+.model-head:after{content:'';position:absolute;right:-2px;top:3px;width:3px;height:8px;background:#0002;transform:skewY(-12deg)}
+.model-hair{left:9px;top:-2px;width:16px;height:7px;box-shadow:inset 0 2px #ffffff33,2px 1px 0 #0004,-1px 1px 0 #0003}
+.model-3d[data-hair="2"] .model-hair{height:9px;top:-3px;box-shadow:inset 0 2px #ffffff33,2px 2px 0 var(--hair-color),-2px 2px 0 var(--hair-color),0 -2px 0 var(--hair-color)}
+.model-3d[data-hair="4"] .model-hair{height:10px;top:-4px;left:8px;width:18px}
+.model-3d[data-hair="5"] .model-hair{height:11px;top:-4px;left:7px;width:20px;border-radius:45% 45% 18% 18%}
+.model-3d[data-hair="6"] .model-hair{height:8px;top:-2px;box-shadow:inset 0 2px #ffffff33,1px 2px 0 var(--hair-color),-1px 2px 0 var(--hair-color)}
+.model-3d[data-hair="7"] .model-hair{height:8px;top:-2px;left:8px;width:18px;border-radius:50% 50% 25% 25%}
+.model-3d[data-body="0"] .model-torso{transform:scaleX(.88)}
+.model-3d[data-body="1"] .model-torso{transform:scaleX(.96)}
+.model-3d[data-body="2"] .model-torso{transform:scaleX(1.05)}
+.model-3d[data-body="3"] .model-torso{transform:scaleX(1.12)}
+.model-3d[data-body="4"] .model-torso{transform:scaleX(1.18)}
+.model-3d[data-face="1"] .model-nose{width:3px;left:5px}
+.model-3d[data-face="2"] .model-mouth{width:5px;left:3px}
+.model-3d[data-face="3"] .model-eye{height:2px}
+.model-3d[data-head="4"] .model-head{border-radius:28% 28% 40% 40%;transform:scaleX(1.12)}
+.model-3d[data-direction="east"] .model-face,.model-3d[data-direction="west"] .model-face{opacity:.95;transform:translateX(1px)}
+.model-3d[data-direction="east"] .model-head{transform:rotateY(-18deg) scaleX(.8)}
+.model-3d[data-direction="west"] .model-head{transform:rotateY(18deg) scaleX(.8)}
+.model-3d[data-direction="south"] .model-head{transform:rotateY(180deg)}
+.model-3d[data-back="true"] .model-hair{display:block;z-index:12;height:8px;border-radius:45% 45% 15% 15%}
+.model-3d[data-back="true"] .model-torso:after{content:attr(data-surname);position:absolute;top:4px;left:0;right:0;height:4px;text-align:center;font:900 4px/4px Arial;color:#fff;text-shadow:0 1px 1px #000;background:transparent}
+.model-3d[data-kit="stripe"] .model-torso{background:repeating-linear-gradient(90deg,var(--shirt-color) 0 4px,#f4e8d3 4px 6px)}
+.model-3d[data-kit="hoops"] .model-torso{background:repeating-linear-gradient(180deg,var(--shirt-color) 0 4px,#f4e8d3 4px 6px)}
+.model-3d[data-kit="center"] .model-torso{background:linear-gradient(90deg,var(--shirt-color) 0 35%,#f4e8d3 35% 65%,var(--shirt-color) 65%)}
+.model-3d[data-kit="sash"] .model-torso{background:linear-gradient(145deg,var(--shirt-color) 0 42%,#f4e8d3 43% 53%,var(--shirt-color) 54%)}
+.model-shirt-mark{width:4px;height:4px;left:3px;top:3px;box-shadow:0 0 0 1px #0003}
+.model-number{font-size:7px;top:8px}
+.model-sock{height:8px}
+.model-boot{width:10px;height:5px;box-shadow:inset 0 1px #ffffff66,0 -1px 0 #0008}
+.footballer.is-running .model-torso{animation:torsoBob .34s infinite alternate}
+.footballer.is-sprinting .model-torso{animation-duration:.2s}
+@keyframes torsoBob{from{transform:translateY(0) scaleX(var(--shoulder-scale,1))}to{transform:translateY(-1px) scaleX(var(--shoulder-scale,1))}}
