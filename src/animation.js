@@ -120,12 +120,8 @@ function resolveAppearance(player){
  const profile=appearanceDatabase[season]?.get(normalizedName(name));
  return profile||makeAppearance(name||'unnamed-player',season);
 }
-export function createFootballerSprite(team, index = 0, player = null) {
- const el=document.createElement('div');
- el.className='footballer '+(team?'team-away':'team-home')+' is-idle';
- el.innerHTML=spriteMarkup;
- el.dataset.playerIndex=String(index);
- const name=player?.name||player?.bio?.name||'';
+export function applyFootballerAppearance(el, player = null) {
+ if(!el)return null;
  const look=resolveAppearance(player);
  el.dataset.look=String(look.skin);
  el.dataset.hair=String(look.hair);
@@ -136,6 +132,15 @@ export function createFootballerSprite(team, index = 0, player = null) {
  el.dataset.kitDetail=['stripe','plain','hoops','center','sash'][look.style];
  el.style.setProperty('--skin',SKIN_TONES[look.skin]);
  el.style.setProperty('--hair',HAIR_TONES[look.hairTone]);
+ return look;
+}
+export function createFootballerSprite(team, index = 0, player = null) {
+ const el=document.createElement('div');
+ el.className='footballer '+(team?'team-away':'team-home')+' is-idle';
+ el.innerHTML=spriteMarkup;
+ el.dataset.playerIndex=String(index);
+ applyFootballerAppearance(el,player);
+ const name=player?.name||player?.bio?.name||'';
  el.dataset.direction=team?'south':'north';
  if(player?.number!=null)el.dataset.number=String(player.number);
  if(name)el.title=(player?.number?'#'+player.number+' ':'')+name;
