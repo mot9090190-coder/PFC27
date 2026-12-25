@@ -1,3 +1,4 @@
+import { clubLogoUrl } from './data/club-logos.js';
 const COUNTRY_NAMES={ENG:'Англия',ESP:'Испания',GER:'Германия',ITA:'Италия',FRA:'Франция',TUR:'Турция',NED:'Нидерланды',RUS:'Россия',KAZ:'Казахстан',UKR:'Украина',CHN:'Китай',USA:'США / Канада',KSA:'Саудовская Аравия',BRA:'Бразилия',POR:'Португалия',BEL:'Бельгия',SCO:'Шотландия',INT:'Другие страны'};
 const FLAGS={ENG:'🇬🇧',ESP:'🇪🇸',GER:'🇩🇪',ITA:'🇮🇹',FRA:'🇫🇷',TUR:'🇹🇷',NED:'🇳🇱',RUS:'🇷🇺',KAZ:'🇰🇿',UKR:'🇺🇦',CHN:'🇨🇳',USA:'🇺🇸',KSA:'🇸🇦',BRA:'🇧🇷',POR:'🇵🇹',BEL:'🇧🇪',SCO:'🏴',INT:'🌍'};
 const CREST_COLORS={'Arsenal':['#ef0107','#fff'],'Manchester City':['#6cabdd','#fff'],'Manchester United':['#da291c','#fbe122'],'Liverpool':['#c8102e','#f6ebd3'],'Chelsea':['#034694','#fff'],'Tottenham Hotspur':['#fff','#132257'],'Barcelona':['#a50044','#004d98'],'Real Madrid':['#fff','#febe10'],'Atlético de Madrid':['#cb3524','#fff'],'Bayern Munich':['#dc052d','#fff'],'Borussia Dortmund':['#fbe122','#111'],'Juventus':['#111','#fff'],'Milan':['#fb090b','#111'],'Inter':['#00529f','#111'],'Paris Saint-Germain':['#004170','#ed1c24'],'Ajax':['#d2122e','#fff'],'Galatasaray':['#a32638','#fdb912'],'Fenerbahçe':['#002d62','#f7d417'],'Zenit':['#0095d9','#fff'],'Spartak Moscow':['#e31e24','#fff'],'Astana':['#00a3e0','#f4d21f'],'Kairat':['#ffdf00','#111'],'Al-Hilal':['#0057b8','#fff'],'Al-Nassr':['#f7d116','#123b75'],'Flamengo':['#d71920','#111'],'Inter Miami':['#f7a8c4','#111']};
@@ -22,10 +23,9 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
   }
   return out;
  }
- function crest(name){
-  const colors=CREST_COLORS[name]||['#283b34','#e8e7df'];
-  const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-  return '<span class="club-crest-art" style="--crest-main:'+colors[0]+';--crest-trim:'+colors[1]+'"><b>'+escapeHTML(initials)+'</b></span>';
+ function crest(name,country){
+  const src=clubLogoUrl(name,country);
+  return src?'<img class="club-crest-image" src="'+src+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'<span class="club-crest-missing" aria-hidden="true"></span>';
  }
  function renderSide(side){
   const box=root.querySelector('[data-side="'+side+'"]');
@@ -36,7 +36,7 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
   const clubs=clubItems(filters[side]);
   box.querySelector('.club-carousel').innerHTML=clubs.map(item=>{
    const active=picks[side]===item.name;
-   return '<button type="button" class="club-team-card '+(active?'selected':'')+'" data-club="'+escapeHTML(item.name)+'"><span class="club-card-country">'+(FLAGS[item.country]||'🌍')+' '+escapeHTML(countryByCode[item.country]||item.country)+'</span>'+crest(item.name)+'<span class="club-card-name">'+escapeHTML(item.name)+'</span><span class="club-card-stars" aria-label="Сила команды '+strength(item.name)+' из 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<strength(item.name)?'lit':'')+'">★</i>').join('')+'</span><span class="club-card-league">'+escapeHTML(item.league)+'</span></button>';
+   return '<button type="button" class="club-team-card '+(active?'selected':'')+'" data-club="'+escapeHTML(item.name)+'"><span class="club-card-country">'+(FLAGS[item.country]||'🌍')+' '+escapeHTML(countryByCode[item.country]||item.country)+'</span>'+crest(item.name,item.country)+'<span class="club-card-name">'+escapeHTML(item.name)+'</span><span class="club-card-stars" aria-label="Сила команды '+strength(item.name)+' из 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<strength(item.name)?'lit':'')+'">★</i>').join('')+'</span><span class="club-card-league">'+escapeHTML(item.league)+'</span></button>';
   }).join('');
   box.querySelectorAll('[data-club]').forEach(card=>card.onclick=()=>{
    picks[side]=card.dataset.club;
