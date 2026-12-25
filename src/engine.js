@@ -253,7 +253,8 @@ export class FootballMatch {
       if(p.id===this.ball.owner)return;
       const carrier=this.owner;
       let tx=p.homeX,ty=p.homeY;
-      if(carrier){
+      if(p.index===0 && (!carrier || carrier.team!==p.team)){tx=p.homeX;ty=this.clamp(b.y,37,63);}
+      else if(carrier){
         const isDefending=p.team!==carrier.team;
         if(isDefending){
           tx=this.clamp(this.ball.x+(p.team===0? -8:8),8,92);
@@ -267,7 +268,7 @@ export class FootballMatch {
         }
       }
       const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
-      if(d>.6){const step=Math.min(d,p.pace*(this.fuzMode&&p.team===0?.52:.34)*dt);p.x=this.clamp(p.x+dx/d*step,2,98);p.y=this.clamp(p.y+dy/d*step,3,97);}
+      if(d>.6){const step=Math.min(d,p.index===0?7*dt:p.pace*(this.fuzMode&&p.team===0?.52:.34)*dt);p.x=this.clamp(p.x+dx/d*step,2,98);p.y=this.clamp(p.y+dy/d*step,3,97);}
     });
   }
 
