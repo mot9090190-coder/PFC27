@@ -583,3 +583,10 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .manual-legend.star-celebrate{animation:trailer-celebrate 1.1s ease-in-out infinite}
 .manual-legend.keeper-diving{animation:trailer-dive .9s ease-in-out infinite alternate}
 @media(max-width:600px){.manual-legend{left:30%;top:54%;transform:translate(-50%,-50%) scale(.98)}.manual-legend.trailer-opponent{left:70%;transform:translate(-50%,-50%) scale(.9)}}
+
+.manual-legend.move-overhead{animation:trailer-bicycle 1.6s ease-in-out infinite}
+.manual-legend.move-dribble{animation:trailer-dribble 2s ease-in-out infinite}
+.manual-legend.move-feint{animation:trailer-feint 1.7s ease-in-out infinite}
+.manual-legend.move-freekick{animation:trailer-kick 1.5s ease-in-out infinite}
+.manual-legend.move-volley{animation:trailer-volley 1.4s ease-in-out infinite}
+.manual-legend.move-celebrate{animation:trailer-celebrate 1.1s ease-in-out infinite}
