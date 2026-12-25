@@ -32,11 +32,10 @@ export function updateFootballerAnimation(el, dx, dy, dt, sprinting = false, has
 
   if (Math.abs(dx) + Math.abs(dy) > 0.001) {
     const angle = Math.atan2(dx, -dy) * 180 / Math.PI;
-    const directions = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-    const direction = directions[Math.round(((angle + 360) % 360) / 45) % 8];
+    const direction = Math.abs(dx) > Math.abs(dy) ? (dx >= 0 ? 'east' : 'west') : (dy >= 0 ? 'south' : 'north');
     el.dataset.direction = direction;
-    el.style.setProperty('--facing', angle + 'deg');
-    el.style.setProperty('--lean', Math.max(-7, Math.min(7, dx * 0.18)) + 'deg');
+    el.style.removeProperty('--facing');
+    el.style.removeProperty('--lean');
   }
 }
 
