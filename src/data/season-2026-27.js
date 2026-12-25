@@ -190,3 +190,42 @@ export function getStartingXI(name) {
     return player;
   }).filter(Boolean);
 }
+
+export function validateSeasonDatabase(database = season2026_27) {
+  const issues = [];
+  const clubIds = new Set();
+  const clubNames = new Set();
+  const allowedGroups = new Set(['GK', 'DEF', 'MID', 'FWD']);
+
+  if (!database || !Array.isArray(database.clubs) || !database.clubs.length) {
+    return { valid: false, issues: ['Season database has no clubs'] };
+  }
+
+  for (const club of database.clubs) {
+    if (!club.id || clubIds.has(club.id)) issues.push(`Duplicate or missing club id: ${club.id || '(empty)'}`);
+    if (!club.name || clubNames.has(club.name)) issues.push(`Duplicate or missing club name: ${club.name || '(empty)'}`);
+    clubIds.add(club.id);
+    clubNames.add(club.name);
+    if (!club.source || !club.source.startsWith('https://')) issues.push(`${club.name}: missing official source URL`);
+
+    const numbers = new Set();
+    const counts = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+    for (const player of club.players || []) {
+      if (!Number.isInteger(player.number) || player.number < 1 || player.number > 99) {
+        issues.push(`${club.name}: invalid shirt number for ${player.name || '(unnamed player)'}`);
+      } else if (numbers.has(player.number)) {
+        issues.push(`${club.name}: duplicate shirt number ${player.number}`);
+      }
+      numbers.add(player.number);
+      if (!player.name || !player.name.trim()) issues.push(`${club.name}: player with empty name`);
+      if (!allowedGroups.has(player.group)) issues.push(`${club.name}: invalid position group for ${player.name || player.number}`);
+      else counts[player.group]++;
+    }
+
+    for (const [group, minimum] of Object.entries({ GK: 1, DEF: 4, MID: 3, FWD: 3 })) {
+      if (counts[group] < minimum) issues.push(`${club.name}: needs at least ${minimum} ${group} players; found ${counts[group]}`);
+    }
+  }
+
+  return { valid: issues.length === 0, issues };
+}
