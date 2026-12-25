@@ -318,3 +318,35 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .footballer[data-direction="west"]{transform:translate(-50%,-58%) scaleX(-1)}
 .footballer[data-direction="east"]{transform:translate(-50%,-58%)}
 .footballer[data-direction="north"],.footballer[data-direction="south"]{transform:translate(-50%,-58%)}
+\n
+/* PFC27 animation pass: stronger run cycle, ball touches and readable action poses. */
+.footballer{transform-origin:50% 78%;will-change:transform,left,top}
+.footballer.is-running{animation:player-run-bob .28s ease-in-out infinite alternate}
+.footballer.is-sprinting{animation:player-sprint-bob .17s ease-in-out infinite alternate}
+.footballer.is-idle .sprite-body{animation:player-breathe .9s ease-in-out infinite alternate}
+.footballer.is-dribbling .leg-right{animation:player-dribble-tap .32s ease-in-out infinite alternate}
+.footballer.is-dribbling .leg-left{animation:player-dribble-support .32s ease-in-out infinite alternate}
+.footballer.is-dribbling .sprite-body{animation:player-dribble-body .32s ease-in-out infinite alternate}
+.footballer.action-kick .leg-right{animation:player-shot-windup .42s cubic-bezier(.2,.8,.2,1)}
+.footballer.action-pass .leg-right{animation:player-pass-kick .3s ease-out}
+.footballer.action-cross .leg-right{animation:player-cross-kick .42s ease-out}
+.footballer.action-pass .arm-left,.footballer.action-cross .arm-left{animation:player-balance-arm .3s ease-out}
+.footballer.action-header .sprite-head{animation:player-header-nod .3s ease-out}
+.footballer.action-feint .sprite-body{animation:player-feint-body .32s ease-in-out}
+.footballer.action-fall{animation:player-fall .5s ease-in forwards}
+.footballer.action-dive .sprite-arm{animation:player-keeper-reach .5s ease-out}
+.footballer.action-tackle .sprite-leg{animation:player-slide-leg .38s ease-out}
+@keyframes player-run-bob{from{translate:0 0}to{translate:0 -1.4px}}
+@keyframes player-sprint-bob{from{translate:0 0}to{translate:0 -2.2px}}
+@keyframes player-dribble-tap{0%{transform:rotate(-12deg)}55%{transform:rotate(34deg)}100%{transform:rotate(-8deg)}}
+@keyframes player-dribble-support{0%{transform:rotate(18deg)}50%{transform:rotate(-20deg)}100%{transform:rotate(18deg)}}
+@keyframes player-dribble-body{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(4deg) translateY(-1px)}}
+@keyframes player-shot-windup{0%{transform:rotate(0)}38%{transform:rotate(-82deg)}65%{transform:rotate(28deg)}100%{transform:rotate(0)}}
+@keyframes player-pass-kick{0%{transform:rotate(0)}45%{transform:rotate(-48deg)}100%{transform:rotate(0)}}
+@keyframes player-cross-kick{0%{transform:rotate(0)}40%{transform:rotate(-92deg)}72%{transform:rotate(22deg)}100%{transform:rotate(0)}}
+@keyframes player-balance-arm{0%{transform:rotate(0)}45%{transform:rotate(-48deg)}100%{transform:rotate(0)}}
+@keyframes player-header-nod{0%{transform:translateY(0)}45%{transform:translateY(3px) rotate(-8deg)}100%{transform:translateY(0)}}
+@keyframes player-feint-body{0%{transform:translateX(0) skewX(0)}35%{transform:translateX(-3px) skewX(-12deg)}70%{transform:translateX(3px) skewX(12deg)}100%{transform:translateX(0) skewX(0)}}
+@keyframes player-fall{0%{transform:translate(-50%,-58%) rotate(0)}65%{transform:translate(-50%,-58%) rotate(78deg)}100%{transform:translate(-50%,-58%) rotate(90deg)}}
+@keyframes player-keeper-reach{0%{transform:rotate(0)}55%{transform:rotate(-65deg)}100%{transform:rotate(-35deg)}}
+@keyframes player-slide-leg{0%{transform:rotate(0)}70%{transform:rotate(85deg)}100%{transform:rotate(25deg)}}
