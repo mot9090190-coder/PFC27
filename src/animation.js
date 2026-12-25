@@ -177,7 +177,6 @@ function makeAppearance(name,season){
  const n=normalizedName(name);
  const star=Object.entries(STAR_APPEARANCES).find(([key])=>n.includes(normalizedName(key)))?.[1];
  const seed=stableHash(season+'|'+normalizedName(name));
- const seed=stableHash(season+'|'+normalizedName(name));
  const base={hair:seed%8,beard:(seed>>>4)%4,skin:(seed>>>7)%6,build:(seed>>>11)%3,style:(seed>>>14)%5,face:(seed>>>18)%4,hairTone:(seed>>>21)%8};
  const legacy=namedLook(name,season)||{}; return Object.freeze({...base,...legacy,...(star||{}),hairTone:(star?.hairTone??legacy.hairTone??base.hairTone)});
 }
