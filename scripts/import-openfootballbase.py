@@ -544,6 +544,9 @@ def main():
                         self.parts.append(data)
                 parser = TextParser(); parser.feed(html)
                 page_text = " ".join(" ".join(parser.parts).split())
+                if club == "Astana":
+                    start_debug = page_text.find("Вратари")
+                    print("KAZ DEBUG ASTANA:", page_text[start_debug:start_debug + 1800])
                 headings = []
                 for label, group in group_labels:
                     headings.extend((match.start(), group) for match in re.finditer(label + r"\s*:", page_text, re.I))
