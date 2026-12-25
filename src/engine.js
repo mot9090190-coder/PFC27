@@ -199,7 +199,17 @@ export class FootballMatch {
         b.x=this.clamp(b.x,1,99);
         const home=this.nearest(b.x,b.y,0),away=this.nearest(b.x,b.y,1);
         const nearest=home.distance<=away.distance?home:away;
-        if(nearest.distance<2.1&&b.height<1.1){
+        if(b.height>1.1&&nearest.distance<2.8){
+          const headerPlayer=nearest.player;
+          const direction=headerPlayer.team===0?1:-1;
+          const targetX=headerPlayer.team===0?100:0;
+          const goalSide=Math.abs(targetX-headerPlayer.x)<28;
+          b.vx=direction*(goalSide?17:10);
+          b.vy=(50-headerPlayer.y)*(goalSide?.22:.12);
+          b.vz=goalSide?2.5:1.2;
+          b.height=1.15;
+          this.emit('header','Игра головой',{playerId:headerPlayer.id,team:headerPlayer.team});
+        }else if(nearest.distance<2.1&&b.height<1.1){
           this.giveBall(nearest.player.id);
           this.emit('recovery','Подбор мяча',{playerId:nearest.player.id});
         }
