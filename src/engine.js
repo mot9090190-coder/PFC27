@@ -9,6 +9,7 @@ export class FootballMatch {
     this.score = [0, 0];
     this.phase = 'playing';
     this.events = [];
+    this.pendingEvents = [];
     this.players = [];
     const shape = [[8,50],[23,18],[23,39],[23,61],[23,82],[40,28],[40,50],[40,72],[62,18],[62,50],[62,82]];
     for (let team = 0; team < 2; team++) {
@@ -25,7 +26,9 @@ export class FootballMatch {
   }
 
   emit(type, text) {
-    this.events.push({ type, text, time: this.clock });
+    const event = { type, text, time: this.clock };
+    this.events.push(event);
+    this.pendingEvents.push(event);
     if (this.events.length > 30) this.events.shift();
   }
 
