@@ -1,34 +1,23 @@
 # PFC27 — PIXEL FOOTBALL CAREER 27
 
-A mobile-first pixel-art football game focused on playable matches and a player editor.
+PFC27 is an original pixel-art football game project. Its focus is a playable football match and a modular player editor.
 
-## Project direction
+## Current prototype
+- Main menu with Match and Player Editor.
+- Match setup screen with club, season, difficulty, duration and weather selectors.
+- A 2D 11v11 pitch prototype with basic action controls.
+- Starter pixel-player editor with name, position, kit colour and height.
+- Gameplay and attribute specification in `docs/GAMEPLAY_SPEC.md`.
 
-- Match mode and player editor are the first playable modes.
-- Coach career is out of scope for the first milestone.
-- Preserve and improve the existing football simulation foundation instead of discarding it.
-- Target: responsive landscape play on Android and iOS.
+## Important source note
+The intended foundation is the user's SMH source archive and previously agreed requirements. The unrelated Touchline remake is **not** part of PFC27 and must not be imported. The SMH archive was not available in the accessible file set during initial scaffolding, so the current prototype is a clean implementation of the agreed direction, not a port of SMH.
 
-## First playable milestone
-
-1. Main menu and match setup.
-2. Club and squad selection.
-3. A complete 11v11 pitch view.
-4. Player movement, ball possession, passing, through balls, crosses and shooting.
-5. Touch controls: virtual joystick, sprint and action buttons.
-6. Initial player editor with modular appearance options.
-
-## Planned systems
-
-- Season databases (2026/27 and 2016/17).
-- Position-weighted player ratings (GK, LB, CB, RB, CDM, CM, CAM, LM, RM, LW, RW, ST).
-- Player attributes from 1–99.
-- Modular pixel-art player sprites and animation sets.
-- Match settings: difficulty, duration, stadium and weather.
+## Roadmap
+See `docs/ROADMAP.md` for milestones and `docs/GAMEPLAY_SPEC.md` for controls, attributes, positions, editor and match presentation.
 
 ## Development principles
-
-- Build and test one playable vertical slice at a time.
-- Keep gameplay logic separate from rendering and UI.
+- Prioritize a genuinely playable match over menu-only features.
+- Separate match simulation, rendering, controls, data and UI as the project grows.
 - Keep Android and iOS behavior consistent.
-- Do not claim a feature is complete until it has been tested.
+- Never mark a feature complete until it has been tested.
+- Do not claim season database accuracy until source data is imported and verified.
