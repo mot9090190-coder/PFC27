@@ -5,8 +5,8 @@ import { importedRosters, importedSeasonClubs, importedLeagueNames } from './dat
 import { appearanceProfiles } from './data/appearance-profiles.js';
 import { createFootballerSprite, applyFootballerAppearance, setAppearanceDatabase, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
 import { FootballMatch } from './engine.js';
-import { startPFC27Trailer } from './trailer.js';
 import { renderTeamSelect } from './team-select.js';
+import { renderTactics } from './tactics.js';
 import { openPeer, waitForFriend, joinFriend } from './online.js';
 // FC27 snapshot: expose every additional licensed league/club in the season selector.
 for (const [id, competition] of Object.entries(importedLeagueNames || {})) {
@@ -63,7 +63,29 @@ function onlineSetup(){
  };
 }
 function editor(){shell('PLAYER EDITOR',`<div class="panel"><div class="editor-preview"><div class="pixel-player" id="avatar" style="--kit:${state.player.kit}"><i class="head"></i><i class="shirt"></i><i class="shorts"></i><i class="legs"></i></div></div><div class="form-grid"><label class="field">ИМЯ ФУТБОЛИСТА<input id="pname" value="${state.player.name}" maxlength="24"></label><label class="field">ПОЗИЦИЯ<select id="position">${['GK','LB','CB','RB','CDM','CM','CAM','LM','RM','LW','RW','ST'].map(x=>`<option ${x===state.player.position?'selected':''}>${x}</option>`).join('')}</select></label><label class="field">ЦВЕТ ФОРМЫ<select id="kit"><option value="#bd3038">Red</option><option value="#263c91">Blue</option><option value="#e8e5d9">White</option><option value="#20242b">Black</option><option value="#e0c63e">Yellow</option></select></label><label class="field">РОСТ<input id="height" type="number" min="150" max="210" value="${state.player.height}"></label></div><button class="action" id="save">SAVE PLAYER</button><p class="note" id="save-note">Базовый редактор. Модульные лица, причёски, телосложение, рукава, бутсы и расширенные наборы деталей добавляются следующими этапами.</p></div><h3 class="page-title">PLAYER ATTRIBUTES</h3><div class="stat-list">${['Ловкость','Баланс','Реакция','Контроль','Дриблинг','Собранность','Ускорение','Скорость рывка','Атакующая позиция','Завершение','Сила удара','Дальние удары','Удары с лёта','Пенальти','Видение паса','Навесы','Точность штрафного','Короткий пас','Длинный пас','Подкрутка','Прыжки','Сила','Выносливость','Агрессия','Перехваты','Игра головой','Чтение в защите','Отбор','Подкат'].map((s,i)=>`<div class="stat">${s}<b>${[78,75,77,80,76,74,82,80,72,74,77,68,66,70,73,69,65,78,72,71,74,73,80,66,62,70,68,71,69][i]}</b></div>`).join('')}</div>`);const kit=document.querySelector('#kit');kit.value=state.player.kit;kit.onchange=()=>{state.player.kit=kit.value;document.querySelector('#avatar').style.setProperty('--kit',kit.value)};document.querySelector('#save').onclick=()=>{state.player.name=document.querySelector('#pname').value||'New Player';state.player.position=document.querySelector('#position').value;state.player.height=Number(document.querySelector('#height').value)||180;document.querySelector('#save-note').textContent='Игрок сохранён в текущей сессии: '+state.player.name+' · '+state.player.position;};}
-function setup(){renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStart:()=>match()});}
+function setup(){
+ root.classList.remove('in-match');
+ root.innerHTML=`<section class="season-select-screen"><div class="season-select-head"><small>PIXEL FOOTBALL CAREER 27</small><h2>ВЫБЕРИ СЕЗОН</h2><p>Сначала выбери эпоху футбола, затем клубы и состав.</p></div><div class="season-options"><button class="season-option" data-season="2026/27"><b>2026 / 27</b><span>СОВРЕМЕННЫЙ ФУТБОЛ</span><small>Актуальные составы и клубы</small></button><button class="season-option" data-season="2016/17"><b>2016 / 17</b><span>ЗОЛОТАЯ ЭПОХА</span><small>Исторические составы</small></button><button class="season-option" data-season="2007/08"><b>2007 / 08</b><span>КЛАССИКА</span><small>Легендарные составы</small></button></div><button class="back season-back" id="season-back">← ГЛАВНОЕ МЕНЮ</button></section>`;
+ root.querySelector('#season-back').onclick=home;
+ root.querySelectorAll('[data-season]').forEach(button=>button.onclick=()=>{
+  state.season=button.dataset.season;
+  const available=state.season==='2026/27'?[...new Set(Object.values(importedSeasonClubs?.[state.season]||{}).flat())]:Object.keys(importedRosters?.[state.season]||{});
+  if(!available.length){state.season='2026/27';return;}
+  state.home=available.includes(state.home)?state.home:available[0];
+  state.away=available.find(name=>name!==state.home)||available[1]||available[0];
+  renderTeamSelect({state,leagueCatalog,importedSeasonClubs,season:state.season,availableClubs:available,onStart:()=>openTactics()});
+ });
+}
+function rosterForSelectedClub(club){
+ const imported=importedRosters[state.season]?.[club];
+ if(imported?.length)return imported;
+ if(state.season==='2016/17')return season2016_17.clubs.find(c=>c.name===club)?.players||getStartingXI2016_17(club);
+ return season2026_27.clubs.find(c=>c.name===club)?.players||getStartingXI(club);
+}
+function openTactics(){
+ const players=state.lineups[state.season+'|'+state.home]||rosterForSelectedClub(state.home);
+ renderTactics({state,players,onBack:()=>renderTeamSelect({state,leagueCatalog,importedSeasonClubs,season:state.season,availableClubs:state.season==='2026/27'?[...new Set(Object.values(importedSeasonClubs?.[state.season]||{}).flat())]:Object.keys(importedRosters?.[state.season]||{}),onStart:()=>openTactics()}),onStart:()=>match()});
+}
 function settings(){
  shell('НАСТРОЙКИ',`<div class="panel"><h3>ПРОМОКОД</h3><p class="note">Введи код, чтобы открыть секретный режим матча.</p><div class="form-grid"><label class="field">PROMO CODE<input id="promo-code" maxlength="20" autocomplete="off" placeholder="Введите код"></label></div><button class="action" id="redeem">АКТИВИРОВАТЬ</button><p class="note" id="promo-note">${state.fuzUnlocked?'FUZ активирован: режим непобедимой команды доступен.':'Секретные коды активируют дополнительные игровые режимы.'}</p></div>`);
  document.querySelector('#redeem').onclick=()=>{
