@@ -442,10 +442,16 @@ def main():
     try:
         fc27_reader = csv.DictReader(io.StringIO(download(fc27_url)))
         added_by_league = defaultdict(int)
+        all_fc27_leagues = defaultdict(lambda: {"players": 0, "clubs": set()})
         for row in fc27_reader:
             if row.get("edition") != "fc27" or row.get("gender") != "Men's Football":
                 continue
-            league_id = fc27_leagues.get((row.get("league") or "").strip())
+            source_league = (row.get("league") or "").strip()
+            source_club = (row.get("club") or "").strip()
+            if source_league and source_club:
+                all_fc27_leagues[source_league]["players"] += 1
+                all_fc27_leagues[source_league]["clubs"].add(source_club)
+            league_id = fc27_leagues.get(source_league)
             if not league_id:
                 continue
             source_club = (row.get("club") or "").strip()
@@ -489,6 +495,10 @@ def main():
                 added_by_league[league_id] += 1
         print("2026/27 FC27 imported: " + ", ".join(
             f"{league}={count}" for league, count in sorted(added_by_league.items())
+        ))
+        print("FC27 MEN'S LEAGUE INVENTORY: " + " | ".join(
+            f"{name}: {stats['players']} players / {len(stats['clubs'])} clubs"
+            for name, stats in sorted(all_fc27_leagues.items())
         ))
     except Exception as exc:
         print(f"FC27 2026/27 source unavailable: {exc}")
