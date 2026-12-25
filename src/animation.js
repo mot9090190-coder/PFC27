@@ -1,0 +1,28 @@
+// Procedural pixel footballer sprites and animation state helpers.
+const spriteMarkup = '<i class="sprite-shadow"></i><i class="sprite-leg leg-left"></i><i class="sprite-leg leg-right"></i><i class="sprite-boot boot-left"></i><i class="sprite-boot boot-right"></i><i class="sprite-body"></i><i class="sprite-arm arm-left"></i><i class="sprite-arm arm-right"></i><i class="sprite-neck"></i><i class="sprite-head"></i><i class="sprite-hair"></i>';
+export function createFootballerSprite(team, index = 0) {
+  const el = document.createElement('div');
+  el.className = 'footballer ' + (team ? 'team-away' : 'team-home');
+  el.innerHTML = spriteMarkup;
+  el.dataset.playerIndex = String(index);
+  return el;
+}
+export function updateFootballerAnimation(el, dx, dy, dt, sprinting = false) {
+  if (!el) return;
+  const speed = Math.hypot(dx, dy) / Math.max(dt, 0.001);
+  const state = speed < 1.8 ? 'idle' : sprinting || speed > 18 ? 'sprint' : 'run';
+  el.classList.toggle('is-running', state === 'run');
+  el.classList.toggle('is-sprinting', state === 'sprint');
+  el.classList.toggle('is-idle', state === 'idle');
+  if (Math.abs(dx) + Math.abs(dy) > 0.001) {
+    // The pitch is viewed from above; slight lean communicates movement direction.
+    el.style.setProperty('--lean', Math.max(-9, Math.min(9, dx * .35)) + 'deg');
+  }
+}
+export function triggerFootballerAction(el, action = 'kick') {
+  if (!el) return;
+  el.classList.remove('action-kick', 'action-tackle', 'action-jump');
+  // Restart the CSS animation without timers.
+  void el.offsetWidth;
+  el.classList.add('action-' + action);
+}
