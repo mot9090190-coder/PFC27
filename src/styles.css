@@ -5,7 +5,7 @@
 .scorebar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;font-weight:800;font-size:12px}.scorebar strong{font:800 34px 'Barlow Condensed',sans-serif;white-space:nowrap}.scorebar b{color:var(--lime);font:700 17px 'Barlow Condensed',sans-serif}.game-panel{padding:16px}.pitch{touch-action:none;cursor:crosshair}.pitch-center{z-index:0}.players{position:absolute;inset:0;z-index:2}.dot{width:clamp(9px,1.5vw,14px);height:clamp(9px,1.5vw,14px);border-radius:50%;transform:translate(-50%,-50%);z-index:2}.dot.home{background:#f4f0df;border:2px solid #222832}.dot.away{background:#e64b43;border:2px solid #fff0df}.dot.active{outline:3px solid var(--lime);outline-offset:3px;z-index:4}.dot.has-ball:after{content:'';position:absolute;inset:-5px;border:1px solid #fff;border-radius:50%}.ball{position:absolute;z-index:5;width:8px;height:8px;background:#fff;border:1px solid #111;border-radius:50%;transform:translate(-50%,-50%) scale(calc(1 + var(--ball-height,0) * .08));box-shadow:0 calc(2px + var(--ball-height,0) * 1px) 3px #0008,0 0 0 2px #ffffff55;pointer-events:none}.control-row{display:flex;align-items:center;gap:18px;margin-top:16px}.joystick{width:104px;height:104px;flex:0 0 104px;border-radius:50%;border:1px solid #59616d;background:radial-gradient(circle,#343a44 0,#242932 68%,#171a20 70%);display:grid;place-items:center;touch-action:none;position:relative}.joy-knob{width:38px;height:38px;border-radius:50%;background:#aeb6c2;border:2px solid #e6e8e9;box-shadow:0 3px 10px #0008;pointer-events:none}.match-actions{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.match-actions button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;background:#252a32;border:1px solid #434a55;border-radius:4px;font:800 21px 'Barlow Condensed',sans-serif}.match-actions button small{font:700 9px Manrope,sans-serif;letter-spacing:.7px;color:#b8bec7}.match-actions button:active{background:var(--red)}.result-score{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:30px 0;font-weight:800}.result-score strong{font:900 clamp(34px,8vw,64px) 'Barlow Condensed',sans-serif;white-space:nowrap}.result-score span{font-size:12px}.result-panel{text-align:center}@media(max-width:600px){.game-panel{padding:10px}.control-row{align-items:flex-start;gap:10px}.joystick{width:88px;height:88px;flex-basis:88px}.joy-knob{width:34px;height:34px}.match-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.match-actions button{min-height:48px}.scorebar{font-size:9px}.scorebar strong{font-size:27px}.result-score{flex-direction:column}}
 
 /* PFC27 procedural player sprites: pixel silhouette with independent animated limbs */
-.footballer{position:absolute;z-index:3;width:18px;height:32.4px;transform:translate(-50%,-58%);transform-origin:50% 65%;pointer-events:none;display:block;background-repeat:no-repeat;background-size:72px 32.4px;image-rendering:pixelated;image-rendering:crisp-edges;--shirt:#eee9d9;--shorts:#343b4d;--skin:#c68c68;--hair:#28221f}
+.footballer{position:absolute;z-index:3;width:24px;height:43.2px;transform:translate(-50%,-58%);transform-origin:50% 65%;pointer-events:none;display:block;background-repeat:no-repeat;background-size:96px 43.2px;image-rendering:pixelated;image-rendering:crisp-edges;--shirt:#eee9d9;--shorts:#343b4d;--skin:#c68c68;--hair:#28221f}
 .footballer.team-away{--shirt:#d84940;--shorts:#eee9d9;--skin:#b9805d}
 .footballer .sprite-shadow{position:absolute;left:3px;bottom:0;width:13px;height:4px;background:#08110b88;border-radius:50%}
 .footballer .sprite-leg{position:absolute;z-index:2;top:18px;width:5px;height:8px;background:var(--skin);transform-origin:50% 0}
@@ -149,7 +149,7 @@ body:has(.in-match) { overflow:hidden; }
 .in-match .game-panel { position:absolute; inset:0; padding:0; border:0; border-radius:0; background:#080b09; overflow:hidden; }
 .in-match .scorebar { position:absolute; z-index:8; top:8px; left:50%; transform:translateX(-50%); width:min(54vw,620px); margin:0; padding:5px 12px; border-radius:6px; background:#101713e8; font-size:clamp(9px,1.2vw,14px); }
 .in-match .scorebar strong { font-size:clamp(22px,3vw,36px); }
-.in-match .pitch { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(68vw,110vh); height:min(76vh,44vw); aspect-ratio:auto; }
+.in-match .pitch { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:92vw; height:min(68vh,40vw); aspect-ratio:auto; }
 .in-match .control-row { position:absolute; inset:0; margin:0; pointer-events:none; display:block; }
 .in-match .joystick { position:absolute; left:6.5vw; bottom:7vh; width:clamp(92px,15vw,180px); height:clamp(92px,15vw,180px); pointer-events:auto; background:radial-gradient(circle,#080b0d 0 43%,#15191c 44% 47%,#050607 49% 68%,#777 69% 70%,#050607 71%); border:2px solid #777; box-shadow:0 0 0 2px #000; }
 .in-match .joy-knob { width:48%; height:48%; background:#080a0c; border:2px solid #8b8b8b; box-shadow:none; }
@@ -1079,3 +1079,55 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 @keyframes pfc-sprite-idle{0%,100%{translate:0 0}50%{translate:0 -1px}}
 @keyframes pfc-sprite-run{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -2px;rotate:2deg}}
 @keyframes pfc-sprite-sprint{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -3px;rotate:4deg}}
+
+/* PFC27 portrait safety: only the club-picker requires landscape; match and menus stay visible. */
+@media (orientation:portrait){
+ #app{visibility:visible!important}
+ body:has(.team-select-screen) #app{visibility:hidden!important}
+ .landscape-lock{display:none!important}
+ body:has(.team-select-screen) .landscape-lock{display:grid!important}
+}
+body:not(:has(.team-select-screen)) .landscape-lock{display:none!important}
+
+/* In-game country picker replaces the browser's native select popup. */
+.country-picker{position:relative;width:100%;z-index:12}
+.country-picker-trigger{width:100%;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border:1px solid #526357;border-radius:7px;background:#111a15;color:#f5f4ee;font:800 clamp(13px,1.6vw,19px) 'Barlow Condensed',sans-serif;letter-spacing:.6px;text-align:left}
+.country-picker-trigger span{font-size:20px;color:#d8f36a}
+.country-picker-menu{position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:min(52vh,320px);overflow:auto;z-index:60;padding:5px;border:1px solid #657666;border-radius:8px;background:#101813;box-shadow:0 12px 30px #000b}
+.country-picker-option{display:block;width:100%;padding:10px 12px;border:0;border-radius:4px;background:transparent;color:#f5f4ee;text-align:left;font:700 13px 'Barlow Condensed',sans-serif}
+.country-picker-option:active,.country-picker-option:hover{background:#29392d;color:#d8f36a}
+
+/* Larger field sprites are raster PNGs, not CSS circles or stick figures. */
+.footballer{--sprite-scale:.6}
+.preview-footballer{position:absolute!important;left:50%!important;top:52%!important;width:100px!important;height:180px!important;transform:translate(-50%,-50%)!important;--sprite-scale:2.5;z-index:2}
+.messi-viewer{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:14px;align-items:start}
+.messi-stage{position:relative;min-height:340px;display:grid;place-items:center;overflow:hidden;border:1px solid #3a493e;border-radius:8px;background:radial-gradient(ellipse at 50% 40%,#314333,#121a15 70%);image-rendering:pixelated}
+.messi-view-controls{grid-column:1;display:grid;gap:8px;padding:12px;background:#111713;border:1px solid #39463c;border-radius:7px;color:#e7eee5;font-size:11px}
+.messi-view-controls label{display:grid;gap:8px;font-weight:800}
+.messi-view-controls input{width:100%;accent-color:#d8f36a}
+.messi-view-controls b{color:#d8f36a}
+.messi-animation-panel{grid-column:2;grid-row:1 / span 2;min-width:0;padding:12px;border:1px solid #39463c;border-radius:7px;background:#111713}
+.messi-animation-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+.messi-animation-head b{font:900 19px 'Barlow Condensed',sans-serif}
+.messi-animation-head span{color:#9fac9e;font-size:10px}
+.messi-filter-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.messi-filter-row button{padding:7px 9px;border:1px solid #455548;border-radius:4px;background:#19231c;color:#d8e2d9;font-size:9px;font-weight:800}
+.messi-filter-row button.active{background:#d8f36a;color:#172016;border-color:#d8f36a}
+.messi-animation-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:390px;overflow:auto;padding-right:3px}
+.messi-clip-button{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px;border:1px solid #334137;border-radius:4px;background:#1a241d;color:#eef3ed;text-align:left}
+.messi-clip-button span{font:800 11px 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}
+.messi-clip-button small{font-size:8px;color:#a7b5a8}
+.messi-clip-button.active{border-color:#d8f36a;background:#2c3a2b}
+.messi-viewer>.note{grid-column:1/-1}
+@media(max-width:700px){
+ .messi-viewer{grid-template-columns:1fr}
+ .messi-stage{min-height:300px}
+ .messi-view-controls,.messi-animation-panel{grid-column:1;grid-row:auto}
+ .messi-animation-list{max-height:260px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .in-match .pitch{width:92vw;height:min(68vh,40vw)}
+ .footballer{width:24px;height:43.2px}
+ .messi-stage{min-height:240px}
+ .messi-animation-list{max-height:220px}
+}
