@@ -182,29 +182,40 @@ function refreshSubPanel(){
  document.querySelector('#sub-status').textContent='Осталось замен: '+(5-usedSubs[team])+'.';
  document.querySelector('#sub-confirm').disabled=usedSubs[team]>=5||!bench.length;
 }
-document.querySelector('#sub-open').onclick=()=>{if(online&&network.role==='guest'){say('Замены выполняет хозяин комнаты.');return;}refreshSubPanel();subPanel.hidden=false;};
-document.querySelector('#sub-close').onclick=()=>subPanel.hidden=true;
-document.querySelector('#sub-confirm').onclick=()=>{
- const team=localTeam;if(usedSubs[team]>=5){say('Лимит замен исчерпан.');return;}
- const out=sim.players[Number(document.querySelector('#sub-out').value)],name=document.querySelector('#sub-in').value;
- const incoming=benchFor(team).find(p=>p.name===name);
- if(!out||!incoming){say('Выбери игрока на замену.');return;}
- const previous=out.name;out.name=incoming.name;out.number=incoming.number;out.bio=incoming;out.stamina=100;out.actionCooldown=0;
+function applySubstitution(team,playerId,name,notify=true){
+ if(usedSubs[team]>=5)return false;
+ const out=sim.players[playerId],incoming=benchFor(team).find(p=>p.name===name);
+ if(!out||out.team!==team||!incoming)return false;
+ const previous=out.name;
+ out.name=incoming.name;out.number=incoming.number;out.bio=incoming;out.stamina=100;out.actionCooldown=0;out.vx=0;out.vy=0;
  out.el.title=(incoming.number?'#'+incoming.number+' ':'')+incoming.name;
  out.el.dataset.number=incoming.number??'';
  out.el.dataset.look=String((out.index+usedSubs[team]+2)%6);
  out.el.style.setProperty('--shirt',team===0?(clubKits[state.home]||'#eee9d9'):(clubKits[state.away]||'#d84940'));
  subsUsed[team].add(incoming.name);subsUsed[team].add(previous);usedSubs[team]++;
- triggerFootballerAction(out.el,'jump');refreshSubPanel();say(incoming.name+' выходит вместо '+previous+'.');
- if(online&&network.role==='host')sendNetwork({type:'substitution',playerId:out.id,name:incoming.name,number:incoming.number});
  if(online&&network.role==='host')pendingNetworkEvents.push({type:'substitution',playerId:out.id,name:incoming.name,number:incoming.number});
- if(usedSubs[team]>=5)document.querySelector('#sub-open').disabled=true;
+ triggerFootballerAction(out.el,'jump');
+ if(notify)say(incoming.name+' выходит вместо '+previous+'.');
+ if(usedSubs[team]>=5&&team===localTeam)document.querySelector('#sub-open').disabled=true;
+ return true;
+}
+document.querySelector('#sub-open').onclick=()=>{refreshSubPanel();subPanel.hidden=false;};
+document.querySelector('#sub-close').onclick=()=>subPanel.hidden=true;
+document.querySelector('#sub-confirm').onclick=()=>{
+ const team=localTeam,playerId=Number(document.querySelector('#sub-out').value),name=document.querySelector('#sub-in').value;
+ if(online&&network.role==='guest'){
+  if(usedSubs[team]>=5){say('Лимит замен исчерпан.');return;}
+  sendNetwork({type:'substitution-request',playerId,name});
+  subPanel.hidden=true;say('Запрос на замену отправлен хозяину матча.');return;
+ }
+ if(!applySubstitution(team,playerId,name)){say('Замена недоступна: проверь игрока и лимит.');return;}
+ refreshSubPanel();
 };
 
 const pad=document.querySelector('#joystick'),knob=document.querySelector('#joy-knob');if(pad){let down=false;const update=e=>{const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=r.width*.32,l=Math.hypot(dx,dy)||1,k=Math.min(1,m/l);joy={x:dx*k/m,y:dy*k/m};knob.style.transform='translate('+joy.x*m+'px,'+joy.y*m+'px)';};pad.onpointerdown=e=>{down=true;pad.setPointerCapture(e.pointerId);update(e);};pad.onpointermove=e=>{if(down)update(e);};const reset=()=>{down=false;joy={x:0,y:0};knob.style.transform='translate(0,0)';};pad.onpointerup=reset;pad.onpointercancel=reset;}
 const keys={};window.onkeydown=e=>{keys[e.key.toLowerCase()]=true;};window.onkeyup=e=>{keys[e.key.toLowerCase()]=false;};
-function tick(now){if(ended)return;const dt=Math.min((now-last)/1000,.05);last=now;const dx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(Math.hypot(dx,dy)>.05){if(network?.role==='guest'){if(now-lastInputSend>45){sendNetwork({type:'move',playerId:active,dx,dy,sprint,dt});lastInputSend=now;}}else sim.movePlayer(active,dx,dy,sprint,dt);}if(network?.role!=='guest')sim.step(dt);consumeMatchEvents();if(sim.owner&&sim.owner.team===localTeam)active=sim.owner.id;if(network?.role==='host'&&(now-lastSnapshot>90||sim.phase==='finished')){sendNetwork({type:'state',players:sim.players.map(p=>({x:p.x,y:p.y,stamina:p.stamina})),ball:{...sim.ball},score:[...sim.score],clock:sim.clock,phase:sim.phase,events:pendingNetworkEvents.splice(0),remoteActive});lastSnapshot=now;}render(dt);if(sim.phase==='finished'){ended=true;say('Финальный свисток. Итоговый счёт: '+sim.score[0]+' — '+sim.score[1]);document.querySelector('#finish').textContent='В МЕНЮ';}else frame=requestAnimationFrame(tick);}
-if(network){if(network.role==='host'){network.connection.on('data',msg=>{if(msg.type==='move'){remoteActive=msg.playerId;sim.movePlayerForTeam(msg.playerId,msg.dx,msg.dy,msg.sprint,msg.dt,1);}else if(msg.type==='active')remoteActive=msg.playerId;else if(msg.type==='action'){remoteActive=msg.playerId;if(msg.action==='shoot')sim.shoot(msg.playerId);else if(msg.action==='pass')sim.pass(msg.playerId,msg.targetId,msg.through,msg.lofted);else if(msg.action==='tackle')sim.tackle(msg.playerId);}});}else{network.connection.on('data',msg=>{if(msg.type==='state'){msg.players.forEach((p,i)=>{sim.players[i].x=p.x;sim.players[i].y=p.y;sim.players[i].stamina=p.stamina;});Object.assign(sim.ball,msg.ball);sim.score=msg.score;sim.clock=msg.clock;sim.phase=msg.phase;remoteActive=msg.remoteActive;sim.pendingEvents.push(...(msg.events||[]));}});}network.connection.on('close',()=>say('Соединение с другом потеряно.'));network.connection.on('error',()=>say('Ошибка онлайн-соединения.'));}
+function tick(now){if(ended)return;const dt=Math.min((now-last)/1000,.05);last=now;const dx=joy.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=joy.y+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);sprint=Math.hypot(dx,dy)>.88;if(Math.hypot(dx,dy)>.05){if(network?.role==='guest'){if(now-lastInputSend>45){sendNetwork({type:'move',playerId:active,dx,dy,sprint,dt});lastInputSend=now;}}else sim.movePlayer(active,dx,dy,sprint,dt);}if(network?.role!=='guest')sim.step(dt);consumeMatchEvents();if(sim.owner&&sim.owner.team===localTeam)active=sim.owner.id;if(network?.role==='host'&&(now-lastSnapshot>90||sim.phase==='finished')){sendNetwork({type:'state',players:sim.players.map(p=>({x:p.x,y:p.y,stamina:p.stamina})),ball:{...sim.ball},score:[...sim.score],clock:sim.clock,phase:sim.phase,events:pendingNetworkEvents.splice(0),remoteActive});lastSnapshot=now;}render(dt);if(sim.phase==='finished'){ended=true;say('Финальный свисток. Итоговый счёт: '+sim.score[0]+' — '+sim.score[1]);document.querySelector('#finish').textContent='В МЕНЮ';}else frame=requestAnimationFrame(tick);}
+if(network){if(network.role==='host'){network.connection.on('data',msg=>{if(msg.type==='move'){remoteActive=msg.playerId;sim.movePlayerForTeam(msg.playerId,msg.dx,msg.dy,msg.sprint,msg.dt,1);}else if(msg.type==='active')remoteActive=msg.playerId;else if(msg.type==='action'){remoteActive=msg.playerId;if(msg.action==='shoot')sim.shoot(msg.playerId);else if(msg.action==='pass')sim.pass(msg.playerId,msg.targetId,msg.through,msg.lofted);else if(msg.action==='tackle')sim.tackle(msg.playerId);}else if(msg.type==='substitution-request'){if(Number.isInteger(msg.playerId)&&msg.playerId>=11&&msg.playerId<22&&typeof msg.name==='string')applySubstitution(1,msg.playerId,msg.name);}});}else{network.connection.on('data',msg=>{if(msg.type==='state'){msg.players.forEach((p,i)=>{sim.players[i].x=p.x;sim.players[i].y=p.y;sim.players[i].stamina=p.stamina;});Object.assign(sim.ball,msg.ball);sim.score=msg.score;sim.clock=msg.clock;sim.phase=msg.phase;remoteActive=msg.remoteActive;sim.pendingEvents.push(...(msg.events||[]));}});}network.connection.on('close',()=>say('Соединение с другом потеряно.'));network.connection.on('error',()=>say('Ошибка онлайн-соединения.'));}
 document.querySelector('#finish').onclick=()=>{ended=true;cancelAnimationFrame(frame);if(network?.peer)network.peer.destroy();state.onlinePeer=null;home();};
 render();frame=requestAnimationFrame(tick);
 }
