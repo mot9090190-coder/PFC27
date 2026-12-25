@@ -879,7 +879,7 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 
 
 /* Actual player artwork: one pre-rendered PNG atlas with 900 season-specific sprites. */
-.footballer{width:24px;height:48px;background-image:none;background-repeat:no-repeat;background-size:1440px 1440px;background-position:0 0;image-rendering:pixelated;overflow:visible;transform:translate(-50%,-58%);filter:drop-shadow(0 1px 1px #07100888);--shirt:transparent}
+.footballer{width:28px;height:56px;background-image:none;background-repeat:no-repeat;background-size:1680px 1680px;background-position:0 0;image-rendering:pixelated;overflow:visible;transform:translate(-50%,-58%);filter:drop-shadow(0 1px 1px #07100888);--shirt:transparent}
 .footballer.team-away{--shirt:transparent}
 .footballer.dir-east{transform:translate(-50%,-58%) scaleX(-1)}
 .footballer.dir-west{transform:translate(-50%,-58%)}
