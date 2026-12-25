@@ -1,10 +1,17 @@
 import { season2026_27, getStartingXI, validateSeasonDatabase } from './data/season-2026-27.js';
 import { season2016_17, getStartingXI2016_17, validateSeason2016_17 } from './data/season-2016-17.js';
 import { leagueCatalog, clubsForSeason } from './data/leagues.js';
-import { importedRosters, importedSeasonClubs } from './data/imported-rosters.js';
+import { importedRosters, importedSeasonClubs, importedLeagueNames } from './data/imported-rosters.js';
 import { createFootballerSprite, updateFootballerAnimation, triggerFootballerAction, playGoalCelebration } from './animation.js';
 import { FootballMatch } from './engine.js';
 import { openPeer, waitForFriend, joinFriend } from './online.js';
+// FC27 snapshot: expose every additional licensed league/club in the season selector.
+for (const [id, competition] of Object.entries(importedLeagueNames || {})) {
+  const clubs = importedSeasonClubs?.['2026/27']?.[id] || [];
+  if (clubs.length && !leagueCatalog.some(item => item.id === id)) {
+    leagueCatalog.push({id, name: competition, competition, country: 'INT', clubs});
+  }
+}
 const root=document.querySelector('#screen');
 const state={player:{name:'New Player',position:'ST',hair:'Dark',kit:'#bd3038',height:180},home:'Manchester City',away:'Arsenal',score:[0,0],active:0,difficulty:1,matchDuration:360,season:'2026/27',league:'eng',fuzUnlocked:false,onlinePeer:null,lineups:{}};
 const squads=Object.fromEntries(season2026_27.clubs.map(club=>[club.name,club.players]));
