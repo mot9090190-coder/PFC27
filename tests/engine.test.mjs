@@ -173,3 +173,12 @@ test('player spacing gently resolves overlapping outfield players', () => {
   assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 0.2);
   assert.ok(match.players.every(p => p.x >= 2 && p.x <= 98 && p.y >= 3 && p.y <= 97));
 });
+
+test('supports selectable tactical formations with eleven valid player positions', () => {
+  for (const formation of ['4-3-3','4-4-2','3-5-2','4-2-3-1']) {
+    const match = new FootballMatch({ formation });
+    assert.equal(match.shape.length, 11);
+    assert.equal(match.formation, formation);
+    assert.ok(match.shape.every(([x,y]) => x >= 0 && x <= 100 && y >= 0 && y <= 100));
+  }
+});
