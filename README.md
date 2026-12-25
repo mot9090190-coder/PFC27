@@ -9,7 +9,7 @@ PFC27 is an original pixel-art football game project. Its focus is a playable fo
 - Starter pixel-player editor with name, position, kit colour and height.
 - Gameplay and attribute specification in `docs/GAMEPLAY_SPEC.md`.
 - A separate simulation module in `src/engine.js`, connected to the match screen.
-- Procedural pixel-player sprites with idle, run, sprint, dribble, pass, shot, cross and tackle animation states.
+- Procedural pixel-player sprites with varied hair/skin palettes, club kit colours, idle, run, sprint, dribble, pass, shot, cross, tackle, header, celebration and goalkeeper-save animations.\n- Match engine with two-sided shooting, opponent carry/pass/shot decisions, aerial headers and a basic goalkeeper save check.\n- Automated Node regression tests: run `npm test`.
 - A sourced 2026/27 squad pack for six clubs in `src/data/season-2026-27.js`.
 
 ## Original project direction
