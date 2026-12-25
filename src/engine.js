@@ -21,7 +21,7 @@ export class FootballMatch {
         id: team * 11 + index, team, index,
         x: team ? 100-x : x, y: team ? 100-y : y,
         homeX: team ? 100-x : x, homeY: team ? 100-y : y,
-        pace: 14 + (index % 4) * 1.5, stamina: 100, hasBall: false,
+        pace: 14 + (index % 4) * 1.5, stamina: 100, hasBall: false, vx: 0, vy: 0,
         actionCooldown: 0
       }));
     }
@@ -73,11 +73,16 @@ export class FootballMatch {
     const p = this.players[playerId];
     if (!p || p.team !== allowedTeam || this.phase !== 'playing') return;
     const length = Math.hypot(dx, dy);
-    if (length < .001) return;
     const canSprint = sprint && p.stamina > 0;
     const speed = p.pace * (canSprint ? 1.55 : 1) * (this.fuzMode?1.12:1);
-    p.x = this.clamp(p.x + dx/length * speed * dt, 2, 98);
-    p.y = this.clamp(p.y + dy/length * speed * dt, 3, 97);
+    const targetVx = length < .001 ? 0 : dx/length*speed;
+    const targetVy = length < .001 ? 0 : dy/length*speed;
+    const acceleration = p.pace * 5.5;
+    const approach = (value,target,maxDelta)=>value+this.clamp(target-value,-maxDelta,maxDelta);
+    p.vx=approach(p.vx||0,targetVx,acceleration*dt);
+    p.vy=approach(p.vy||0,targetVy,acceleration*dt);
+    p.x = this.clamp(p.x + p.vx * dt, 2, 98);
+    p.y = this.clamp(p.y + p.vy * dt, 3, 97);
     p.stamina = this.clamp(p.stamina - (canSprint ? 13 : -5) * dt, 0, 100);
     if (this.owner?.id === playerId) {
       this.ball.x = p.x + (p.team === 0 ? 1.4 : -1.4);
@@ -174,8 +179,12 @@ export class FootballMatch {
     const targetX = p.x + direction * Math.min(7,goalDistance*.18);
     const targetY = this.clamp(p.y+(50-p.y)*.12,8,92);
     const dx=targetX-p.x,dy=targetY-p.y,d=Math.hypot(dx,dy)||1;
-    p.x=this.clamp(p.x+dx/d*p.pace*.42*dt,2,98);
-    p.y=this.clamp(p.y+dy/d*p.pace*.42*dt,3,97);
+    const targetSpeed=p.pace*.42;
+    const targetVx=dx/d*targetSpeed,targetVy=dy/d*targetSpeed,accel=p.pace*3.8*dt;
+    p.vx=(p.vx||0)+this.clamp(targetVx-(p.vx||0),-accel,accel);
+    p.vy=(p.vy||0)+this.clamp(targetVy-(p.vy||0),-accel,accel);
+    p.x=this.clamp(p.x+p.vx*dt,2,98);
+    p.y=this.clamp(p.y+p.vy*dt,3,97);
     this.ball.x=p.x+(p.team===0?1.4:-1.4);this.ball.y=p.y;
   }
 
@@ -268,7 +277,15 @@ export class FootballMatch {
         }
       }
       const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
-      if(d>.6){const step=Math.min(d,p.index===0?7*dt:p.pace*(this.fuzMode&&p.team===0?.52:.34)*dt);p.x=this.clamp(p.x+dx/d*step,2,98);p.y=this.clamp(p.y+dy/d*step,3,97);}
+      if(d>.6){
+        const speed=p.index===0?7:p.pace*(this.fuzMode&&p.team===0?.52:.34);
+        const ax=p.pace*3.2*dt;
+        const tvx=dx/d*speed,tvy=dy/d*speed;
+        p.vx=(p.vx||0)+this.clamp(tvx-(p.vx||0),-ax,ax);
+        p.vy=(p.vy||0)+this.clamp(tvy-(p.vy||0),-ax,ax);
+        const step=Math.min(d,Math.hypot(p.vx,p.vy)*dt);
+        p.x=this.clamp(p.x+(p.vx||0)*dt,2,98);p.y=this.clamp(p.y+(p.vy||0)*dt,3,97);
+      }else{p.vx=0;p.vy=0;}
     });
   }
 
