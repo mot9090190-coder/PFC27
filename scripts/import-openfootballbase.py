@@ -570,6 +570,8 @@ def main():
     # The latest FC 26 roster is used as the ratings snapshot for the 2026/27
     # season. Kazakhstan remains sourced from KAZ-Football because it is not
     # represented as a licensed league in the EA/SoFIFA database.
+    fc27_rosters_backup = {club: list(players) for club, players in rosters["2026/27"].items()}
+    fc27_clubs_backup = {league: set(clubs) for league, clubs in season_clubs["2026/27"].items()}
     try:
         import time
         def sofifa_json(path):
@@ -789,8 +791,12 @@ def main():
         if accepted < 60 or added_players < 1000:
             raise RuntimeError(f"SoFIFA import unexpectedly small: {accepted} clubs, {added_players} players")
     except Exception as exc:
-        print(f"SoFIFA FC 26 import failed: {exc}")
-        raise
+        # The documented SoFIFA partner API may return 403 to automated CI.
+        # Preserve the full 12 Sep 2026 FC27 snapshot rather than wiping it or
+        # publishing an empty 2026/27 season.
+        rosters["2026/27"] = defaultdict(list, fc27_rosters_backup)
+        season_clubs["2026/27"] = defaultdict(set, fc27_clubs_backup)
+        print(f"SoFIFA API unavailable ({exc}); keeping the FC27 12-Sep-2026 database snapshot.")
 
     # Keep clubs only when a usable squad of at least 12 distinct players exists.
     for season in list(season_clubs):
