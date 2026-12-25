@@ -25,7 +25,7 @@ export class FootballMatch {
         actionCooldown: 0
       }));
     }
-    this.ball = { x: 50, y: 50, vx: 0, vy: 0, owner: 9, height: 0, vz: 0, headerCooldown: 0 };
+    this.ball = { x: 50, y: 50, vx: 0, vy: 0, owner: 9, height: 0, vz: 0, headerCooldown: 0, shot: false };
     this.players[9].hasBall = true;
     this.emit('kickoff', 'Матч начался');
   }
@@ -55,6 +55,7 @@ export class FootballMatch {
   giveBall(playerId) {
     if (this.owner) this.owner.hasBall = false;
     this.ball.owner = playerId;
+    this.ball.shot = false;
     this.ball.vx = 0; this.ball.vy = 0; this.passTarget = null;
     if (playerId >= 0) {
       const p = this.players[playerId];
@@ -125,6 +126,7 @@ export class FootballMatch {
     this.ball.vx = direction * distance / travel;
     this.ball.vy = (goalY-p.y) / travel;
     this.ball.vz = finesse ? 1.5 : 2.4;
+    this.ball.shot = true;
     this.shotCooldown = .5;
     this.emit('shot', 'Удар по воротам', { playerId, team: p.team, goalY });
     return true;
