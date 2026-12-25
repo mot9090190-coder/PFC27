@@ -187,6 +187,13 @@ function renderVoxelSheet(look,shirt,number,surname){
    if(look.style%5===2){rect(v,9,31,22,3,shade(kit,1.35));}
    if(look.style%5===3){rect(v,19,26,3,17,shade(kit,1.35));}
    if(look.style%5===4){for(let q=0;q<12;q++)rect(v,10+q,26+q,2,2,shade(kit,1.35));}
+   // fine jersey construction: collar, shoulder seams, sleeve cuffs and side panels
+   rect(v,17,25,6,2,shade(kit,.52));rect(v,18,26,4,1,white);
+   rect(v,8,40,5,2,shade(kit,.58));rect(v,27,40,5,2,shade(kit,.58));
+   rect(v,13,27,1,14,shade(kit,1.28));rect(v,26,27,1,14,shade(kit,.68));
+   if(look.style%3===0){rect(v,10,35,20,1,shade(kit,1.25));}
+   if(look.style%3===1){rect(v,10,29,2,11,white);rect(v,28,29,2,11,white);}
+   if(look.style%3===2){rect(v,15,27,2,15,shade(kit,.72));rect(v,23,27,2,15,shade(kit,1.24));}
    rect(v,11,28,3,3,gold);rect(v,26,28,3,2,white);
   }
   // neck and squared head
@@ -228,7 +235,12 @@ function renderVoxelSheet(look,shirt,number,surname){
     rect(v,17,24,faceStyle===1?5:6,1,shade(skin,.68));
     if(faceStyle===3)rect(v,18,25,4,1,shade(hair,.82));
    }
-   if(look.beard>0){rect(v,13,23,14,3,shade(hair,.75));if(look.beard>1)rect(v,15,25,10,3,shade(hair,.7));}
+   if(look.beard>0){
+    const beard=shade(hair,.72);
+    if(look.beard===1){rect(v,14,23,12,2,beard);rect(v,16,25,8,1,beard);}
+    else if(look.beard===2){rect(v,13,22,14,4,beard);rect(v,15,25,10,3,beard);rect(v,17,27,6,1,beard);}
+    else{rect(v,14,22,12,3,beard);rect(v,12,24,4,2,beard);rect(v,24,24,4,2,beard);}
+   }
   }else{
    rect(v,13,12,14,12,hair);
    if(surname){for(let q=0;q<Math.min(7,surname.length);q++)rect(v,11+q*2,30,1,1,white);}
