@@ -12,26 +12,26 @@ export const season2026_27 = {
     { id:'arsenal', name:'Arsenal', country:'ENG', source:'https://www.uefa.com/uefachampionsleague/clubs/52280/squad/', players:[
       ...make(`1|David Raya
 13|Kepa Arrizabalaga
-30|Illan Meslier
-2|William Saliba
+30|Illan Meslier`, 'GK'),
+      ...make(`2|William Saliba
 3|Cristhian Mosquera
 4|Ben White
 5|Piero Hincapié
 6|Gabriel Magalhães
 12|Jurriën Timber
 15|Ezri Konsa
-33|Riccardo Calafiori
-8|Martin Ødegaard
+33|Riccardo Calafiori`, 'DEF'),
+      ...make(`8|Martin Ødegaard
 10|Eberechi Eze
-20|Noni Madueke
 23|Mikel Merino
 36|Martín Zubimendi
 39|Bruno Guimarães
-41|Declan Rice
-7|Bukayo Saka
+41|Declan Rice`, 'MID'),
+      ...make(`7|Bukayo Saka
 14|Viktor Gyökeres
 17|Christos Tzolis
-29|Kai Havertz`, 'first-team') ] },
+20|Noni Madueke
+29|Kai Havertz`, 'FWD') ] },
     { id:'man-city', name:'Manchester City', country:'ENG', source:'https://www.uefa.com/uefachampionsleague/clubs/52919/squad/', players:[
       ...make(`1|Gianluigi Donnarumma
 13|Marcus Bettinelli
