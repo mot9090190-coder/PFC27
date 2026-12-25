@@ -718,3 +718,32 @@ body:has(.in-match) .in-match .note{background:#101713dd;padding:5px 8px;border-
 .stadium-pitch:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #ffffffa8}
 .stadium-caption{position:absolute;right:16px;top:12px;color:#fff;font:800 10px 'Barlow Condensed',sans-serif;letter-spacing:2px;text-shadow:0 2px 5px #000}
 @media(max-width:760px){.team-pickers{grid-template-columns:1fr}.team-picker{padding:11px}.club-grid{max-height:190px}.club-chip.selected{min-height:84px}.in-match .footballer{transform:translate(-50%,-58%) scale(1.05)}}
+
+
+/* High-detail canvas pixel footballer models (replaces the old 18x30 CSS stick figures). */
+.footballer{
+  width:32px!important;height:48px!important;
+  transform:translate(-50%,-68%) rotate(var(--facing,0deg)) rotate(var(--lean,0deg));
+  transform-origin:50% 68%;
+  image-rendering:pixelated;
+  filter:drop-shadow(0 2px 1px #07100b66);
+}
+.footballer .sprite-art{
+  display:block;width:32px;height:48px;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  overflow:visible;
+}
+.footballer.is-idle .sprite-art{animation:pixel-idle 1.45s ease-in-out infinite}
+.footballer.is-running .sprite-art{animation:pixel-run .26s steps(2,end) infinite}
+.footballer.is-sprinting .sprite-art{animation:pixel-sprint .17s steps(2,end) infinite}
+.footballer.clip-playing .sprite-art{animation:pixel-action var(--clip-duration,350ms) ease-out}
+.footballer.active{filter:drop-shadow(0 0 4px #d8f36a) drop-shadow(0 2px 1px #07100b66)}
+@keyframes pixel-idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes pixel-run{0%{transform:translateY(0) rotate(-2deg)}100%{transform:translateY(-2px) rotate(2deg)}}
+@keyframes pixel-sprint{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes pixel-action{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
+@media(max-width:600px){
+ .footballer{width:27px!important;height:41px!important;transform:translate(-50%,-68%) scale(.86) rotate(var(--facing,0deg)) rotate(var(--lean,0deg))}
+ .footballer .sprite-art{width:32px;height:48px}
+}
