@@ -7,6 +7,7 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
  const root=document.querySelector('#screen'),countryByCode={...COUNTRY_NAMES};
  const leagues=leagueCatalog.filter(l=>!l.id.startsWith('fc27-'));
  const pool=[...new Set((availableClubs||Object.values(importedSeasonClubs?.[season]||{}).flat()).filter(Boolean))];
+ const clubsForLeague=l=>{const imported=importedSeasonClubs?.[season]?.[l.id];return Array.isArray(imported)&&imported.length?imported:(season==='2026/27'?(l.clubs||[]):Array.isArray(imported)?imported:[]);};
  const countries=[...new Set([...leagues.map(l=>l.country&&l.country!=='INT'?l.country:'INT'),'INT'])].sort((a,b)=>(countryByCode[a]||a).localeCompare(countryByCode[b]||b,'ru'));
  const picks={home:state.home||pool[0],away:state.away||pool.find(n=>n!==state.home)||pool[1]};
  const filters={home:'ENG',away:'ENG'};
@@ -21,7 +22,7 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
  function clubItems(code){
   const out=[];
   for(const name of pool){
-   const league=leagues.find(l=>(importedSeasonClubs?.[season]?.[l.id]||l.clubs||[]).includes(name));
+   const league=leagues.find(l=>clubsForLeague(l).includes(name));
    const country=league?.country&&league.country!=='INT'?league.country:'INT';
    if(country!==code||out.some(x=>x.name===name))continue;
    out.push({name,league:league?.competition||league?.name||('СЕЗОН '+season),country});
@@ -44,14 +45,14 @@ export function renderTeamSelect({state,leagueCatalog,importedSeasonClubs,onStar
    const active=picks[side]===item.name;
    return '<button type="button" class="club-team-card '+(active?'selected':'')+'" data-club="'+escapeHTML(item.name)+'"><span class="club-card-country">'+(FLAGS[item.country]||'🌍')+' '+escapeHTML(countryByCode[item.country]||item.country)+'</span>'+crest(item.name,item.country)+'<span class="club-card-name">'+escapeHTML(item.name)+'</span><span class="club-card-stars" aria-label="Сила команды '+strength(item.name)+' из 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<strength(item.name)?'lit':'')+'">★</i>').join('')+'</span><span class="club-card-league">'+escapeHTML(item.league)+'</span></button>';
   }).join(''):'<div class="team-empty">В этом сезоне нет клубов для выбранной страны.</div>';
-  box.querySelectorAll('.club-crest-image').forEach(img=>img.addEventListener('error',()=>{if(!img.dataset.cdnFallback){img.dataset.cdnFallback='1';img.src=img.src.replace('https://raw.githubusercontent.com/','https://cdn.jsdelivr.net/gh/').replace('/main/','@main/');return;}const fallback=document.createElement('span');fallback.className='club-crest-missing';fallback.setAttribute('aria-hidden','true');img.replaceWith(fallback);},{once:true}));
+  box.querySelectorAll('.club-crest-image').forEach(img=>img.addEventListener('error',()=>{if(!img.dataset.cdnFallback){img.dataset.cdnFallback='1';img.src=img.src.replace('https://raw.githubusercontent.com/','https://cdn.jsdelivr.net/gh/').replace('/main/','@main/');return;}const fallback=document.createElement('span');fallback.className='club-crest-missing';fallback.setAttribute('aria-hidden','true');img.replaceWith(fallback);}));
   box.querySelectorAll('[data-club]').forEach(card=>card.onclick=()=>{
    picks[side]=card.dataset.club;state[side]=picks[side];renderSide(side);
    noticeEl.textContent=picks.home===picks.away?'Нужны две разные команды. Выбери другой клуб.':'Выбрано: '+picks.home+' — '+picks.away+'. Нажми «Далее», когда будешь готов.';
   });
  }
  for(const side of ['home','away']){
-  const league=leagues.find(l=>(importedSeasonClubs?.[season]?.[l.id]||l.clubs||[]).includes(picks[side]));
+  const league=leagues.find(l=>clubsForLeague(l).includes(picks[side]));
   filters[side]=league?.country&&league.country!=='INT'?league.country:'INT';
  }
  renderSide('home');renderSide('away');
