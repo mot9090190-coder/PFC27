@@ -11,9 +11,19 @@ const scenes = [
 ];
 
 function makePlayer(name,team,season){
- const player=createFootballerSprite(team,0,{name,season});
- player.classList.add('trailer-player');
- return player;
+ const key=String(name).toUpperCase();
+ const looks={
+  MESSI:{hair:'#29201c',skin:'#c88f6c',shirt:'#b9d7ee',shorts:'#263b77',beard:true,style:'messi'},
+  RONALDO:{hair:'#211d1a',skin:'#d7a27d',shirt:'#f2f0e8',shorts:'#e8e6df',beard:false,style:'ronaldo'},
+  NEYMAR:{hair:'#d6bd73',skin:'#c88f6c',shirt:'#e6c83d',shorts:'#1d2739',beard:true,style:'neymar'},
+  MARTÍNEZ:{hair:'#2b211d',skin:'#c88f6c',shirt:'#d9bd3d',shorts:'#263b77',beard:false,style:'keeper'},
+  MBAPPÉ:{hair:'#171717',skin:'#8f5d43',shirt:'#263d91',shorts:'#17264e',beard:false,style:'mbappe'},
+  MUANI:{hair:'#211a17',skin:'#9a6549',shirt:'#263d91',shorts:'#17264e',beard:false,style:'muani'}
+ };
+ const look=looks[key]||{hair:'#211b18',skin:'#c88f6c',shirt:team?'#c93c35':'#eeeae0',shorts:'#27334c',beard:false,style:'generic'};
+ const el=document.createElement('div');el.className='manual-legend trailer-player '+(team?'away':'home')+' star-'+(look.style||'generic');el.setAttribute('aria-label',name);
+ el.innerHTML='<svg viewBox="0 0 48 88" role="img" aria-label="'+name+' pixel footballer" shape-rendering="crispEdges"><ellipse cx="24" cy="84" rx="15" ry="3" fill="#06120c" opacity=".55"/><path d="M17 56h7v19h-7zM25 56h7v19h-7z" fill="'+look.skin+'"/><path d="M14 73h11v5H10v-3zM25 73h10v5H25z" fill="#17191d"/><path d="M12 30h24l4 25-7 4H15l-7-4z" fill="'+look.shirt+'" stroke="#111820" stroke-width="2"/><path d="M19 31h10v24H19z" fill="#ffffff" opacity=".14"/><path d="M12 35 5 51l5 3 8-13M36 35l7 16-5 3-8-13" fill="'+look.skin+'" stroke="#17191d" stroke-width="2"/><path d="M14 57h10v8H14zM25 57h10v8H25z" fill="'+look.shorts+'" stroke="#111820" stroke-width="2"/><path d="M16 7h17v20H16z" fill="'+look.skin+'" stroke="#17191d" stroke-width="2"/><path d="M14 11V6l5-4h13l5 6v7h-5l-2-4-8 1-3 4z" fill="'+look.hair+'"/>'+(look.beard?'<path d="M16 20h3v4h3v2h7v-2h3v-5h2v9l-5 4H21l-5-4z" fill="'+look.hair+'"/>':'')+(look.style==='neymar'?'<path d="M15 8 18 2h13l5 6-4 2H17z" fill="#e3d18e"/>':'')+'<path d="M20 16h2v2h-2zM29 16h2v2h-2z" fill="#171717"/><path d="M22 22h5" stroke="#603d30" stroke-width="1.5"/></svg>';
+ return el;
 }
 function speak(text,index){
  if(!('speechSynthesis'in window)||!window.pfcTrailerVoice)return;
@@ -41,13 +51,13 @@ function renderScene(stage,scene,index){
  stage.innerHTML='';
  const stadium=document.createElement('div');stadium.className='trailer-stadium';
  stadium.innerHTML='<div class="trailer-roof"></div><div class="trailer-crowd"></div><div class="trailer-lights"></div><div class="trailer-pitch"><i class="trailer-line"></i><i class="trailer-circle"></i><i class="trailer-box"></i><i class="trailer-ball"></i></div>';
- const left=makePlayer(scene.left,index%2,'2016/17');left.classList.add('trailer-star','star-'+scene.move);
+ const left=makePlayer(scene.left,index%2,'2016/17');left.classList.add('trailer-star');
  const right=makePlayer(scene.right,1-index%2,'2016/17');right.classList.add('trailer-opponent','opp-'+scene.move);
  stadium.append(left,right);
  const ball=stadium.querySelector('.trailer-ball');
  if(scene.move==='overhead')left.dataset.clip='act-shoot-01';
  if(scene.move==='dribble'||scene.move==='feint')left.classList.add('is-running');
- if(scene.move==='save')right.classList.add('keeper-diving');
+ if(scene.move==='save')left.classList.add('keeper-diving');
  if(scene.move==='celebrate')left.classList.add('is-sprinting');
  const caption=document.createElement('div');caption.className='trailer-caption';caption.innerHTML='<small>'+scene.tag+'</small><h2>'+scene.title+'</h2><p>'+scene.line+'</p>';
  const brand=document.createElement('div');brand.className='trailer-brand';brand.innerHTML='<b>PFC<span>27</span></b><small>PIXEL FOOTBALL CAREER</small>';
