@@ -543,9 +543,9 @@ def main():
                 page_text = " ".join(" ".join(parser.parts).split())
                 headings = []
                 for label, group in group_labels:
-                    headings.extend((match.start(), group) for match in re.finditer(label + r"\\s*:", page_text, re.I))
+                    headings.extend((match.start(), group) for match in re.finditer(label + r"\s*:", page_text, re.I))
                 headings.sort(key=lambda item: item[0])
-                roster_entries = re.finditer(r"№\\s*(\\d+)\\s*[-–]\\s*([^,(;]+)", page_text)
+                roster_entries = re.finditer(r"№\s*(\d+)\s*[-–]\s*([^,(;]+)", page_text)
                 for entry in roster_entries:
                     prior = [item for item in headings if item[0] < entry.start()]
                     if not prior:
