@@ -8,7 +8,7 @@
 </style></head><body><div class="app">
 <header><div><span class="logo">PFC<em>27</em></span><span class="sub">PIXEL PLAYER LAB</span></div><button id="home">← В игру</button></header>
 <div class="layout">
-<section class="preview"><div class="previewTop"><span class="chip">ORIGINAL PLAYER PNG · 4 VIEWS</span><span class="chip" id="poseLabel">FRONT · IDLE</span></div><canvas id="screen" width="256" height="768"></canvas><div class="previewBottom"><div><button data-view="front" class="active">FRONT</button><button data-view="side">SIDE</button><button data-view="back">BACK</button><button data-view="side2">SIDE 2</button></div><div><button id="motion">▶ RUN</button></div></div></section>
+<section class="preview"><div class="previewTop"><span class="chip">ORIGINAL PLAYER PNG · 4 VIEWS</span><span class="chip" id="poseLabel">FRONT · IDLE</span></div><canvas id="screen" width="256" height="768"></canvas><div class="previewBottom"><div><button data-view="front" class="active">FRONT</button><button data-view="side">SIDE</button><button data-view="back">BACK</button><button data-view="side2">SIDE 2</button></div><div><button id="motion">ПРОСМОТР МОДЕЛИ</button></div></div></section>
 <aside class="panel"><div class="panelHead"><strong>Создание футболиста</strong><span class="pill">SPRITE EDITOR</span></div>
 <nav class="tabs"><button class="active" data-tab="identity">Лицо</button><button data-tab="body">Тело</button><button data-tab="kit">Форма</button><button data-tab="extras">Детали</button></nav>
 <div id="identity" class="tab">
@@ -167,7 +167,7 @@ function exportJson(){download(new Blob([JSON.stringify({format:'PFC27_PIXEL_PLA
 $('exportPng').onclick=exportPng;$('exportSheet').onclick=exportSheet;$('exportRun').onclick=exportRun;$('saveToGame').onclick=saveToGame;$('saveJson').onclick=exportJson;$('loadJson').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const p=JSON.parse(reader.result);if(!['PFC27_PIXEL_PLAYER_V2','PFC27-PIXEL-PLAYER-1'].includes(p.format))throw Error('Файл не является профилем PFC27');Object.keys(defaults).forEach(k=>{if(p[k]!==undefined&&$(k)){const el=$(k);if(el.type==='checkbox')el.checked=!!p[k];else el.value=p[k]}});updateFromInputs();$('status').textContent='Профиль загружен'}catch(err){$('status').textContent=err.message}};reader.readAsText(f);e.target.value=''};
 $('reset').onclick=()=>{Object.keys(defaults).forEach(k=>{const el=$(k);if(el){if(el.type==='checkbox')el.checked=defaults[k];else el.value=defaults[k]}});updateFromInputs();$('status').textContent='Внешность сброшена'};
-$('motion').onclick=()=>{running=!running;$('motion').textContent=running?'Ⅱ STOP':'▶ RUN';if(running)animate();else{cancelAnimationFrame(raf);frame=0;render()}};
+$('motion').onclick=()=>{running=!running;$('motion').textContent=running?'Ⅱ STOP':'ПРОСМОТР МОДЕЛИ';if(running){frame=0;animate()}else{cancelAnimationFrame(raf);frame=0;render()}};
 function animate(){if(!running)return;frame++;render();raf=requestAnimationFrame(animate)}
 $('home').onclick=()=>location.href='../';try{const saved=JSON.parse(localStorage.getItem('pfc27-pixel-editor-draft')||'null');if(saved){Object.keys(defaults).forEach(k=>{if(saved[k]!==undefined&&$(k)){const el=$(k);if(el.type==='checkbox')el.checked=!!saved[k];else el.value=saved[k]}})}}catch{}updateFromInputs();
 
@@ -205,17 +205,17 @@ function pfcDraw(){
  }
  tctx.putImageData(img,0,0);
  ctx.clearRect(0,0,256,768);
- const h=clamp(+s.height||100,90,112)/100,w=clamp(+s.build||100,82,120)/100;
+ const h=clamp(+s.height||100,90,112)/100,w=clamp(+s.build||100,82,120)/100*(clamp(+s.shoulders||100,85,120)/100);
  const drawW=256*w,drawH=768*h;
  ctx.imageSmoothingEnabled=false;
  ctx.drawImage(temp,(256-drawW)/2,768-drawH,drawW,drawH);
  // Head scale is an actual independent transform, preserving the user's base sprite.
- const hs=clamp(+s.head||100,85,118)/100;
+ const hs=clamp(+s.head||100,85,118)/100;const faceW=s.face==='round'?1.08:(s.face==='square'?1.05:0.97);
  if(hs!==1){
   const head=document.createElement('canvas');head.width=144;head.height=225;
   head.getContext('2d').drawImage(temp,56,40,144,225,0,0,144,225);
   ctx.clearRect(56,40,144,225);
-  ctx.drawImage(head,128-72*hs,40,144*hs,225*hs);
+  ctx.drawImage(head,128-72*hs*faceW,40,144*hs*faceW,225*hs);
  }
  // Leg length changes the lower-body section while keeping the boots near the ground.
  const ls=clamp(+s.legs||100,88,112)/100;
