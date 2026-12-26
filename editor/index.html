@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101216">
+<title>PFC27 — Редактор футболиста</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#191d24;--line:#303641;--muted:#929baa;--text:#f3f5f8;--accent:#d7ff55}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px system-ui, sans-serif}
+button,input{font:inherit}button{color:inherit;background:#252b35;border:1px solid var(--line);border-radius:9px;padding:10px 12px}button:active{transform:scale(.98)}button.active{border-color:var(--accent);color:var(--accent)}.app{height:100dvh;display:flex;flex-direction:column}
+header{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);background:#15191f}
+.brand{font-weight:900;letter-spacing:.08em}.brand b{color:var(--accent)}.sub{font-size:11px;color:var(--muted)}
+main{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:10px;padding:10px}
+.work{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tabs{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line)}.tabs button{flex:1}
+.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:12px;background-color:#20252d;background-image:linear-gradient(45deg,#292f38 25%,transparent 25%),linear-gradient(-45deg,#292f38 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#292f38 75%),linear-gradient(-45deg,transparent 75%,#292f38 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+canvas{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;touch-action:none;image-rendering:pixelated;box-shadow:0 8px 35px #0008}
+.hint{position:absolute;bottom:9px;left:10px;color:#aeb6c2;font-size:11px;background:#101216c9;padding:5px 8px;border-radius:6px;pointer-events:none}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-top:1px solid var(--line)}.tools button{padding:8px 10px}
+.side{min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+h2{font-size:14px;margin:2px 0 10px}.group{padding:10px 0;border-top:1px solid var(--line)}label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.row{display:flex;align-items:center;gap:8px}.row>*{min-width:0}.row button{flex:1}.wide{width:100%}input[type=color]{width:44px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#252b35}input[type=range]{width:100%;accent-color:var(--accent)}input[type=file]{display:none}.value{font-variant-numeric:tabular-nums;color:var(--text);font-size:12px}.note{font-size:11px;color:var(--muted);line-height:1.45}.primary{background:var(--accent);color:#12150a;border-color:var(--accent);font-weight:800}.danger{color:#ff9b9b}.status{min-height:18px;font-size:11px;color:var(--accent);margin-top:8px}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr) 160px;gap:6px;padding:6px}.side{padding:8px}.side button{padding:8px 6px;font-size:12px}.tabs{padding:6px}.tabs button{padding:8px 4px;font-size:12px}.tools{padding:6px;gap:4px}.tools button{padding:7px 8px;font-size:12px}header{height:46px}}
+@media(max-width:430px){main{grid-template-columns:minmax(0,1fr) 138px}.sub{display:none}}
+</style>
+</head>
+<body><div class="app">
+<header><div><div class="brand">PFC<b>27</b> / EDITOR</div><div class="sub">Редактор перерисовки футболиста</div></div><div class="sub" id="saveState">Новый проект</div></header>
+<main>
+<section class="work">
+<nav class="tabs" aria-label="Ракурс">
+<button class="active" data-view="front">Спереди</button><button data-view="side">Сбоку</button><button data-view="back">Сзади</button><button data-view="extra">Доп.</button>
+</nav>
+<div class="stage"><canvas id="canvas" width="512" height="768"></canvas><div class="hint">Рисуй пальцем или мышью · каждый ракурс редактируется отдельно</div></div>
+<div class="tools">
+<button class="active" data-tool="brush">Кисть</button><button data-tool="eraser">Ластик</button><button data-tool="eyedropper">Пипетка</button><button id="undo">↶</button><button id="redo">↷</button><button id="clear" class="danger">Очистить слой</button>
+</div>
+</section>
+<aside class="side">
+<h2>Слои и инструменты</h2>
+<div class="group"><label>Изображение для этого ракурса</label><label class="wide primary" style="display:block;text-align:center;cursor:pointer">Загрузить PNG/JPG<input id="upload" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="note">Загружай отдельный файл для каждого ракурса. Редактор не будет показывать соседние стороны поверх текущей.</p></div>
+<div class="group"><label>Цвет кисти</label><div class="row"><input id="color" type="color" value="#777777"><span class="value" id="hex">#777777</span></div></div>
+<div class="group"><label>Размер кисти <span class="value" id="sizeText">12 px</span></label><input id="size" type="range" min="1" max="80" value="12"></div>
+<div class="group"><label>Масштаб холста <span class="value" id="zoomText">100%</span></label><input id="zoom" type="range" min="50" max="200" value="100"></div>
+<div class="group"><button id="savePng" class="wide">Скачать PNG ракурса</button></div>
+<div class="group"><button id="saveProject" class="wide primary">Сохранить весь проект</button><label class="wide" style="display:block;text-align:center;margin-top:8px;cursor:pointer"><button class="wide" type="button">Открыть проект JSON</button><input id="loadProject" type="file" accept="application/json"></label></div>
+<div class="group"><div class="note">Сохранение проекта включает все четыре ракурса и их рисунки. Файлы остаются на твоём устройстве после скачивания.</div><div class="status" id="status" role="status"></div></div>
+</aside>
+</main></div>
+<script>
+const views=['front','side','back','extra'],names={front:'Спереди',side:'Сбоку',back:'Сзади',extra:'Доп.'};
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+const state={view:'front',tool:'brush',color:'#777777',size:12,zoom:100,data:{},history:{},redo:{}};
+for(const v of views){state.data[v]={base:null,paint:null};state.history[v]=[];state.redo[v]=[]}
+let drawing=false,last=null;
+const status=t=>{document.getElementById('status').textContent=t;document.getElementById('saveState').textContent=t};
+function layer(v){if(!state.data[v].paint){const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;state.data[v].paint=c}return state.data[v].paint}
+function snapshot(){const v=state.view;state.history[v].push(layer(v).toDataURL());if(state.history[v].length>30)state.history[v].shift();state.redo[v]=[]}
+function render(){ctx.clearRect(0,0,canvas.width,canvas.height);const d=state.data[state.view];if(d.base){const im=new Image();im.onload=()=>{if(state.view===d.view||true){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);ctx.drawImage(layer(state.view),0,0)}};im.src=d.base}else ctx.fillStyle='rgba(255,255,255,0.025)',ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(layer(state.view),0,0)}
+function changeView(v){state.view=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render();status('Ракурс: '+names[v])}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>changeView(b.dataset.view));
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{state.tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b))});
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function stroke(a,b){const c=layer(state.view).getContext('2d');c.lineCap='round';c.lineJoin='round';c.lineWidth=state.size;if(state.tool==='eraser'){c.globalCompositeOperation='destination-out'}else{c.globalCompositeOperation='source-over';c.strokeStyle=state.color}c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.globalCompositeOperation='source-over'}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=point(e);if(state.tool==='eyedropper'){const merged=document.createElement('canvas');merged.width=canvas.width;merged.height=canvas.height;const m=merged.getContext('2d');if(state.data[state.view].base){const im=new Image();im.onload=()=>{m.drawImage(im,0,0,canvas.width,canvas.height);m.drawImage(layer(state.view),0,0);const d=m.getImageData(p.x,p.y,1,1).data;state.color='#'+[...d].slice(0,3).map(x=>x.toString(16).padStart(2,'0')).join('');document.getElementById('color').value=state.color;document.getElementById('hex').textContent=state.color};im.src=state.data[state.view].base}else{m.drawImage(layer(state.view),0,0);const d=m.getImageData(p.x,p.y,1,1).data;state.color='#'+[...d].slice(0,3).map(x=>x.toString(16).padStart(2,'0')).join('');document.getElementById('color').value=state.color;document.getElementById('hex').textContent=state.color}}else{snapshot();drawing=true;last=p;stroke(p,{x:p.x+.01,y:p.y+.01});render()}});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);stroke(last,p);last=p;render()});function stop(){drawing=false;last=null}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+document.getElementById('upload').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const k=Math.min(c.width/im.width,c.height/im.height);const w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);state.data[state.view].base=c.toDataURL('image/png');state.data[state.view].view=state.view;state.data[state.view].paint=state.data[state.view].paint||null;render();status('Изображение загружено: '+names[state.view]);URL.revokeObjectURL(url)};im.src=url;e.target.value=''};
+document.getElementById('color').oninput=e=>{state.color=e.target.value;document.getElementById('hex').textContent=state.color};
+document.getElementById('size').oninput=e=>{state.size=+e.target.value;document.getElementById('sizeText').textContent=state.size+' px'};
+document.getElementById('zoom').oninput=e=>{state.zoom=+e.target.value;canvas.style.transform='scale('+state.zoom/100+')';document.getElementById('zoomText').textContent=state.zoom+'%'};
+function restore(url){const im=new Image();im.onload=()=>{const c=layer(state.view).getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.drawImage(im,0,0);render()};im.src=url}
+document.getElementById('undo').onclick=()=>{const h=state.history[state.view];if(!h.length)return;state.redo[state.view].push(layer(state.view).toDataURL());restore(h.pop());status('Отменено')};
+document.getElementById('redo').onclick=()=>{const h=state.redo[state.view];if(!h.length)return;state.history[state.view].push(layer(state.view).toDataURL());restore(h.pop());status('Возвращено')};
+document.getElementById('clear').onclick=()=>{snapshot();layer(state.view).getContext('2d').clearRect(0,0,canvas.width,canvas.height);render();status('Слой очищен')};
+function mergedCanvas(v){const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const x=c.getContext('2d');const d=state.data[v];if(d.base){const im=new Image();return new Promise(ok=>{im.onload=()=>{x.drawImage(im,0,0,c.width,c.height);x.drawImage(layer(v),0,0);ok(c)};im.src=d.base})}x.drawImage(layer(v),0,0);return Promise.resolve(c)}
+document.getElementById('savePng').onclick=async()=>{const c=await mergedCanvas(state.view);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='pfc27-'+state.view+'.png';a.click();status('PNG сохранён')};
+document.getElementById('saveProject').onclick=()=>{const data={format:'PFC27-EDITOR-1',size:[canvas.width,canvas.height],views:{}};for(const v of views)data.views[v]={base:state.data[v].base,paint:layer(v).toDataURL()};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pfc27-player-project.json';a.click();status('Проект сохранён в JSON')};
+document.getElementById('loadProject').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(d.format!=='PFC27-EDITOR-1')throw Error('Неподдерживаемый файл');for(const v of views){state.data[v].base=d.views[v]?.base||null;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;c.getContext('2d').drawImage(im,0,0);state.data[v].paint=c;if(v===state.view)render()};im.src=d.views[v]?.paint||''}status('Проект открыт')}catch(err){status('Ошибка проекта: '+err.message)}};reader.readAsText(f);e.target.value=''};
+render();
+</script></body></html>
