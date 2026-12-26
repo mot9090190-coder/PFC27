@@ -173,7 +173,7 @@ $('home').onclick=()=>location.href='../';try{const saved=JSON.parse(localStorag
 
 /* PFC27 original-sprite editor layer */
 const pfcBase = new Image();
-pfcBase.src = '../assets/base-player-4-views.webp';
+pfcBase.src = '../assets/base-player-4-views-small.webp';
 let pfcBaseReady = false;
 pfcBase.onload = () => { pfcBaseReady = true; render(); };
 pfcBase.onerror = () => { $('status').textContent = 'Не удалось загрузить оригинальный PNG модели.'; };
@@ -183,7 +183,7 @@ function pfcDraw(){
  const vIndex={front:0,side:1,back:2,side2:3}[view]??0;
  const temp=document.createElement('canvas');temp.width=256;temp.height=768;
  const tctx=temp.getContext('2d',{willReadFrequently:true});
- tctx.drawImage(pfcBase,vIndex*256,0,256,768,0,0,256,768);
+ tctx.drawImage(pfcBase,vIndex*128,0,128,384,0,0,256,768);
  const img=tctx.getImageData(0,0,256,768),d=img.data;
  for(let y=0;y<768;y++)for(let x=0;x<256;x++){
   const i=(y*256+x)*4,a=d[i+3];if(a<12)continue;
