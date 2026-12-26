@@ -5,10 +5,35 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px system-ui,-apple-system,Arial}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:7px;background:#293542;color:var(--text);padding:8px 10px}button:active{transform:translateY(1px)}button.active{border-color:var(--accent);color:var(--accent);background:#303b2b}.app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}header{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#171e27;border-bottom:1px solid var(--line)}.logo{font-weight:950;letter-spacing:1.8px}.logo em{font-style:normal;color:var(--accent)}.sub{font-size:9px;color:var(--muted);letter-spacing:1px;margin-left:8px}.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:9px;padding:9px}.preview{position:relative;min-width:0;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#354453 0,#202b36 48%,#151c25 100%);display:flex;align-items:center;justify-content:center}.preview:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:20px 20px;pointer-events:none}.preview canvas{position:relative;height:min(94%,620px);width:auto;max-width:94%;aspect-ratio:1/3;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:pan-y}.previewTop{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}.chip{background:#101720d9;border:1px solid #ffffff20;border-radius:5px;padding:5px 7px;font-size:9px;letter-spacing:.7px;color:#c8d2dc}.previewBottom{position:absolute;z-index:2;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:5px}.previewBottom button{font-size:10px;background:#141c25e8}.previewBottom .active{background:#303b2b}.panel{min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px;scrollbar-width:thin;scrollbar-color:#526071 transparent}.panelHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.panelHead strong{font-size:14px}.pill{font-size:9px;color:var(--accent);border:1px solid #60723b;border-radius:4px;padding:4px 6px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}.tabs button{padding:8px 2px;font-size:10px}.section{border-top:1px solid var(--line);padding:10px 0}.section h3{font-size:11px;margin:0 0 8px;color:#e3eaf0;letter-spacing:.3px}.field{margin:9px 0}.field label{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px;margin-bottom:5px}.field output{color:var(--text);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent)}select,input[type=text]{width:100%;min-width:0;background:#273441;border:1px solid var(--line);border-radius:6px;color:white;padding:8px}input[type=color]{width:38px;height:32px;border:1px solid var(--line);border-radius:6px;background:#273441;padding:2px}.colorrow{display:grid;grid-template-columns:1fr 38px;gap:7px;align-items:center}.swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.swatch{width:23px;height:23px;padding:0;border-radius:5px;border:2px solid #ffffff35}.swatch.active{outline:2px solid var(--accent);outline-offset:1px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.primary{background:var(--accent);color:#1a230d;border-color:var(--accent);font-weight:850}.smallnote{font-size:9px;line-height:1.45;color:var(--muted)}.status{min-height:14px;color:var(--accent);font-size:10px;margin-top:7px}.hidden{display:none!important}.toggle{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;padding:5px 0}.toggle input{accent-color:var(--accent)}
 @media(max-width:700px){.layout{grid-template-columns:minmax(0,1fr) 190px;gap:6px;padding:6px}.panel{padding:8px}.tabs button{font-size:9px}.field label{font-size:9px}.previewBottom button{padding:7px 6px;font-size:9px}.sub{display:none}}
 @media(max-width:390px){.layout{grid-template-columns:minmax(0,1fr) 164px}.panel{padding:6px}.section{padding:8px 0}.tabs{gap:3px}.tabs button{font-size:8px}}
+
+/* PFC27 CREATOR STUDIO UPDATE */
+:root{--bg:#080d13;--panel:#111923;--panel2:#182330;--line:#2b3b4c;--text:#f5f7fa;--muted:#91a2b4;--accent:#c9ff55}
+body{background:radial-gradient(ellipse at 18% 0%,#1c2d3c 0,transparent 42%),#080d13;font-family:Inter,system-ui,-apple-system,Arial}
+header{height:54px;background:#0b121bdc;border-color:#293949;backdrop-filter:blur(18px);padding:0 18px}
+.logo{font-size:16px;letter-spacing:2.5px}.sub{font-size:10px;letter-spacing:2px}
+.layout{gap:12px;padding:12px}
+.preview{border-radius:15px;border-color:#314354;background:radial-gradient(ellipse at 50% 42%,#4a5b69 0,#263544 38%,#111a24 78%,#0a1018 100%);box-shadow:inset 0 0 90px #05090f88,0 18px 50px #0006}
+.preview:before{background-image:linear-gradient(#d8e7f508 1px,transparent 1px),linear-gradient(90deg,#d8e7f508 1px,transparent 1px);background-size:24px 24px}
+.preview:after{content:"";position:absolute;inset:auto 12% 8%;height:18%;background:radial-gradient(ellipse,#9cb0bf18,transparent 68%);pointer-events:none}
+.preview canvas{height:min(90%,690px);max-width:88%;filter:drop-shadow(0 18px 12px #05080d88);transform-origin:50% 50%;transition:filter .2s}
+.previewTop{top:14px;left:14px;right:14px}.chip{border-radius:7px;background:#09111bdc;border-color:#a8bed022;letter-spacing:1.2px}
+.previewBottom{bottom:14px;left:14px;right:14px;align-items:center}.previewBottom button{border-radius:8px;background:#101a25ed;border-color:#71839755;padding:9px 11px;font-size:10px;letter-spacing:.6px}
+.previewBottom button.active,.previewBottom button:hover{background:#c9ff55;color:#111a0b;border-color:#c9ff55}
+.panel{border-radius:15px;background:linear-gradient(160deg,#172330,#0e151e);border-color:#344657;padding:14px;box-shadow:0 18px 50px #0005}
+.panelHead strong{font-size:15px;letter-spacing:.2px}.pill{border-color:#7c9d3c;color:#d5ff73}
+.tabs{gap:6px}.tabs button{border-radius:8px;background:#0e1721;padding:10px 4px;font-weight:750;letter-spacing:.2px}.tabs button.active{background:#c9ff55;color:#10170b;border-color:#c9ff55}
+.section{border-color:#2a3a49;padding:13px 0}.section h3{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#d9e4ed}
+.field{margin:11px 0}.field label,.toggle{color:#aebdca;font-size:11px}
+select,input[type=text]{background:#0b141e;border-color:#344656;border-radius:8px;padding:10px}
+input[type=color]{border-radius:8px;background:#0b141e;border-color:#344656}
+button{border-radius:8px;transition:background .15s,border-color .15s,color .15s}
+.actions button{min-height:38px}.primary{background:#c9ff55;border-color:#c9ff55;color:#10170b}
+.status{padding:7px 9px;border-radius:7px;background:#c9ff5510}
+@media(max-width:700px){header{height:48px;padding:0 10px}.layout{gap:7px;padding:7px}.preview{border-radius:10px}.panel{border-radius:10px;padding:8px}.previewBottom{left:5px;right:5px;bottom:6px}.previewBottom button{padding:7px 6px;font-size:8px}.preview canvas{height:min(84%,620px)}}
 </style></head><body><div class="app">
 <header><div><span class="logo">PFC<em>27</em></span><span class="sub">PIXEL PLAYER LAB</span></div><button id="home">← В игру</button></header>
 <div class="layout">
-<section class="preview"><div class="previewTop"><span class="chip">ORIGINAL PLAYER PNG · 4 VIEWS</span><span class="chip" id="poseLabel">FRONT · IDLE</span></div><canvas id="screen" width="256" height="768"></canvas><div class="previewBottom"><div><button data-view="front" class="active">FRONT</button><button data-view="side">SIDE</button><button data-view="back">BACK</button><button data-view="side2">SIDE 2</button></div><div><button id="motion">ПРОСМОТР МОДЕЛИ</button></div></div></section>
+<section class="preview"><div class="previewTop"><span class="chip">ORIGINAL PLAYER PNG · 4 VIEWS</span><span class="chip" id="poseLabel">FRONT · IDLE</span></div><canvas id="screen" width="256" height="768"></canvas><div class="previewBottom"><div><button data-view="front" class="active">FRONT</button><button data-view="side">SIDE</button><button data-view="back">BACK</button><button data-view="side2">SIDE 2</button></div><div><button id="motion">▶ АНИМАЦИЯ</button><button id="zoomOut" aria-label="Уменьшить">−</button><button id="zoomIn" aria-label="Увеличить">+</button></div></div></section>
 <aside class="panel"><div class="panelHead"><strong>Создание футболиста</strong><span class="pill">SPRITE EDITOR</span></div>
 <nav class="tabs"><button class="active" data-tab="identity">Лицо</button><button data-tab="body">Тело</button><button data-tab="kit">Форма</button><button data-tab="extras">Детали</button></nav>
 <div id="identity" class="tab">
@@ -161,7 +186,7 @@ function download(blob,name){const a=document.createElement('a'),u=URL.createObj
 function exportView(v,scale=4){const old=view;view=v;draw();const out=document.createElement('canvas');out.width=96*scale;out.height=144*scale;const c=out.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(canvas,0,0,out.width,out.height);view=old;draw();return out}
 function exportPng(){const out=document.createElement('canvas');out.width=768;out.height=2304;const c=out.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(canvas,0,0,768,2304);out.toBlob(b=>download(b,'pfc27-player-'+view+'.png'))}
 function exportSheet(){const out=document.createElement('canvas');out.width=256*3;out.height=768;const c=out.getContext('2d');c.imageSmoothingEnabled=false;['front','side','back'].forEach((v,i)=>{view=v;draw();c.drawImage(canvas,i*256,0)});view='front';render();out.toBlob(b=>download(b,'pfc27-player-3-views.png'))}
-function exportRun(){$('status').textContent='Базовая модель пока статична: экспортируй PNG или лист ракурсов. Кадры анимации добавим отдельно.'}
+function exportRun(){const old=running;running=true;const out=document.createElement('canvas');out.width=256*6;out.height=768;const oc=out.getContext('2d');oc.imageSmoothingEnabled=false;for(let i=0;i<6;i++){frame=i*3;render();oc.drawImage(canvas,i*256,0)}running=old;frame=0;render();out.toBlob(b=>download(b,'pfc27-run-cycle-6-frames.png'));$('status').textContent='Экспортирован цикл бега: 6 кадров.'}
 function saveToGame(){try{localStorage.setItem('pfc27-pixel-player',JSON.stringify({format:'PFC27_PIXEL_PLAYER_V2',...s}))}catch{}const hairMap={fade:1,crop:0,curly:3,long:4,spikes:6,buzz:0,bald:0},skinMap={'#f2c49b':0,'#d99b70':1,'#b87550':2,'#895438':3,'#593a2d':4};const skinKey=Object.keys(skinMap).find(k=>k.toLowerCase()===s.skin.toLowerCase());const profile={hairStyle:hairMap[s.hairStyle]??0,hairColor:s.hair,hairLength:s.hairStyle==='long'?3:s.hairStyle==='curly'?2:1,eyeStyle:0,eyeColor:s.eyes,browStyle:s.brows==='thin'?0:s.brows==='thick'?2:1,beardStyle:s.beard==='none'?0:s.beard==='stubble'?1:3,beardColor:s.hair,faceShape:s.face==='oval'?0:s.face==='round'?1:3,skinTone:skinMap[skinKey]??1};try{localStorage.setItem('pfc27-custom-player',JSON.stringify(profile));$('status').textContent='Внешность сохранена для основной игры PFC27.'}catch(e){$('status').textContent='Не удалось сохранить: память браузера недоступна.'}}
 function exportJson(){download(new Blob([JSON.stringify({format:'PFC27_PIXEL_PLAYER_V2',...s},null,2)],{type:'application/json'}),'pfc27-player.json')}
 $('exportPng').onclick=exportPng;$('exportSheet').onclick=exportSheet;$('exportRun').onclick=exportRun;$('saveToGame').onclick=saveToGame;$('saveJson').onclick=exportJson;$('loadJson').onclick=()=>$('file').click();
@@ -253,4 +278,36 @@ function pfcDraw(){
 draw = pfcDraw;
 function render(){draw();$('poseLabel').textContent=view.toUpperCase()+' · '+(running?'RUN':'IDLE')}
 
+
+/* CREATOR STUDIO: visible sprite animation + free view control */
+const pfcDrawStatic=pfcDraw;
+let pfcZoom=1,pfcDragX=0,pfcPointer=null,pfcMotion='idle';
+pfcDraw=function(){
+ if(!pfcBaseReady){pfcDrawStatic();return;}
+ const t=frame/60;
+ const moving=running||pfcMotion!=='idle';
+ const bob=moving?Math.sin(t*12)*5:Math.sin(t*2)*1.2;
+ const lean=running?Math.sin(t*12)*.035:(pfcMotion==='kick'?Math.sin(t*9)*.07:0);
+ const squash=moving?1+Math.sin(t*24)*.012:1;
+ ctx.save();
+ ctx.translate(128,384+bob);
+ ctx.rotate(lean);
+ ctx.scale(1,squash);
+ ctx.translate(-128,-384);
+ pfcDrawStatic();
+ ctx.restore();
+};
+function pfcSetView(next){view=next;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));render();}
+const pfcViewOrder=['front','side','back','side2'];
+canvas.style.touchAction='none';
+canvas.addEventListener('pointerdown',e=>{pfcPointer={x:e.clientX,y:e.clientY,base:pfcDragX};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!pfcPointer)return;const dx=e.clientX-pfcPointer.x;pfcDragX=pfcPointer.base+dx;const idx=(Math.floor(pfcDragX/48)%4+4)%4;pfcSetView(pfcViewOrder[idx]);});
+const pfcEndDrag=()=>{pfcPointer=null};canvas.addEventListener('pointerup',pfcEndDrag);canvas.addEventListener('pointercancel',pfcEndDrag);
+$('zoomIn').onclick=()=>{pfcZoom=Math.min(1.7,pfcZoom+.1);canvas.style.transform='scale('+pfcZoom+')';};
+$('zoomOut').onclick=()=>{pfcZoom=Math.max(.65,pfcZoom-.1);canvas.style.transform='scale('+pfcZoom+')';};
+$('motion').onclick=()=>{running=!running;pfcMotion=running?'run':'idle';$('motion').textContent=running?'Ⅱ ПАУЗА':'▶ АНИМАЦИЯ';if(running){frame=0;animate()}else{cancelAnimationFrame(raf);frame=0;render()}};
+const pfcOriginalExportPng=exportPng;
+exportPng=function(){const old=running;running=false;render();pfcOriginalExportPng();running=old;};
+const pfcOriginalSheet=exportSheet;
+exportSheet=function(){const old=running;running=false;pfcOriginalSheet();running=old;};
 </script></body></html>
