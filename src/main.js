@@ -26,7 +26,7 @@ const databaseCheck=validateSeasonDatabase();
 const retroCheck=validateSeason2016_17();
 if(!databaseCheck.valid)console.warn('PFC27 2026/27 database validation:',databaseCheck.issues);
 if(!retroCheck.valid)console.warn('PFC27 2016/17 database validation:',retroCheck.issues);
-function home(){root.classList.remove('in-match');root.innerHTML=`<section class="hero"><div class="eyebrow">PIXEL FOOTBALL CAREER 27 · MATCH ENGINE</div><h1>THE BEAUTIFUL<br><span>PIXEL GAME.</span></h1><p class="hero-copy">Сезоны · клубы · составы · матчи. Выходи на поле.</p><div class="stadium-art" aria-hidden="true"><div class="stadium-lights"></div><div class="stadium-pitch"><i class="pitch-half"></i><i class="pitch-circle"></i><i class="pitch-box pitch-box-left"></i><i class="pitch-box pitch-box-right"></i><i class="pitch-player player-a"></i><i class="pitch-player player-b"></i><i class="pitch-player player-c"></i><i class="pitch-ball"></i></div><span class="stadium-caption">MATCHDAY / 2026—27</span></div><div class="menu-grid"><button class="mode-card featured" data-screen="match"><span class="card-index">01 / PLAY</span><strong>МАТЧ</strong><small>Выбор лиги, сезона и стартового состава</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="training"><span class="card-index">02 / TRAINING</span><strong>ТРЕНИРОВКА</strong><small>Удары по воротам и реакция вратаря</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="editor"><span class="card-index">03 / CREATE</span><strong>РЕДАКТОР</strong><small>Создай своего футболиста</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="online"><span class="card-index">04 / ONLINE</span><strong>МАТЧ С ДРУГОМ</strong><small>Создай комнату или введи код друга</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="settings"><span class="card-index">05 / OPTIONS</span><strong>НАСТРОЙКИ</strong><small>Промокод FUZ и параметры</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="sprite-preview"><span class="card-index">06 / PLAYER ART</span><strong>ПРОСМОТР СПРАЙТА</strong><small>Месси · поворот 360° · анимации</small><span class="card-arrow">↗</span></button><div class="mode-card locked"><span class="card-index">07 / CAREER</span><strong>КАРЬЕРА ИГРОКА</strong><small>Отдельный режим ещё в разработке</small><span class="lock">SOON</span></div></div></section><footer class="footer"><span>BUILT FOR THE LOVE OF FOOTBALL</span><span>PFC27 · PRE-ALPHA</span><button type="button" class="trailer-launch" data-screen="trailer">СМОТРЕТЬ ТРЕЙЛЕР</button><a class="sofifa-credit" href="https://github.com/mot9090190-coder/PFC27/blob/main/docs/DATA_SOURCES.md" target="_blank" rel="noopener noreferrer">DATA SOURCES</a></footer>`;root.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>{if(b.dataset.screen==='editor')editor();else if(b.dataset.screen==='settings')settings();else if(b.dataset.screen==='online')onlineSetup();else if(b.dataset.screen==='training')training();else if(b.dataset.screen==='sprite-preview')spritePreview();else if(b.dataset.screen==='trailer')startPFC27Trailer({force:true});else setup();});}
+function home(){root.classList.remove('in-match');root.innerHTML=`<section class="hero"><div class="eyebrow">PIXEL FOOTBALL CAREER 27 · MATCH ENGINE</div><h1>THE BEAUTIFUL<br><span>PIXEL GAME.</span></h1><p class="hero-copy">Сезоны · клубы · составы · матчи. Выходи на поле.</p><div class="stadium-art" aria-hidden="true"><div class="stadium-lights"></div><div class="stadium-pitch"><i class="pitch-half"></i><i class="pitch-circle"></i><i class="pitch-box pitch-box-left"></i><i class="pitch-box pitch-box-right"></i><i class="pitch-player player-a"></i><i class="pitch-player player-b"></i><i class="pitch-player player-c"></i><i class="pitch-ball"></i></div><span class="stadium-caption">MATCHDAY / 2026—27</span></div><div class="menu-grid"><button class="mode-card featured" data-screen="match"><span class="card-index">01 / PLAY</span><strong>МАТЧ</strong><small>Выбор лиги, сезона и стартового состава</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="training"><span class="card-index">02 / TRAINING</span><strong>ТРЕНИРОВКА</strong><small>Удары по воротам и реакция вратаря</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="editor"><span class="card-index">03 / CREATE</span><strong>РЕДАКТОР</strong><small>Создай своего футболиста</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="online"><span class="card-index">04 / ONLINE</span><strong>МАТЧ С ДРУГОМ</strong><small>Создай комнату или введи код друга</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="settings"><span class="card-index">05 / OPTIONS</span><strong>НАСТРОЙКИ</strong><small>Промокод FUZ и параметры</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="sprite-preview"><span class="card-index">06 / PLAYER ART</span><strong>ПРОСМОТР СПРАЙТА</strong><small>Месси · поворот 360° · анимации</small><span class="card-arrow">↗</span></button><button class="mode-card" data-screen="customizer"><span class="card-index">07 / CREATE PLAYER</span><strong>КАСТОМИЗАЦИЯ</strong><small>Собери внешность футболиста с нуля</small><span class="card-arrow">↗</span></button><div class="mode-card locked"><span class="card-index">07 / CAREER</span><strong>КАРЬЕРА ИГРОКА</strong><small>Отдельный режим ещё в разработке</small><span class="lock">SOON</span></div></div></section><footer class="footer"><span>BUILT FOR THE LOVE OF FOOTBALL</span><span>PFC27 · PRE-ALPHA</span><button type="button" class="trailer-launch" data-screen="trailer">СМОТРЕТЬ ТРЕЙЛЕР</button><a class="sofifa-credit" href="https://github.com/mot9090190-coder/PFC27/blob/main/docs/DATA_SOURCES.md" target="_blank" rel="noopener noreferrer">DATA SOURCES</a></footer>`;root.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>{if(b.dataset.screen==='editor')editor();else if(b.dataset.screen==='settings')settings();else if(b.dataset.screen==='online')onlineSetup();else if(b.dataset.screen==='training')training();else if(b.dataset.screen==='sprite-preview')spritePreview();else if(b.dataset.screen==='customizer')customizer();else if(b.dataset.screen==='trailer')startPFC27Trailer({force:true});else setup();});}
 function shell(title,body){root.innerHTML=`<section class="subpage"><button class="back" id="back">← MAIN MENU</button><div class="eyebrow">PFC27 / PRE-ALPHA</div><h2 class="page-title">${title}</h2>${body}</section>`;document.querySelector('#back').onclick=home;}
 
 function training(){
@@ -140,6 +140,54 @@ function spritePreview(){
  }
  document.querySelectorAll('[data-clip-filter]').forEach(button=>button.onclick=()=>{filter=button.dataset.clipFilter;document.querySelectorAll('[data-clip-filter]').forEach(item=>item.classList.toggle('active',item===button));renderClips();});
  renderClips();
+}
+function customizer(){
+ const defaults={hair:0,hairTone:8,beard:0,skin:6,build:1,bodyType:1,face:0,style:0,hairLength:1,headShape:1,sleeves:'short',shirtColor:'#777777',bootColor:'#777777'};
+ let look={...defaults};
+ try{const saved=JSON.parse(localStorage.getItem('pfc27-custom-player')||'null');if(saved&&typeof saved==='object')look={...look,...saved};}catch{}
+ const options=(items)=>items.map((item,i)=>'<option value="'+i+'">'+item+'</option>').join('');
+ const select=(label,key,items)=>'<label class="field">'+label+'<select data-look="'+key+'">'+items+'</select></label>';
+ const body=[
+ '<div class="customizer-layout"><div class="customizer-preview-column">',
+ '<div class="customizer-stage" id="customizer-stage"></div>',
+ '<div class="customizer-angle"><label>ПОВОРОТ МОДЕЛИ<input id="custom-angle" type="range" min="0" max="360" step="90" value="0"></label><b id="custom-angle-label">0° · СПЕРЕДИ</b></div>',
+ '<div class="customizer-actions"><button class="action" id="custom-reset">СБРОСИТЬ</button><button class="action" id="custom-save">СОХРАНИТЬ ВНЕШНОСТЬ</button></div>',
+ '<p class="note" id="custom-note">Серая базовая модель. Меняй детали — результат сразу отображается слева.</p></div>',
+ '<div class="customizer-controls">',
+ select('МОДЕЛЬ ПРИЧЁСКИ','hair',options(['Короткая','Текстурная','Кудри','Зачёс','Объёмная','Длинная','Высокая','Афро'])),
+ select('ЦВЕТ ВОЛОС','hairTone',options(['Чёрный','Тёмно-коричневый','Коричневый','Чёрно-серый','Светло-коричневый','Каштановый','Блонд','Тёмный каштан','Серый базовый'])),
+ select('ДЛИНА ВОЛОС','hairLength','<option value="0">Очень короткие</option><option value="1">Короткие</option><option value="2">Средние</option><option value="3">Длинные</option>'),
+ select('БОРОДА','beard','<option value="0">Нет</option><option value="1">Щетина</option><option value="2">Короткая борода</option><option value="3">Полная борода</option>'),
+ select('ТОН КОЖИ','skin',options(['Светлый','Средне-светлый','Средний','Оливковый','Тёмный','Загорелый','Серый базовый'])),
+ select('ТЕЛОСЛОЖЕНИЕ','build','<option value="0">Стройное</option><option value="1">Атлетичное</option><option value="2">Крепкое</option>'),
+ select('ФОРМА РУКАВОВ','sleeves','<option value="short">Короткий рукав</option><option value="long">Длинный рукав</option>'),
+ '<label class="field">ЦВЕТ ФОРМЫ<input type="color" data-look="shirtColor"></label>',
+ '<label class="field">ЦВЕТ БУТС<input type="color" data-look="bootColor"></label>',
+ select('ФОРМА ЛИЦА','face','<option value="0">Обычная</option><option value="1">Узкая</option><option value="2">Широкая</option><option value="3">Выраженная</option>'),
+ select('СТИЛЬ ПРИЧЁСКИ','style','<option value="0">Классика</option><option value="1">Боковой пробор</option><option value="2">Фейд</option><option value="3">Текстура</option><option value="4">Длинные виски</option>'),
+ '</div></div>'
+ ].join('');
+ shell('КАСТОМИЗАЦИЯ ФУТБОЛИСТА',body);
+ const stage=document.querySelector('#customizer-stage');
+ const player=createFootballerSprite(0,0,{name:'Custom Player',season:'2026/27'});
+ player.classList.add('preview-footballer','customizer-footballer');
+ player.style.setProperty('--sprite-scale','3.1');
+ stage.appendChild(player);
+ const directions=['north','east','south','west'],angle=document.querySelector('#custom-angle'),angleLabel=document.querySelector('#custom-angle-label');
+ const angleNames=['СПЕРЕДИ','ПРОФИЛЬ','СЗАДИ','ПРОФИЛЬ'];
+ const updateAngle=()=>{const step=(Math.round(Number(angle.value)/90)%4);setFootballerDirection(player,directions[step]);angleLabel.textContent=angle.value+'° · '+angleNames[step];};
+ angle.oninput=updateAngle;updateAngle();
+ function redraw(){
+  applyFootballerAppearance(player,{name:'Custom Player',season:'2026/27',appearance:{...look,iconic:''}});
+  player.style.setProperty('--sprite-scale','3.1');
+ }
+ document.querySelectorAll('[data-look]').forEach(control=>{
+  control.value=String(look[control.dataset.look]);
+  control.addEventListener('input',()=>{const key=control.dataset.look;look[key]=['hair','hairTone','beard','skin','build','bodyType','face','style','hairLength','headShape'].includes(key)?Number(control.value):control.value;redraw();});
+ });
+ document.querySelector('#custom-reset').onclick=()=>{look={...defaults};document.querySelectorAll('[data-look]').forEach(control=>control.value=String(look[control.dataset.look]));redraw();document.querySelector('#custom-note').textContent='Возвращена серая базовая модель.';};
+ document.querySelector('#custom-save').onclick=()=>{try{localStorage.setItem('pfc27-custom-player',JSON.stringify(look));document.querySelector('#custom-note').textContent='Внешность сохранена в этом браузере. Можно вернуться и продолжить редактирование.';}catch{document.querySelector('#custom-note').textContent='Браузер не разрешил сохранить настройки.';}};
+ redraw();
 }
 function settings(){
  shell('НАСТРОЙКИ',`<div class="panel"><h3>ПРОМОКОД</h3><p class="note">Введи код, чтобы открыть секретный режим матча.</p><div class="form-grid"><label class="field">PROMO CODE<input id="promo-code" maxlength="20" autocomplete="off" placeholder="Введите код"></label></div><button class="action" id="redeem">АКТИВИРОВАТЬ</button><p class="note" id="promo-note">${state.fuzUnlocked?'FUZ активирован: режим непобедимой команды доступен.':'Секретные коды активируют дополнительные игровые режимы.'}</p></div>`);
