@@ -44,8 +44,9 @@
 import * as THREE from 'three';
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js';
 const $=id=>document.getElementById(id),canvas=$('view'),viewport=$('viewport');
+function say(message){$('status').textContent=message;}
 const scene=new THREE.Scene();scene.background=new THREE.Color('#171e28');scene.fog=new THREE.Fog('#171e28',9,18);
-const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.55,6.6);
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.55,6.6);camera.lookAt(0,1.25,0);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 scene.add(new THREE.HemisphereLight(0xc9dcff,0x30303a,2));const key=new THREE.DirectionalLight(0xffedda,3.1);key.position.set(-3,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const rim=new THREE.DirectionalLight(0x76aaff,2);rim.position.set(3,3,-4);scene.add(rim);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshStandardMaterial({color:'#252e3a',roughness:.88}));floor.rotation.x=-Math.PI/2;floor.position.y=-.035;floor.receiveShadow=true;scene.add(floor);const grid=new THREE.GridHelper(8,32,'#465367','#303b4b');grid.position.y=-.028;scene.add(grid);
