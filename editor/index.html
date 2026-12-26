@@ -104,7 +104,19 @@ const hairStyle=$('hairStyle').value;if(hairStyle!=='bald'){ell('hairCap',[0,2.3
 if($('beard').value!=='none'){ell('beard',[0,2.035,.115],[.13,$('beard').value==='full'?.09:.035,.075],hair)}
 // jersey silhouette, sleeves and trim
 const shoulderY=1.99;
-for(const s of [-1,1]){ell('shoulder'+s,[s*.36*shoulder,shoulderY,0],[.18*shoulder,.17,.18],shirt);const sleeveEnd=$('sleeve').value==='long'?1.42:1.69;capsule('arm'+s,[s*.43*shoulder,1.94,0],[s*.49*shoulder,sleeveEnd,0],.105,.085,$('sleeve').value==='long'?shirt:skin);if($('sleeve').value==='short')capsule('sleeve'+s,[s*.43*shoulder,1.94,0],[s*.49*shoulder,1.68,0],.115,.09,shirt);ell('hand'+s,[s*.50*shoulder,1.31,0],[.075,.105,.07],skin)}
+for(const s of [-1,1]){
+ const sx=shoulder,shoulderX=s*.36*sx,armX=s*.49*sx;
+ ell('shoulder'+s,[shoulderX,shoulderY,0],[.18*sx,.17,.18],shirt);
+ capsule('upperArm'+s,[s*.43*sx,1.91,0],[armX,1.59,0],.09,.075,skin);
+ ell('elbow'+s,[armX,1.58,0],[.075,.075,.075],skin);
+ capsule('forearm'+s,[armX,1.56,0],[s*.51*sx,1.34,0],.07,.055,skin);
+ const sleeveEnd=$('sleeve').value==='long'?1.42:1.68;
+ if($('sleeve').value==='long')capsule('sleeve'+s,[s*.43*sx,1.93,0],[armX,1.43,0],.108,.085,shirt);
+ else capsule('sleeve'+s,[s*.43*sx,1.93,0],[armX,1.68,0],.112,.085,shirt);
+ ell('hand'+s,[s*.515*sx,1.29,0],[.065,.09,.052],skin);
+ for(let f=0;f<4;f++){const fx=s*.515*sx+(f-1.5)*.025;capsule('finger'+s+'_'+f,[fx,1.26,.006],[fx+s*.006,1.205,.012],.012,.009,skin)}
+ capsule('thumb'+s,[s*.47*sx,1.31,.015],[s*.45*sx,1.255,.025],.018,.012,skin);
+}
 // shorts and legs with separate adjustable lower-leg proportion
 ell('shortsBody',[0,.98,0],[.32,.23,.22],shorts);
 for(const s of [-1,1]){ell('shortLeg'+s,[s*.17,.88,0],[.16,.19,.205],shorts);const kneeY=.83-.35*leg,ankleY=.83-.70*leg;capsule('thigh'+s,[s*.17,.83,0],[s*.17,kneeY,0],.105,.085,skin);capsule('sock'+s,[s*.17,kneeY-.02,0],[s*.17,ankleY,0],.09,.075,socks);ell('sockTop'+s,[s*.17,kneeY-.03,0],[.096,.07,.09],trim);ell('boot'+s,[s*.17,ankleY-.055,.08],[.105,.075,.19],boots);for(let j=0;j<4;j++)ell('stud'+s+j,[s*.17+(j-1.5)*.035,ankleY-.112,.14],[.012,.012,.025],dark)}
