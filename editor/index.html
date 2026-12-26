@@ -212,10 +212,10 @@ function pfcDraw(){
  // Head scale is an actual independent transform, preserving the user's base sprite.
  const hs=clamp(+s.head||100,85,118)/100;
  if(hs!==1){
-  const head=document.createElement('canvas');head.width=256;head.height=768;
-  head.getContext('2d').drawImage(temp,56,40,144,225,56,40,144,225);
+  const head=document.createElement('canvas');head.width=144;head.height=225;
+  head.getContext('2d').drawImage(temp,56,40,144,225,0,0,144,225);
   ctx.clearRect(56,40,144,225);
-  ctx.drawImage(head,56,40,144,225,128-72*hs,40,144*hs,225*hs);
+  ctx.drawImage(head,128-72*hs,40,144*hs,225*hs);
  }
  // Leg length changes the lower-body section while keeping the boots near the ground.
  const ls=clamp(+s.legs||100,88,112)/100;
