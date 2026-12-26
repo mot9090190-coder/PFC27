@@ -142,53 +142,24 @@ function spritePreview(){
  renderClips();
 }
 function customizer(){
- const defaults={hair:0,hairTone:8,beard:0,skin:6,build:1,bodyType:1,face:0,style:0,hairLength:1,headShape:1,sleeves:'short',shirtColor:'#777777',bootColor:'#777777'};
- let look={...defaults};
- try{const saved=JSON.parse(localStorage.getItem('pfc27-custom-player')||'null');if(saved&&typeof saved==='object')look={...look,...saved};}catch{}
- const options=(items)=>items.map((item,i)=>'<option value="'+i+'">'+item+'</option>').join('');
- const select=(label,key,items)=>'<label class="field">'+label+'<select data-look="'+key+'">'+items+'</select></label>';
  const body=[
  '<div class="customizer-layout"><div class="customizer-preview-column">',
  '<div class="customizer-stage" id="customizer-stage"></div>',
  '<div class="customizer-angle"><label>ПОВОРОТ МОДЕЛИ<input id="custom-angle" type="range" min="0" max="360" step="90" value="0"></label><b id="custom-angle-label">0° · СПЕРЕДИ</b></div>',
- '<div class="customizer-actions"><button class="action" id="custom-reset">СБРОСИТЬ</button><button class="action" id="custom-save">СОХРАНИТЬ ВНЕШНОСТЬ</button></div>',
- '<p class="note" id="custom-note">Серая базовая модель. Меняй детали — результат сразу отображается слева.</p></div>',
- '<div class="customizer-controls">',
- select('МОДЕЛЬ ПРИЧЁСКИ','hair',options(['Короткая','Текстурная','Кудри','Зачёс','Объёмная','Длинная','Высокая','Афро'])),
- select('ЦВЕТ ВОЛОС','hairTone',options(['Чёрный','Тёмно-коричневый','Коричневый','Чёрно-серый','Светло-коричневый','Каштановый','Блонд','Тёмный каштан','Серый базовый'])),
- select('ДЛИНА ВОЛОС','hairLength','<option value="0">Очень короткие</option><option value="1">Короткие</option><option value="2">Средние</option><option value="3">Длинные</option>'),
- select('БОРОДА','beard','<option value="0">Нет</option><option value="1">Щетина</option><option value="2">Короткая борода</option><option value="3">Полная борода</option>'),
- select('ТОН КОЖИ','skin',options(['Светлый','Средне-светлый','Средний','Оливковый','Тёмный','Загорелый','Серый базовый'])),
- select('ТЕЛОСЛОЖЕНИЕ','build','<option value="0">Стройное</option><option value="1">Атлетичное</option><option value="2">Крепкое</option>'),
- select('ФОРМА РУКАВОВ','sleeves','<option value="short">Короткий рукав</option><option value="long">Длинный рукав</option>'),
- '<label class="field">ЦВЕТ ФОРМЫ<input type="color" data-look="shirtColor"></label>',
- '<label class="field">ЦВЕТ БУТС<input type="color" data-look="bootColor"></label>',
- select('ФОРМА ЛИЦА','face','<option value="0">Обычная</option><option value="1">Узкая</option><option value="2">Широкая</option><option value="3">Выраженная</option>'),
- select('СТИЛЬ ПРИЧЁСКИ','style','<option value="0">Классика</option><option value="1">Боковой пробор</option><option value="2">Фейд</option><option value="3">Текстура</option><option value="4">Длинные виски</option>'),
+ '<p class="note" id="custom-note">ЕДИНАЯ БАЗА PFC27. Сейчас все футболисты используют именно загруженный тобой серый PNG-спрайт. Следующий этап — отдельные слои лица, глаз, причёски и бороды поверх этой основы.</p>',
  '</div></div>'
  ].join('');
- shell('КАСТОМИЗАЦИЯ ФУТБОЛИСТА',body);
+ shell('БАЗОВАЯ МОДЕЛЬ ФУТБОЛИСТА',body);
  const stage=document.querySelector('#customizer-stage');
- const player=createFootballerSprite(0,0,{name:'Custom Player',season:'2026/27'});
+ const player=createFootballerSprite(0,0,{name:'Base Player',season:'2026/27'});
  player.classList.add('preview-footballer','customizer-footballer');
- player.style.setProperty('--sprite-scale','3.1');
  stage.appendChild(player);
  const directions=['north','east','south','west'],angle=document.querySelector('#custom-angle'),angleLabel=document.querySelector('#custom-angle-label');
  const angleNames=['СПЕРЕДИ','ПРОФИЛЬ','СЗАДИ','ПРОФИЛЬ'];
  const updateAngle=()=>{const step=(Math.round(Number(angle.value)/90)%4);setFootballerDirection(player,directions[step]);angleLabel.textContent=angle.value+'° · '+angleNames[step];};
  angle.oninput=updateAngle;updateAngle();
- function redraw(){
-  applyFootballerAppearance(player,{name:'Custom Player',season:'2026/27',appearance:{...look,iconic:''}});
-  player.style.setProperty('--sprite-scale','3.1');
- }
- document.querySelectorAll('[data-look]').forEach(control=>{
-  control.value=String(look[control.dataset.look]);
-  control.addEventListener('input',()=>{const key=control.dataset.look;look[key]=['hair','hairTone','beard','skin','build','bodyType','face','style','hairLength','headShape'].includes(key)?Number(control.value):control.value;redraw();});
- });
- document.querySelector('#custom-reset').onclick=()=>{look={...defaults};document.querySelectorAll('[data-look]').forEach(control=>control.value=String(look[control.dataset.look]));redraw();document.querySelector('#custom-note').textContent='Возвращена серая базовая модель.';};
- document.querySelector('#custom-save').onclick=()=>{try{localStorage.setItem('pfc27-custom-player',JSON.stringify(look));document.querySelector('#custom-note').textContent='Внешность сохранена в этом браузере. Можно вернуться и продолжить редактирование.';}catch{document.querySelector('#custom-note').textContent='Браузер не разрешил сохранить настройки.';}};
- redraw();
 }
+
 function settings(){
  shell('НАСТРОЙКИ',`<div class="panel"><h3>ПРОМОКОД</h3><p class="note">Введи код, чтобы открыть секретный режим матча.</p><div class="form-grid"><label class="field">PROMO CODE<input id="promo-code" maxlength="20" autocomplete="off" placeholder="Введите код"></label></div><button class="action" id="redeem">АКТИВИРОВАТЬ</button><p class="note" id="promo-note">${state.fuzUnlocked?'FUZ активирован: режим непобедимой команды доступен.':'Секретные коды активируют дополнительные игровые режимы.'}</p></div>`);
  document.querySelector('#redeem').onclick=()=>{
