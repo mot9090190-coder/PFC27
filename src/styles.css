@@ -1157,3 +1157,32 @@ body:not(:has(.team-select-screen)) .landscape-lock{display:none!important}
 .customizer-controls input[type=color]{padding:4px;background:#11151b;border:1px solid #46505a;border-radius:5px}
 @media(max-width:700px){.customizer-layout{grid-template-columns:1fr}.customizer-preview-column{position:static}.customizer-stage{min-height:320px}.customizer-controls{grid-template-columns:1fr 1fr}}
 @media(orientation:landscape) and (max-height:520px){.customizer-stage{min-height:260px}}
+
+/* Isolated base-sprite identity overlays */
+.customizer-footballer .identity-hair,
+.customizer-footballer .identity-eyes,
+.customizer-footballer .identity-beard,
+.customizer-footballer .identity-mouth{position:absolute;display:none;pointer-events:none}
+.customizer-footballer[data-direction="north"] .identity-hair,
+.customizer-footballer[data-direction="north"] .identity-eyes,
+.customizer-footballer[data-direction="north"] .identity-beard,
+.customizer-footballer[data-direction="north"] .identity-mouth{display:block}
+.customizer-footballer .identity-hair{z-index:8;left:30%;top:15%;width:40%;height:8%;background:var(--identity-hair,#29211d);border:1px solid #171310;border-radius:48% 48% 18% 18%;box-shadow:0 2px 0 #171310}
+.customizer-footballer[data-hair-style="1"] .identity-hair{height:6%;left:29%;width:42%;border-radius:45% 45% 10% 10%;box-shadow:0 3px 0 var(--identity-hair)}
+.customizer-footballer[data-hair-style="2"] .identity-hair{height:10%;top:13%;border-radius:50% 50% 22% 22%;box-shadow:0 2px 0 #171310,2px -2px 0 var(--identity-hair),-2px -1px 0 var(--identity-hair)}
+.customizer-footballer[data-hair-style="3"] .identity-hair{height:13%;top:12%;border-radius:50% 50% 25% 25%;box-shadow:0 3px 0 var(--identity-hair),2px 2px 0 var(--identity-hair),-2px 2px 0 var(--identity-hair)}
+.customizer-footballer[data-hair-style="4"] .identity-hair{height:17%;top:13%;border-radius:48% 48% 25% 25%;box-shadow:0 4px 0 var(--identity-hair),3px 9px 0 var(--identity-hair),-3px 9px 0 var(--identity-hair)}
+.customizer-footballer .identity-eyes{z-index:9;left:37%;top:25%;width:26%;height:1.8%;background:var(--identity-eye,#24201e);box-shadow:0 0 0 1px #e5c0a2}
+.customizer-footballer[data-eye-style="1"] .identity-eyes{height:1%;top:25.5%}
+.customizer-footballer[data-eye-style="2"] .identity-eyes{height:2.5%;top:24.5%}
+.customizer-footballer[data-eye-style="3"] .identity-eyes{height:2%;top:24%;box-shadow:0 2px 0 #30231e}
+.customizer-footballer .identity-beard{z-index:9;left:36%;top:28%;width:28%;height:5%;background:#342720;border-radius:0 0 45% 45%;opacity:0}
+.customizer-footballer[data-beard-style="1"] .identity-beard{opacity:.38;height:2.5%;top:29%}
+.customizer-footballer[data-beard-style="2"] .identity-beard{opacity:.9;height:4%;top:28.5%}
+.customizer-footballer[data-beard-style="3"] .identity-beard{opacity:1;height:7%;top:27.5%;border-radius:0 0 42% 42%}
+.customizer-footballer .identity-mouth{z-index:10;left:46%;top:28%;width:8%;height:1%;background:#70463b;border-radius:50%}
+.customizer-footballer{--identity-hair:#29211d;--identity-eye:#24201e}
+.customizer-footballer[data-hair-color="#29211d"]{--identity-hair:#29211d}
+.customizer-footballer[data-eye-color="#24201e"]{--identity-eye:#24201e}
+.customizer-footballer .identity-hair{background:var(--identity-hair)}
+.customizer-footballer .identity-eyes{background:var(--identity-eye)}
