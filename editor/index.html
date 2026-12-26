@@ -1,86 +1,171 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11151b"><title>PFC27 — Pixel Player Editor</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10151c"><title>PFC27 — Pixel Player Lab</title>
 <style>
-:root{color-scheme:dark;--bg:#11151b;--panel:#1b222c;--line:#354150;--text:#f2f4f7;--muted:#a5b0bd;--lime:#d7ff62}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Arial}button,input,select{font:inherit}button{background:#2a3441;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px;cursor:pointer}button.active{border-color:var(--lime);color:var(--lime)}.app{height:100dvh;display:flex;flex-direction:column}header{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);background:#171d25}.brand{font-weight:900;letter-spacing:2px}.brand b{color:var(--lime)}.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:9px;padding:9px}.stage{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;border:1px solid var(--line);border-radius:10px;background-color:#202a35;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:24px 24px}.stage canvas{width:min(100%,560px);height:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;touch-action:none}.stagebar{position:absolute;top:10px;left:10px;display:flex;gap:5px}.stagebar span{background:#111923dd;padding:6px 8px;border:1px solid #ffffff20;border-radius:6px;font-size:10px}.views{position:absolute;bottom:10px;display:flex;gap:6px}.panel{overflow:auto;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px}.title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.title strong{font-size:14px}.tag{font-size:9px;color:var(--lime);border:1px solid #657a34;padding:4px;border-radius:4px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px}.tabs button{font-size:11px;padding:8px 2px}.group{border-top:1px solid var(--line);padding:10px 0}.group h3{font-size:12px;margin:0 0 9px}.field{margin:8px 0}.field label{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:5px}.field output{color:var(--text)}input[type=range]{width:100%;accent-color:var(--lime)}select,input[type=text]{width:100%;background:#27313d;color:white;border:1px solid var(--line);border-radius:6px;padding:8px}input[type=color]{width:42px;height:33px;padding:1px;background:#27313d;border:1px solid var(--line);border-radius:6px}.color{display:grid;grid-template-columns:1fr 42px;gap:7px;align-items:center}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.primary{background:var(--lime);color:#18200c;border-color:var(--lime);font-weight:800}.status{font-size:10px;color:var(--lime);min-height:15px;margin-top:7px}.note{font-size:10px;line-height:1.4;color:var(--muted)}.hidden{display:none!important}
-@media(max-width:650px){.layout{grid-template-columns:minmax(0,1fr) 176px;gap:6px;padding:6px}.panel{padding:7px}.field label{font-size:10px}.tabs button{font-size:10px}.actions button{font-size:10px;padding:8px 3px}.group{padding:8px 0}}@media(max-width:390px){.layout{grid-template-columns:minmax(0,1fr) 158px}}
-</style></head><body><div class="app"><header><div class="brand">PFC<b>27</b> / PIXEL PLAYER</div><button id="home">← Меню</button></header>
-<div class="layout"><section class="stage"><div class="stagebar"><span>PIXEL ART · 2D</span><span id="viewLabel">FRONT VIEW</span></div><canvas id="pixel" width="160" height="240"></canvas><div class="views"><button class="active" data-view="front">Спереди</button><button data-view="side">Сбоку</button><button data-view="back">Сзади</button></div></section>
-<aside class="panel"><div class="title"><strong>Редактор футболиста</strong><span class="tag">PIXEL ART</span></div>
-<nav class="tabs"><button class="active" data-tab="body">Тело</button><button data-tab="kit">Форма</button><button data-tab="style">Внешность</button></nav>
-<div id="body" class="tab"><div class="group"><h3>Пропорции спрайта</h3>
-<div class="field"><label>Рост <output id="heightOut">100%</output></label><input id="height" type="range" min="88" max="112" value="100"></div>
-<div class="field"><label>Ширина <output id="widthOut">100%</output></label><input id="width" type="range" min="85" max="120" value="100"></div>
-<div class="field"><label>Размер головы <output id="headOut">100%</output></label><input id="head" type="range" min="85" max="120" value="100"></div>
-</div><div class="group"><h3>Тон кожи</h3><div class="color"><select id="skinPreset"><option value="#e8b58d">Светлый</option><option value="#c8875e">Смуглый</option><option value="#965b3d">Тёмный</option><option value="#613b2d">Глубокий</option></select><input id="skin" type="color" value="#e8b58d"></div></div></div>
-<div id="kit" class="tab hidden"><div class="group"><h3>Игровая форма</h3>
-<div class="field"><label>Футболка</label><div class="color"><input id="shirtText" type="text" value="#244b9b"><input id="shirt" type="color" value="#244b9b"></div></div><div class="field"><label>Детали</label><div class="color"><input id="trimText" type="text" value="#f4f0df"><input id="trim" type="color" value="#f4f0df"></div></div><div class="field"><label>Шорты</label><div class="color"><input id="shortsText" type="text" value="#202d49"><input id="shorts" type="color" value="#202d49"></div></div><div class="field"><label>Гетры</label><div class="color"><input id="socksText" type="text" value="#f4f0df"><input id="socks" type="color" value="#f4f0df"></div></div><div class="field"><label>Бутсы</label><div class="color"><input id="bootsText" type="text" value="#25252b"><input id="boots" type="color" value="#25252b"></div></div>
-<div class="field"><label>Номер игрока</label><input id="number" type="range" min="0" max="99" value="10"></div></div></div>
-<div id="style" class="tab hidden"><div class="group"><h3>Причёска и лицо</h3>
-<div class="field"><label>Причёска</label><select id="hairStyle"><option value="short">Короткая</option><option value="crop">Текстурная</option><option value="long">Длинная</option><option value="curly">Кудри</option><option value="buzz">Очень короткая</option><option value="bald">Без волос</option></select></div>
-<div class="field"><label>Цвет волос</label><div class="color"><input id="hairText" type="text" value="#38251d"><input id="hair" type="color" value="#38251d"></div></div>
-<div class="field"><label>Глаза</label><select id="eyes"><option value="#39251b">Карие</option><option value="#4b91c9">Голубые</option><option value="#477d4c">Зелёные</option></select></div>
-<div class="field"><label>Брови</label><select id="brows"><option value="normal">Обычные</option><option value="thick">Густые</option></select></div>
-</div><div class="group"><h3>Сохранение спрайта</h3><div class="actions"><button id="savePng" class="primary">Экспорт PNG</button><button id="saveJson">Профиль JSON</button><button id="loadJson">Загрузить JSON</button><button id="reset">Сбросить</button></div><input id="file" type="file" accept="application/json" class="hidden"><div class="status" id="status">Пиксельный редактор готов.</div><p class="note">Спрайт рисуется на пиксельной сетке. PNG можно использовать как основу игрового персонажа, JSON хранит настройки.</p></div></div>
-<div class="group"><h3>Экспорт персонажа</h3><div class="actions"><button id="png2" class="primary">Скачать PNG</button><button id="json2">Скачать профиль</button></div></div>
+:root{color-scheme:dark;--bg:#10151c;--panel:#1a222c;--panel2:#202b37;--line:#354454;--text:#f2f5f8;--muted:#9aa9b8;--accent:#d9fa68}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px system-ui,-apple-system,Arial}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:7px;background:#293542;color:var(--text);padding:8px 10px}button:active{transform:translateY(1px)}button.active{border-color:var(--accent);color:var(--accent);background:#303b2b}.app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}header{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#171e27;border-bottom:1px solid var(--line)}.logo{font-weight:950;letter-spacing:1.8px}.logo em{font-style:normal;color:var(--accent)}.sub{font-size:9px;color:var(--muted);letter-spacing:1px;margin-left:8px}.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:9px;padding:9px}.preview{position:relative;min-width:0;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#354453 0,#202b36 48%,#151c25 100%);display:flex;align-items:center;justify-content:center}.preview:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:20px 20px;pointer-events:none}.preview canvas{position:relative;height:min(94%,620px);width:auto;max-width:94%;aspect-ratio:96/144;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:pan-y}.previewTop{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}.chip{background:#101720d9;border:1px solid #ffffff20;border-radius:5px;padding:5px 7px;font-size:9px;letter-spacing:.7px;color:#c8d2dc}.previewBottom{position:absolute;z-index:2;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:5px}.previewBottom button{font-size:10px;background:#141c25e8}.previewBottom .active{background:#303b2b}.panel{min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px;scrollbar-width:thin;scrollbar-color:#526071 transparent}.panelHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.panelHead strong{font-size:14px}.pill{font-size:9px;color:var(--accent);border:1px solid #60723b;border-radius:4px;padding:4px 6px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}.tabs button{padding:8px 2px;font-size:10px}.section{border-top:1px solid var(--line);padding:10px 0}.section h3{font-size:11px;margin:0 0 8px;color:#e3eaf0;letter-spacing:.3px}.field{margin:9px 0}.field label{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px;margin-bottom:5px}.field output{color:var(--text);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent)}select,input[type=text]{width:100%;min-width:0;background:#273441;border:1px solid var(--line);border-radius:6px;color:white;padding:8px}input[type=color]{width:38px;height:32px;border:1px solid var(--line);border-radius:6px;background:#273441;padding:2px}.colorrow{display:grid;grid-template-columns:1fr 38px;gap:7px;align-items:center}.swatches{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.swatch{width:23px;height:23px;padding:0;border-radius:5px;border:2px solid #ffffff35}.swatch.active{outline:2px solid var(--accent);outline-offset:1px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.primary{background:var(--accent);color:#1a230d;border-color:var(--accent);font-weight:850}.smallnote{font-size:9px;line-height:1.45;color:var(--muted)}.status{min-height:14px;color:var(--accent);font-size:10px;margin-top:7px}.hidden{display:none!important}.toggle{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;padding:5px 0}.toggle input{accent-color:var(--accent)}
+@media(max-width:700px){.layout{grid-template-columns:minmax(0,1fr) 190px;gap:6px;padding:6px}.panel{padding:8px}.tabs button{font-size:9px}.field label{font-size:9px}.previewBottom button{padding:7px 6px;font-size:9px}.sub{display:none}}
+@media(max-width:390px){.layout{grid-template-columns:minmax(0,1fr) 164px}.panel{padding:6px}.section{padding:8px 0}.tabs{gap:3px}.tabs button{font-size:8px}}
+</style></head><body><div class="app">
+<header><div><span class="logo">PFC<em>27</em></span><span class="sub">PIXEL PLAYER LAB</span></div><button id="home">← В игру</button></header>
+<div class="layout">
+<section class="preview"><div class="previewTop"><span class="chip">2D PIXEL ART · 96×144</span><span class="chip" id="poseLabel">FRONT · IDLE</span></div><canvas id="screen" width="96" height="144"></canvas><div class="previewBottom"><div><button data-view="front" class="active">FRONT</button><button data-view="side">SIDE</button><button data-view="back">BACK</button></div><div><button id="motion">▶ RUN</button></div></div></section>
+<aside class="panel"><div class="panelHead"><strong>Создание футболиста</strong><span class="pill">SPRITE EDITOR</span></div>
+<nav class="tabs"><button class="active" data-tab="identity">Лицо</button><button data-tab="body">Тело</button><button data-tab="kit">Форма</button><button data-tab="extras">Детали</button></nav>
+<div id="identity" class="tab">
+<div class="section"><h3>Внешность</h3><div class="field"><label>Причёска</label><select id="hairStyle"><option value="fade">Фейд</option><option value="crop">Текстурная</option><option value="curly">Кудри</option><option value="long">Длинная</option><option value="spikes">Ёжик</option><option value="buzz">Под машинку</option><option value="bald">Без волос</option></select></div>
+<div class="field"><label>Цвет волос</label><div class="colorrow"><input id="hairText" type="text" value="#38251f"><input id="hair" type="color" value="#38251f"></div><div class="swatches" data-palette="hair"><button class="swatch" style="background:#171719" data-color="#171719"></button><button class="swatch" style="background:#38251f" data-color="#38251f"></button><button class="swatch" style="background:#75452b" data-color="#75452b"></button><button class="swatch" style="background:#c49a55" data-color="#c49a55"></button><button class="swatch" style="background:#b9b7b0" data-color="#b9b7b0"></button></div></div>
+<div class="field"><label>Кожа</label><div class="colorrow"><select id="skinPreset"><option value="#f2c49b">Светлая</option><option value="#d99b70">Персиковая</option><option value="#b87550">Смуглая</option><option value="#895438">Тёмная</option><option value="#593a2d">Глубокая</option></select><input id="skin" type="color" value="#f2c49b"></div></div>
+<div class="grid2"><div class="field"><label>Глаза</label><select id="eyes"><option value="#39251b">Карие</option><option value="#4b91c9">Голубые</option><option value="#477d4c">Зелёные</option><option value="#24272b">Тёмные</option></select></div><div class="field"><label>Лицо</label><select id="face"><option value="oval">Овальное</option><option value="square">Широкое</option><option value="round">Круглое</option></select></div></div>
+<div class="field"><label>Брови</label><select id="brows"><option value="normal">Обычные</option><option value="thick">Густые</option><option value="thin">Тонкие</option></select></div>
+<div class="field"><label>Щетина</label><select id="beard"><option value="none">Нет</option><option value="stubble">Лёгкая щетина</option><option value="beard">Борода</option></select></div></div></div>
+<div id="body" class="tab hidden"><div class="section"><h3>Пропорции</h3>
+<div class="field"><label>Рост <output id="heightOut">100%</output></label><input id="height" type="range" min="90" max="112" value="100"></div>
+<div class="field"><label>Телосложение <output id="buildOut">100%</output></label><input id="build" type="range" min="82" max="120" value="100"></div>
+<div class="field"><label>Размер головы <output id="headOut">100%</output></label><input id="head" type="range" min="85" max="118" value="100"></div>
+<div class="field"><label>Длина ног <output id="legsOut">100%</output></label><input id="legs" type="range" min="88" max="112" value="100"></div>
+<div class="field"><label>Ширина плеч <output id="shouldersOut">100%</output></label><input id="shoulders" type="range" min="85" max="120" value="100"></div></div>
+<div class="section"><h3>Игровая позиция</h3><select id="role"><option>Полевой игрок</option><option>Вратарь</option><option>Защитник</option><option>Полузащитник</option><option>Нападающий</option></select></div></div>
+<div id="kit" class="tab hidden"><div class="section"><h3>Комплект формы</h3>
+<div class="field"><label>Футболка</label><div class="colorrow"><input id="shirtText" type="text" value="#2853a4"><input id="shirt" type="color" value="#2853a4"></div></div>
+<div class="field"><label>Цвет деталей</label><div class="colorrow"><input id="trimText" type="text" value="#f2eee0"><input id="trim" type="color" value="#f2eee0"></div></div>
+<div class="field"><label>Шорты</label><div class="colorrow"><input id="shortsText" type="text" value="#202c48"><input id="shorts" type="color" value="#202c48"></div></div>
+<div class="field"><label>Гетры</label><div class="colorrow"><input id="socksText" type="text" value="#f2eee0"><input id="socks" type="color" value="#f2eee0"></div></div>
+<div class="field"><label>Бутсы</label><div class="colorrow"><input id="bootsText" type="text" value="#24262b"><input id="boots" type="color" value="#24262b"></div></div>
+<div class="field"><label>Дизайн футболки</label><select id="pattern"><option value="plain">Однотонная</option><option value="stripes">Вертикальные полосы</option><option value="hoops">Горизонтальные полосы</option><option value="sash">Диагональная полоса</option><option value="halves">Две половины</option></select></div>
+<div class="field"><label>Ворот</label><select id="collar"><option value="v">V-образный</option><option value="round">Круглый</option><option value="crew">Классический</option></select></div>
+<div class="field"><label>Номер на спине/груди <output id="numberOut">10</output></label><input id="number" type="range" min="0" max="99" value="10"></div></div>
+<div class="section"><h3>Цветовые схемы</h3><div class="grid2"><button data-kit="blue">Сине-белая</button><button data-kit="red">Красно-белая</button><button data-kit="black">Чёрная</button><button data-kit="green">Зелёная</button><button data-kit="gold">Золотая</button><button data-kit="purple">Фиолетовая</button></div></div></div>
+<div id="extras" class="tab hidden"><div class="section"><h3>Игровые детали</h3>
+<label class="toggle">Капитанская повязка <input id="captain" type="checkbox"></label>
+<label class="toggle">Номер на шортах <input id="shortNumber" type="checkbox" checked></label>
+<label class="toggle">Полосы на гетрах <input id="sockStripe" type="checkbox" checked></label>
+<label class="toggle">Бутсы с шипами <input id="studs" type="checkbox" checked></label>
+<label class="toggle">Тень под игроком <input id="shadow" type="checkbox" checked></label></div>
+<div class="section"><h3>Экспорт и сохранение</h3><div class="actions"><button id="exportPng" class="primary">PNG спрайт</button><button id="exportSheet">Лист 3 ракурса</button><button id="saveJson">Сохранить JSON</button><button id="loadJson">Загрузить JSON</button><button id="reset">Сбросить</button></div><input id="file" type="file" accept="application/json" class="hidden"><div class="status" id="status">Редактор готов.</div><p class="smallnote">PNG экспортируется в увеличенном разрешении без размытия. JSON сохраняет внешность и настройки игрока.</p></div></div>
 </aside></div></div>
 <script>
-const $=id=>document.getElementById(id),canvas=$('pixel'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
-const defaults={height:100,width:100,head:100,skin:'#e8b58d',shirt:'#244b9b',trim:'#f4f0df',shorts:'#202d49',socks:'#f4f0df',boots:'#25252b',number:10,hairStyle:'short',hair:'#38251d',eyes:'#39251b',brows:'normal'};
-let view='front',state={...defaults};
-const hex=h=>{const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255]};
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
-function line(x,y,w,h,c){rect(x,y,w,h,c)}
+const $=id=>document.getElementById(id),canvas=$('screen'),ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const defaults={hairStyle:'fade',hair:'#38251f',skin:'#f2c49b',eyes:'#39251b',face:'oval',brows:'normal',beard:'none',height:100,build:100,head:100,legs:100,shoulders:100,role:'Полевой игрок',shirt:'#2853a4',trim:'#f2eee0',shorts:'#202c48',socks:'#f2eee0',boots:'#24262b',pattern:'plain',collar:'v',number:10,captain:false,shortNumber:true,sockStripe:true,studs:true,shadow:true};
+let s={...defaults},view='front',running=false,frame=0,raf=0;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=clamp((n>>16)+amt,0,255),g=clamp(((n>>8)&255)+amt,0,255),b=clamp((n&255)+amt,0,255);return '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}
+function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
+function poly(points,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.closePath();ctx.fill()}
+function outlineRect(x,y,w,h,fill,edge='#171c24'){px(x-1,y-1,w+2,h+2,edge);px(x,y,w,h,fill)}
 function draw(){
-ctx.clearRect(0,0,160,240);const sx=state.width/100,sy=state.height/100,head=state.head/100;
-const skin=state.skin,shirt=state.shirt,trim=state.trim,shorts=state.shorts,socks=state.socks,boots=state.boots,hair=state.hair;
-const cx=80,headW=18*head*(view==='side'?.78:1),headH=21*head;
-const px=(x,w)=>cx+(x-80)*sx, pw=w=>w*sx;
-const front=view==='front',back=view==='back',side=view==='side';
-const shadow='#111820';rect(47,224,66,4,'#10182077');
-// boots and legs
-if(side){rect(72,188,14,28,skin);rect(72,211,14,10,socks);rect(69,220,20,7,boots);rect(91,185,10,28,skin);rect(91,210,10,11,socks);rect(88,220,18,7,boots)}
-else{rect(px(62,12),177, pw(12),35,skin);rect(px(86,12),177,pw(12),35,skin);rect(px(62,12),203,pw(12),16,socks);rect(px(86,12),203,pw(12),16,socks);rect(px(58,19),218,pw(19),9,boots);rect(px(83,19),218,pw(19),9,boots);rect(px(61,14),225,pw(14),2,shadow);rect(px(86,14),225,pw(14),2,shadow)}
-// shorts / jersey torso
-if(side){rect(70,143,35,39,shorts);rect(69,111,39,40,shirt);rect(67,115,9,35,skin);rect(105,117,8,32,skin);rect(75,151,28,5,trim)}
-else{rect(px(57,46),145,pw(46),39,shorts);rect(px(54,52),105,pw(52),48,shirt);rect(px(43,13),109,pw(13),39,shirt);rect(px(104,13),109,pw(13),39,shirt);rect(px(43,13),143,pw(13),8,trim);rect(px(104,13),143,pw(13),8,trim);rect(px(57,46),148,pw(46),4,trim)}
-// arms and hands
-if(side){rect(62,120,9,49,skin);rect(109,124,7,43,skin);rect(61,166,11,10,skin);rect(109,164,9,10,skin)}
-else{rect(px(34,10),115,pw(10),47,skin);rect(px(116,10),115,pw(10),47,skin);rect(px(32,10),158,pw(10),12,skin);rect(px(118,10),158,pw(10),12,skin)}
-// neck and head
-if(!side)rect(73,91,14,20,skin);else rect(73,91,12,20,skin);
-rect(cx-headW/2,68,headW,headH,skin);rect(cx-headW/2+2,64,headW-4,5,skin);
-if(!back){
- const eyeY=81,eyeX=side?84:74;
- if(!side){rect(70,eyeY,4,3,state.eyes);rect(86,eyeY,4,3,state.eyes);rect(73,90,14,2,'#995d4d')}
- else{rect(84,eyeY,3,3,state.eyes);rect(88,90,5,2,'#995d4d')}
- if(state.brows==='thick'){rect(69,76,7,2,hair);if(!side)rect(84,76,7,2,hair)}
-}else{rect(72,84,16,9,skin)}
-// hair silhouettes
-if(state.hairStyle!=='bald'){
- if(state.hairStyle==='buzz'){rect(cx-headW/2,63,headW,5,hair)}
- else if(state.hairStyle==='long'){rect(cx-headW/2-2,63,headW+4,12,hair);rect(cx-headW/2-2,72,5,29,hair);rect(cx+headW/2-3,72,5,29,hair)}
- else if(state.hairStyle==='curly'){rect(cx-headW/2-3,62,headW+6,9,hair);for(let i=0;i<7;i++)rect(cx-headW/2+i*5,59+(i%2)*-2,5,6,hair)}
- else{rect(cx-headW/2-2,63,headW+4,9,hair);rect(cx-headW/2,70,5,4,hair);rect(cx+headW/2-4,70,5,4,hair)}
+ const W=96,H=144;ctx.clearRect(0,0,W,H);
+ const skin=s.skin,skinHi=shade(skin,17),skinSh=shade(skin,-30),hair=s.hair,hairHi=shade(hair,22),shirt=s.shirt,shirtHi=shade(shirt,22),shirtSh=shade(shirt,-28),trim=s.trim,shorts=s.shorts,sock=s.socks,boot=s.boots;
+ const side=view==='side',back=view==='back',walk=running?Math.sin(frame*.22):0,step=running?Math.round(walk*3):0;
+ const tall=s.height/100,build=s.build/100,headScale=s.head/100,legScale=s.legs/100,should=s.shoulders/100;
+ const yShift=(1-tall)*5,legTop=91+yShift+(1-legScale)*8,footY=137+yShift;
+ const center=48,bodyW=26*build*should,headW=(side?13:17)*headScale,headH=17*headScale;
+ if(s.shadow)px(24,139,48,2,'#0b101766');
+ // legs, articulated by alternating pixel offsets
+ if(side){
+  outlineRect(43,legTop,11,footY-legTop-9,skin);px(43,legTop+15,11,4,skinSh);
+  px(43,footY-17,11,9,sock);px(41,footY-9,15,7,boot);px(43,footY-3,11,2,shade(boot,-25));
+  px(52,legTop+5,9,footY-legTop-14,skinSh);px(52,footY-17,9,9,sock);px(51,footY-9,13,7,shade(boot,8));
+ }else{
+  const gap=5,legW=10*build;
+  const leftX=center-gap-legW+step,rightX=center+gap+step*-1;
+  outlineRect(leftX,legTop,legW,footY-legTop-9,skin);px(leftX+1,legTop+18,legW-2,4,skinSh);
+  outlineRect(rightX,legTop,legW,footY-legTop-9,skin);px(rightX+1,legTop+18,legW-2,4,skinSh);
+  px(leftX,footY-18,legW,9,sock);px(rightX,footY-18,legW,9,sock);
+  if(s.sockStripe){px(leftX,footY-16,legW,2,trim);px(rightX,footY-16,legW,2,trim)}
+  outlineRect(leftX-2,footY-9,legW+5,7,boot);outlineRect(rightX-1,footY-9,legW+5,7,boot);
+  if(s.studs){px(leftX+1,footY-2,2,2,'#11151b');px(leftX+6,footY-2,2,2,'#11151b');px(rightX+2,footY-2,2,2,'#11151b');px(rightX+7,footY-2,2,2,'#11151b')}
+ }
+ // shorts silhouette
+ if(side){outlineRect(39,82+yShift,19*build,17,shorts);px(40,94+yShift,17,2,shade(shorts,-22))}
+ else{
+  const sw=bodyW*.83;outlineRect(center-sw/2,82+yShift,sw,17,shorts);
+  px(center-1,84+yShift,2,14,shade(shorts,-24));
+  if(s.shortNumber){ctx.fillStyle=trim;ctx.font='5px monospace';ctx.textAlign='center';ctx.fillText(String(s.number),center+sw*.28,94+yShift)}
+ }
+ // torso and arms
+ const torsoTop=47+yShift,torsoH=39*tall,tw=bodyW;
+ if(side){
+  outlineRect(39,torsoTop+2,20,torsoH-2,shirt);px(40,torsoTop+4,3,torsoH-7,shirtSh);px(55,torsoTop+7,3,torsoH-12,shirtHi);
+  outlineRect(35,torsoTop+8,6,28,skin);px(35,torsoTop+28,6,5,skinSh);
+  outlineRect(57,torsoTop+10,6,25,skin);
+ }else{
+  // arms behind torso
+  const armW=7,armY=torsoTop+9,armH=34;
+  outlineRect(center-tw/2-6,armY,armW,armH,skin);px(center-tw/2-5,armY+17,5,5,skinSh);
+  outlineRect(center+tw/2-1,armY,armW,armH,skin);px(center+tw/2,armY+17,5,5,skinSh);
+  // sleeves
+  px(center-tw/2-7,armY-2,armW+2,13,shirtSh);px(center+tw/2-1,armY-2,armW+2,13,shirtSh);
+  // torso pixel silhouette
+  poly([[center-tw*.43,torsoTop],[center+tw*.43,torsoTop],[center+tw*.5,torsoTop+7],[center+tw*.46,torsoTop+torsoH],[center-tw*.46,torsoTop+torsoH],[center-tw*.5,torsoTop+7]],'#171d26');
+  poly([[center-tw*.43+1,torsoTop+1],[center+tw*.43-1,torsoTop+1],[center+tw*.46-1,torsoTop+7],[center+tw*.42-1,torsoTop+torsoH-1],[center-tw*.42+1,torsoTop+torsoH-1],[center-tw*.46+1,torsoTop+7]],shirt);
+  px(center-tw*.42+2,torsoTop+4,3,torsoH-9,shirtHi);px(center+tw*.35,torsoTop+7,3,torsoH-13,shirtSh);
+  // sleeves cuffs and armband
+  px(center-tw/2-6,torsoTop+10,7,3,trim);px(center+tw/2-1,torsoTop+10,7,3,trim);
+  if(s.captain){px(center-tw/2-6,torsoTop+5,7,4,'#d52f35');px(center+tw/2-1,torsoTop+5,7,4,'#d52f35')}
+  // jersey pattern clipped approximately to torso
+  const x0=center-tw*.4,x1=center+tw*.4;
+  if(s.pattern==='stripes'){for(let x=x0+3;x<x1;x+=7)px(x,torsoTop+4,3,torsoH-8,trim)}
+  if(s.pattern==='hoops'){for(let y=torsoTop+9;y<torsoTop+torsoH-3;y+=10)px(x0+2,y,tw*.78,4,trim)}
+  if(s.pattern==='halves')px(center,torsoTop+2,tw*.41,torsoH-4,trim);
+  if(s.pattern==='sash'){poly([[x0+2,torsoTop+2],[x0+7,torsoTop+2],[x1-3,torsoTop+torsoH-2],[x1-8,torsoTop+torsoH-2]],trim)}
+  // collar
+  if(s.collar==='v')poly([[center-5,torsoTop+1],[center,torsoTop+7],[center+5,torsoTop+1],[center+3,torsoTop+1],[center,torsoTop+4],[center-3,torsoTop+1]],trim);
+  else if(s.collar==='round')px(center-4,torsoTop+1,8,2,trim);
+  else{px(center-5,torsoTop+1,10,2,trim);px(center-2,torsoTop+2,4,2,shade(trim,-20))}
+  // crest and number
+  px(center-tw*.29,torsoTop+9,4,5,trim);px(center-tw*.29+1,torsoTop+10,2,3,shirt);
+  ctx.fillStyle=trim;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 7px monospace';ctx.fillText(String(s.number),center+5,torsoTop+22);
+ }
+ // neck
+ px(center-4,torsoTop-6,8,9,skinSh);px(center-3,torsoTop-6,6,7,skin);
+ // head shape
+ const hx=center-headW/2,hy=22+yShift,hw=headW,hh=headH;
+ if(s.face==='square'){outlineRect(hx,hy,hw,hh,skin);px(hx,hy+hh-4,3,3,skinSh);px(hx+hw-3,hy+hh-4,3,3,skinSh)}
+ else if(s.face==='round'){outlineRect(hx+1,hy,hw-2,hh,skin);px(hx,hy+3,2,hh-6,skin);px(hx+hw-2,hy+3,2,hh-6,skin)}
+ else{poly([[center,hy-1],[hx+hw-2,hy+3],[hx+hw,hy+hh-5],[center+4,hy+hh],[center-4,hy+hh],[hx,hy+hh-5],[hx+2,hy+3]],'#171d26');poly([[center,hy],[hx+hw-3,hy+3],[hx+hw-1,hy+hh-5],[center+4,hy+hh-1],[center-4,hy+hh-1],[hx+1,hy+hh-5],[hx+3,hy+3]],skin)}
+ px(hx+2,hy+4,2,hh-8,skinHi);px(hx+hw-3,hy+5,2,hh-9,skinSh);
+ if(!back){
+  // ears, eyes, brows, nose and mouth
+  px(hx-2,hy+7,3,4,skinSh);px(hx+hw-1,hy+7,3,4,skinSh);
+  if(!side){px(center-5,hy+8,3,2,s.eyes);px(center+3,hy+8,3,2,s.eyes);px(center-6,hy+6,4,s.brows==='thick'?2:1,hair);px(center+2,hy+6,4,s.brows==='thick'?2:1,hair);px(center-1,hy+10,2,3,skinSh);px(center-2,hy+14,4,1,shade(skin,-65))}
+  else{px(center+2,hy+8,3,2,s.eyes);px(center+1,hy+6,4,s.brows==='thick'?2:1,hair);px(center+5,hy+12,2,2,skinSh)}
+  if(s.beard==='stubble'){px(hx+4,hy+14,hw-8,2,shade(hair,-5))}
+  if(s.beard==='beard'){px(hx+3,hy+13,hw-6,4,hair);px(hx+5,hy+16,hw-10,2,hair)}
+ }else{px(hx+3,hy+8,hw-6,3,skinSh)}
+ // hairstyle silhouettes, drawn last over forehead
+ if(s.hairStyle!=='bald'){
+  if(s.hairStyle==='buzz'){px(hx+1,hy-1,hw-2,4,hair);px(hx+2,hy+2,hw-4,2,hairHi)}
+  if(s.hairStyle==='fade'){px(hx-1,hy-2,hw+2,6,hair);px(hx+2,hy+3,hw-4,2,hair);px(hx+2,hy-1,hw-5,2,hairHi)}
+  if(s.hairStyle==='crop'){px(hx-2,hy-2,hw+4,7,hair);for(let i=0;i<5;i++)px(hx+i*3,hy-3+(i%2),3,3,hairHi)}
+  if(s.hairStyle==='curly'){px(hx-2,hy-3,hw+4,7,hair);for(let i=0;i<6;i++)px(hx-2+i*3,hy-5+(i%2)*-1,4,4,hairHi)}
+  if(s.hairStyle==='long'){px(hx-2,hy-2,hw+4,8,hair);px(hx-2,hy+4,4,19,hair);px(hx+hw-2,hy+4,4,19,hair);px(hx+2,hy-1,hw-4,2,hairHi)}
+  if(s.hairStyle==='spikes'){px(hx-1,hy,hw+2,5,hair);for(let i=0;i<5;i++)poly([[hx+i*3,hy+2],[hx+i*3+2,hy-5+(i%2)*-1],[hx+i*3+4,hy+2]],hair)}
+ }
+ // back jersey number
+ if(back&&!side){ctx.fillStyle=trim;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 10px monospace';ctx.fillText(String(s.number),center,torsoTop+19)}
+ // side profile arm and jersey seam overlays
+ if(side){px(39,torsoTop+12,3,14,shirtHi);px(55,torsoTop+15,3,12,shirtSh)}
 }
-// kit details / number
-if(!side){if(front){rect(77,116,6,4,trim);rect(76,129,8,11,trim);ctx.fillStyle='#18202a';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(state.number),80,134)}else{rect(77,116,6,4,trim);ctx.fillStyle=trim;ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(state.number),80,132)}}
-else{rect(76,118,5,5,trim)}
-// pixel seams
-if(!side){rect(79,151,2,29,'#00000022');rect(79,106,2,44,'#ffffff18')}
-}
-function sync(){for(const id of Object.keys(defaults)){const el=$(id);if(el)state[id]=['height','width','head','number'].includes(id)?+el.value:el.value}draw();[['height','%'],['width','%'],['head','%']].forEach(([id,u])=>$(id+'Out').textContent=$(id).value+u)}
-Object.keys(defaults).forEach(id=>{const el=$(id);if(el){el.addEventListener('input',sync);el.addEventListener('change',sync)}});
-['shirt','trim','shorts','socks','boots','hair'].forEach(id=>{$(id).addEventListener('input',()=>{$(id+'Text').value=$(id).value;sync()});$(id+'Text').addEventListener('change',()=>{if(/^#[0-9a-f]{6}$/i.test($(id+'Text').value)){$(id).value=$(id+'Text').value;sync()}})});
-$('skinPreset').onchange=()=>{$('skin').value=$('skinPreset').value;sync()};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));$('viewLabel').textContent=view.toUpperCase()+' VIEW';draw()});
+function render(){draw();$('poseLabel').textContent=view.toUpperCase()+' · '+(running?'RUN':'IDLE')}
+function updateFromInputs(){Object.keys(defaults).forEach(k=>{const el=$(k);if(el){s[k]=el.type==='checkbox'?el.checked:(el.type==='range'?+el.value:el.value)}});['height','build','head','legs','shoulders'].forEach(k=>$(k+'Out').textContent=s[k]+'%');$('numberOut').textContent=s.number;render()}
+Object.keys(defaults).forEach(k=>{const el=$(k);if(el){el.addEventListener('input',updateFromInputs);el.addEventListener('change',updateFromInputs)}});
+['hair','shirt','trim','shorts','socks','boots'].forEach(k=>{$(k).addEventListener('input',()=>{$(k+'Text').value=$(k).value;updateFromInputs()});$(k+'Text').addEventListener('change',()=>{if(/^#[0-9a-f]{6}$/i.test($(k+'Text').value)){$(k).value=$(k+'Text').value;updateFromInputs()}})});
+$('skinPreset').onchange=()=>{$('skin').value=$('skinPreset').value;updateFromInputs()};
+document.querySelectorAll('[data-palette="hair"] .swatch').forEach(b=>b.onclick=()=>{$('hair').value=b.dataset.color;$('hairText').value=b.dataset.color;updateFromInputs()});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));render()});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
-function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-function exportPng(){const out=document.createElement('canvas');out.width=320;out.height=480;const c=out.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(canvas,0,0,320,480);out.toBlob(b=>download(b,'pfc27-player-'+view+'.png'))}
-function profile(){return {format:'PFC27-PIXEL-PLAYER-1',...state}}
-function exportJson(){download(new Blob([JSON.stringify(profile(),null,2)],{type:'application/json'}),'pfc27-player.json')}
-$('savePng').onclick=$('png2').onclick=exportPng;$('saveJson').onclick=$('json2').onclick=exportJson;
-$('loadJson').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(p.format!=='PFC27-PIXEL-PLAYER-1')throw Error('Неверный формат');Object.keys(defaults).forEach(k=>{if(p[k]!==undefined&&$(k))$(k).value=p[k]});sync();$('status').textContent='Профиль загружен'}catch(err){$('status').textContent=err.message}};r.readAsText(f)};
-$('reset').onclick=()=>{Object.keys(defaults).forEach(k=>{if($(k))$(k).value=defaults[k]});sync();$('status').textContent='Настройки сброшены'};
-$('home').onclick=()=>location.href='../';sync();
+const kits={blue:['#2853a4','#f2eee0','#202c48'],red:['#b82c3b','#f4e9e5','#7f1e2a'],black:['#242832','#d8dce2','#161a20'],green:['#176b4c','#f3f0d9','#174d3b'],gold:['#b18a31','#f7e6a8','#5e4824'],purple:['#65449b','#f0e8f8','#35264e']};
+document.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>{const c=kits[b.dataset.kit];['shirt','trim','shorts'].forEach((k,i)=>{$(k).value=c[i];$(k+'Text').value=c[i]});updateFromInputs()});
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+function exportView(v,scale=4){const old=view;view=v;draw();const out=document.createElement('canvas');out.width=96*scale;out.height=144*scale;const c=out.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(canvas,0,0,out.width,out.height);view=old;draw();return out}
+function exportPng(){const out=exportView(view,6);out.toBlob(b=>download(b,'pfc27-player-'+view+'.png'))}
+function exportSheet(){const out=document.createElement('canvas');out.width=96*4;out.height=144;const c=out.getContext('2d');c.imageSmoothingEnabled=false;['front','side','back','front'].forEach((v,i)=>c.drawImage(exportView(v,1),i*96,0));out.toBlob(b=>download(b,'pfc27-player-views.png'))}
+function exportJson(){download(new Blob([JSON.stringify({format:'PFC27_PIXEL_PLAYER_V2',...s},null,2)],{type:'application/json'}),'pfc27-player.json')}
+$('exportPng').onclick=exportPng;$('exportSheet').onclick=exportSheet;$('saveJson').onclick=exportJson;$('loadJson').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const p=JSON.parse(reader.result);if(!['PFC27_PIXEL_PLAYER_V2','PFC27-PIXEL-PLAYER-1'].includes(p.format))throw Error('Файл не является профилем PFC27');Object.keys(defaults).forEach(k=>{if(p[k]!==undefined&&$(k)){const el=$(k);if(el.type==='checkbox')el.checked=!!p[k];else el.value=p[k]}});updateFromInputs();$('status').textContent='Профиль загружен'}catch(err){$('status').textContent=err.message}};reader.readAsText(f);e.target.value=''};
+$('reset').onclick=()=>{Object.keys(defaults).forEach(k=>{const el=$(k);if(el){if(el.type==='checkbox')el.checked=defaults[k];else el.value=defaults[k]}});updateFromInputs();$('status').textContent='Внешность сброшена'};
+$('motion').onclick=()=>{running=!running;$('motion').textContent=running?'Ⅱ STOP':'▶ RUN';if(running)animate();else{cancelAnimationFrame(raf);frame=0;render()}};
+function animate(){if(!running)return;frame++;render();raf=requestAnimationFrame(animate)}
+$('home').onclick=()=>location.href='../';updateFromInputs();
 </script></body></html>
