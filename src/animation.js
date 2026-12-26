@@ -370,17 +370,12 @@ function paintPixelFootballer(el){
  const scale=Number.parseFloat(el.style.getPropertyValue('--sprite-scale'))||0.6;
  const signature=[direction,el.dataset.spriteIndex||'',el.dataset.number||'',el.dataset.surname||'',scale,basePlayerAtlasUrl?'png':'loading'].join('|');
  if(el.dataset.voxelSignature===signature)return;
- if(basePlayerAtlasUrl){
-  const frameWidth=40*scale,frameHeight=72*scale;
-  el.style.backgroundImage='url("'+basePlayerAtlasUrl+'")';
-  el.style.backgroundSize=(frameWidth*4)+'px '+frameHeight+'px';
-  el.style.backgroundPosition=(-view*frameWidth)+'px 0px';
-  el.style.backgroundRepeat='no-repeat';
- }else{
-  el.style.backgroundImage='url("'+renderVoxelSheet({hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),bodyType:Number(el.dataset.bodyType||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0)},'#777777',el.dataset.number,el.dataset.surname)+'")';
-  el.style.backgroundSize=(160*scale)+'px '+(72*scale)+'px';
-  el.style.backgroundPosition=(-view*40*scale)+'px 0px';
- }
+ // Keep the neutral four-view reference sheet out of live matches: it has
+ // no player identity data, so using it here would make every footballer identical.
+ // Match sprites are rasterized from each player's appearance profile instead.
+ el.style.backgroundImage='url("'+renderVoxelSheet({iconic:el.dataset.iconic||'',hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),bodyType:Number(el.dataset.bodyType||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0),hairHighlight:el.dataset.hairHighlight},'#777777',el.dataset.number,el.dataset.surname)+'")';
+ el.style.backgroundSize=(160*scale)+'px '+(72*scale)+'px';
+ el.style.backgroundPosition=(-view*40*scale)+'px 0px';
  el.dataset.voxelSignature=signature;
 }
 export function setFootballerDirection(el,direction){
