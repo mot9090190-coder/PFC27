@@ -39,8 +39,9 @@
 <div class="section"><h3>Анимация осмотра</h3><button id="idle" class="wide active">Включить idle-анимацию</button><p class="note">Лёгкое движение модели для проверки объёма и пропорций.</p></div></div>
 <div class="section"><h3>Сохранение персонажа</h3><div class="actions"><button id="saveJson" class="primary">Сохранить профиль</button><button id="loadJson">Загрузить профиль</button><button id="savePng">Снимок PNG</button><button id="saveGlb">Экспорт 3D GLB</button></div><input id="file" type="file" accept="application/json" class="hidden"><div class="status" id="status">3D-сцена создаётся…</div><p class="note">GLB — объёмная модель для дальнейшего использования в игре. Профиль JSON сохраняет все выбранные параметры.</p></div>
 </aside></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/exporters/GLTFExporter.js';
 const $=id=>document.getElementById(id),canvas=$('view'),viewport=$('viewport');
 const scene=new THREE.Scene();scene.background=new THREE.Color('#171e28');scene.fog=new THREE.Fog('#171e28',9,18);
