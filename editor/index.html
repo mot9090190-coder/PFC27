@@ -55,7 +55,12 @@ function mesh(g,m,parent=root,name=''){const o=new THREE.Mesh(g,m);o.castShadow=
 function ell(name,pos,scale,m,parent=root){const o=mesh(new THREE.SphereGeometry(1,32,24),m,parent,name);o.position.set(...pos);o.scale.set(...scale);return o}
 function capsule(name,a,b,r1,r2,m,parent=root){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(new THREE.CylinderGeometry(r2,r1,d.length(),24,1),m,parent,name);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
 function cylinder(name,pos,rt,rb,h,m,parent=root){const o=mesh(new THREE.CylinderGeometry(rt,rb,h,32),m,parent,name);o.position.set(...pos);return o}
-function makeTorso(m){const pts=[[.0,.36],[.23,.39],[.34,.53],[.39,.78],[.43,1.02],[.48,1.19],[.38,1.29],[.0,1.31]].map(v=>new THREE.Vector2(v[0],v[1]));const g=new THREE.LatheGeometry(pts,48);g.rotateX(Math.PI/2);const o=mesh(g,m,root,'torso');o.position.y=1.13;o.scale.z=.63;return o}
+function makeTorso(m){
+ // Vertical lathe profile: waist, ribcage, shoulders and upper chest.
+ const pts=[[0,-.47],[.25,-.45],[.31,-.31],[.34,-.08],[.39,.16],[.47,.34],[.43,.43],[0,.45]].map(v=>new THREE.Vector2(v[0],v[1]));
+ const g=new THREE.LatheGeometry(pts,64);
+ const o=mesh(g,m,root,'torso');o.position.y=1.48;o.scale.z=.72;return o
+}
 function makeFace(){
  const skin=materials.skin,shape=$('faceShape').value,fw=shape==='wide'?1.13:shape==='narrow'?.88:1,fh=shape==='long'?1.13:1;
  const eyeX=.083*fw,eyeY=2.235,eyeZ=.163;
