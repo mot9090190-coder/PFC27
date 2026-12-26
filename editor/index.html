@@ -33,7 +33,7 @@
 <div class="field"><label>Номер на спине</label><input id="number" type="range" min="0" max="99" value="10"></div>
 <div class="field"><label>Длина рукава</label><select id="sleeve"><option value="short">Короткий</option><option value="long">Длинный</option></select></div></div></div>
 <div id="style" class="tabcontent hidden"><div class="section"><h3>Волосы</h3>
-<div class="field"><label>Причёска</label><select id="hairStyle"><option value="short">Короткая</option><option value="crop">Текстурная</option><option value="long">Длинная</option><option value="curly">Кудри</option><option value="bald">Без волос</option></select></div>
+<div class="field"><label>Причёска</label><select id="hairStyle"><option value="short">Короткая</option><option value="crop">Текстурная</option><option value="fade">Fade</option><option value="buzz">Очень короткая</option><option value="long">Длинная</option><option value="curly">Кудри</option><option value="afro">Афро</option><option value="mohawk">Ирокез</option><option value="ponytail">Хвост</option><option value="bald">Без волос</option></select></div>
 <div class="field"><label>Цвет волос</label><div class="colorrow"><input id="hairHex" type="text" value="#38251d"><input id="hair" type="color" value="#38251d"></div></div>
 <div class="field"><label>Борода</label><select id="beard"><option value="none">Нет</option><option value="stubble">Щетина</option><option value="full">Борода</option></select></div></div>
 <div class="section"><h3>Анимация осмотра</h3><button id="idle" class="wide active">Включить idle-анимацию</button><p class="note">Лёгкое движение модели для проверки объёма и пропорций.</p></div></div>
@@ -105,7 +105,17 @@ makeTorso(shirt);parts.torso.scale.set(build*shoulder,1,build);
 ell('neck',[0,1.91,0],[.105,.16,.105],skin);
 ell('head',[0,2.19,0],[.205*headScale*($('faceShape').value==='wide'?1.12:$('faceShape').value==='narrow'?.9:1),.27*headScale*($('faceShape').value==='long'?1.12:1),.19*headScale],skin);
 makeFace();
-const hairStyle=$('hairStyle').value;if(hairStyle!=='bald'){ell('hairCap',[0,2.38,0],[.212*headScale,.115*headScale,.2*headScale],hair);if(hairStyle==='long'){ell('hairBack',[0,2.19,-.105],[.205,.26,.09],hair);ell('hairSideL',[-.19,2.24,-.01],[.06,.23,.08],hair);ell('hairSideR',[.19,2.24,-.01],[.06,.23,.08],hair)}if(hairStyle==='curly'||hairStyle==='crop'){for(let i=0;i<13;i++){const a=i/13*Math.PI*2;ell('curl'+i,[Math.cos(a)*.16,2.42+Math.sin(i*2)*.025,Math.sin(a)*.15],[.07,.07,.07],hair)}}if(hairStyle==='short'){ell('fringe',[0,2.34,.16],[.16,.055,.055],hair)}}
+const hairStyle=$('hairStyle').value;if(hairStyle!=='bald'){
+ const cap=[.212,.115,.2];if(hairStyle==='buzz')cap[1]=.055;if(hairStyle==='mohawk'){cap[0]=.075;cap[1]=.14}if(hairStyle==='afro'){cap[0]=.225;cap[1]=.17;cap[2]=.22}
+ ell('hairCap',[0,2.38,0],[cap[0]*headScale,cap[1]*headScale,cap[2]*headScale],hair);
+ if(hairStyle==='long'){ell('hairBack',[0,2.19,-.105],[.205,.26,.09],hair);ell('hairSideL',[-.19,2.24,-.01],[.06,.23,.08],hair);ell('hairSideR',[.19,2.24,-.01],[.06,.23,.08],hair)}
+ if(hairStyle==='curly'||hairStyle==='afro'){const count=hairStyle==='afro'?24:15;for(let i=0;i<count;i++){const a=i/count*Math.PI*2,r=hairStyle==='afro'?.19:.16;ell('curl'+i,[Math.cos(a)*r,2.42+Math.sin(i*2)*.025,Math.sin(a)*r],[hairStyle==='afro'?.075:.06,hairStyle==='afro'?.075:.06,hairStyle==='afro'?.075:.06],hair)}}
+ if(hairStyle==='crop'){for(let i=0;i<9;i++){const x=(i-4)*.035;ell('cropLock'+i,[x,2.43,.08],[.035,.055,.075],hair)}}
+ if(hairStyle==='short')ell('fringe',[0,2.34,.16],[.16,.055,.055],hair);
+ if(hairStyle==='fade'){for(const side of [-1,1])ell('fadeSide'+side,[side*.17,2.29,0],[.045,.095,.13],hair)}
+ if(hairStyle==='mohawk')ell('mohawkTop',[0,2.49,.015],[.055,.14,.16],hair);
+ if(hairStyle==='ponytail'){ell('ponytail',[0,2.17,-.22],[.075,.2,.075],hair);ell('hairTie',[0,2.29,-.22],[.08,.025,.08],mat('#b9b9b9'))}
+}
 if($('beard').value!=='none'){ell('beard',[0,2.035,.115],[.13,$('beard').value==='full'?.09:.035,.075],hair)}
 // jersey silhouette, sleeves and trim
 const shoulderY=1.99;
