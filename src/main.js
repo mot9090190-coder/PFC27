@@ -112,6 +112,10 @@ function spritePreview(){
  const categories=[['all','ВСЕ'],['action','ДЕЙСТВИЯ'],['feint','ФИНТЫ'],['celebration','ПРАЗДНОВАНИЯ']];
  shell('MESSI · SPRITE LAB',`<div class="messi-viewer">
   <div class="messi-stage" id="messi-stage"></div>
+  <div class="pfc-art-library">
+   <div class="pfc-art-card"><b>900 PLAYER SPRITES · ATLAS</b><img src="../assets/player-sprites-900.png" alt="Атлас из 900 футбольных спрайтов" loading="lazy"></div>
+   <div class="pfc-art-card"><b>FOOTBALL LEGENDS · SPRITE SHEET</b><img src="../assets/football-legends-sprites.png" alt="Спрайт-лист футбольных легенд" loading="lazy"></div>
+  </div>
   <div class="messi-view-controls"><label>ПОВОРОТ 360° <input id="messi-angle" type="range" min="0" max="360" step="90" value="0"></label><b id="messi-angle-label">0° · СПЕРЕДИ</b></div>
   <div class="messi-animation-panel"><div class="messi-animation-head"><b>АНИМАЦИИ</b><span>${ANIMATION_LIBRARY.length} клипов в текущей сборке</span></div><div class="messi-filter-row">${categories.map(([id,label])=>'<button type="button" data-clip-filter="'+id+'" class="'+(id==='all'?'active':'')+'">'+label+'</button>').join('')}</div><div class="messi-animation-list" id="messi-animation-list"></div></div>
   <p class="note">Это первый тестовый спрайт Месси в форме «Барселоны» сезона 2016/17. Сейчас доступны четыре направления поворота и процедурные клипы из существующей библиотеки; 800 уникальных покадровых анимаций ещё не готовы.</p>
