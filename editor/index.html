@@ -81,7 +81,7 @@ for(const s of [-1,1]){ell('shoulder'+s,[s*.36,shoulderY,0],[.18,.17,.18],shirt)
 ell('shortsBody',[0,.98,0],[.32,.23,.22],shorts);
 for(const s of [-1,1]){ell('shortLeg'+s,[s*.17,.88,0],[.16,.19,.205],shorts);const kneeY=.48*leg;capsule('thigh'+s,[s*.17,.83,0],[s*.17,kneeY,0],.105,.085,skin);capsule('sock'+s,[s*.17,kneeY-.02,0],[s*.17,.13,0],.09,.075,socks);ell('sockTop'+s,[s*.17,kneeY-.03,0],[.096,.07,.09],trim);ell('boot'+s,[s*.17,.075,.08],[.105,.075,.19],boots);for(let j=0;j<4;j++)ell('stud'+s+j,[s*.17+(j-1.5)*.035,.018,.14],[.012,.012,.025],dark)}
 // collar, sleeve piping, side stripes and number mark
-const collar=mesh(new THREE.TorusGeometry(.115,.018,10,32),trim);collar.position.set(0,2.37,0);collar.rotation.x=Math.PI/2;
+const collar=mesh(new THREE.TorusGeometry(.115,.018,10,32),trim);collar.position.set(0,2.02,0);collar.rotation.x=Math.PI/2;
 for(const s of [-1,1]){capsule('shirtStripe'+s,[s*.30,1.92,.13],[s*.37,1.35,.07],.018,.018,trim);ell('shortStripe'+s,[s*.30,.98,.19],[.025,.15,.012],trim)}
 const number=String(+$('number').value).padStart(2,'0');const c=document.createElement('canvas');c.width=128;c.height=128;const cx=c.getContext('2d');cx.fillStyle='#ffffff';cx.font='bold 74px Arial';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(number,64,67);const tex=new THREE.CanvasTexture(c);const num=mesh(new THREE.PlaneGeometry(.23,.26),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));num.position.set(0,1.65,.245);num.name='shirt-number';
 const h=+$('height').value/180;root.scale.set(1,h,1);root.position.y=0;updateOutputs();say('3D-модель обновлена')}
