@@ -1,5 +1,5 @@
 // PFC27 animation state controller. Match players use pre-rendered, season-specific PNG sprite atlas artwork.
-const spriteMarkup = '<span class="identity-hair"></span><span class="identity-eyes"></span><span class="identity-beard"></span><span class="identity-mouth"></span>';
+const spriteMarkup = '<span class="identity-ears"></span><span class="identity-hair"></span><span class="identity-brows"></span><span class="identity-eyes"></span><span class="identity-nose"></span><span class="identity-beard"></span><span class="identity-mouth"></span>';
 const ACTIONS = new Set(['kick', 'tackle', 'jump', 'pass', 'cross', 'dive', 'header', 'feint', 'fall']);
 const ACTIVE_ACTIONS = [...ACTIONS].map(name => 'action-' + name);
 const ACTION_CLIP_MAP = { kick:'shoot', tackle:'tackle', jump:'jump', pass:'pass', cross:'cross', dive:'keeper-dive', header:'header', fall:'land' };
