@@ -460,6 +460,8 @@ export function applyFootballerAppearance(el, player = null) {
  el.dataset.eyeStyle=String(look.eyeStyle??0);
  el.dataset.eyeColor=String(look.eyeColor||'#252525');
  el.dataset.beardStyle=String(look.beardStyle??look.beard??0);
+ el.style.setProperty('--identity-hair',look.hairColor||HAIR_TONES[look.hairTone||0]);
+ el.style.setProperty('--identity-eye',look.eyeColor||'#24201e');
  el.dataset.hairStyle=String(look.hairStyle??look.style??0);
  el.dataset.artDirty='1';
  el.dataset.voxelSignature='';
