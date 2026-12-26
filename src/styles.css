@@ -1241,3 +1241,21 @@ body:not(:has(.team-select-screen)) .landscape-lock{display:none!important}
 .customizer-footballer[data-direction="south"] .identity-brows,
 .customizer-footballer[data-direction="south"] .identity-nose,
 .customizer-footballer[data-direction="south"] .identity-mouth{display:none}
+
+
+/* Show the correct facial layers on profile views as well as the front. */
+.customizer-footballer[data-direction="east"] .identity-hair,
+.customizer-footballer[data-direction="east"] .identity-eyes,
+.customizer-footballer[data-direction="east"] .identity-beard,
+.customizer-footballer[data-direction="east"] .identity-mouth,
+.customizer-footballer[data-direction="east"] .identity-ears,
+.customizer-footballer[data-direction="east"] .identity-brows,
+.customizer-footballer[data-direction="east"] .identity-nose,
+.customizer-footballer[data-direction="west"] .identity-hair,
+.customizer-footballer[data-direction="west"] .identity-eyes,
+.customizer-footballer[data-direction="west"] .identity-beard,
+.customizer-footballer[data-direction="west"] .identity-mouth,
+.customizer-footballer[data-direction="west"] .identity-ears,
+.customizer-footballer[data-direction="west"] .identity-brows,
+.customizer-footballer[data-direction="west"] .identity-nose{display:block}
+.customizer-footballer[data-direction="south"] .identity-hair{display:block}
