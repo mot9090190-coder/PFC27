@@ -56,13 +56,36 @@ function ell(name,pos,scale,m,parent=root){const o=mesh(new THREE.SphereGeometry
 function capsule(name,a,b,r1,r2,m,parent=root){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(new THREE.CylinderGeometry(r2,r1,d.length(),24,1),m,parent,name);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
 function cylinder(name,pos,rt,rb,h,m,parent=root){const o=mesh(new THREE.CylinderGeometry(rt,rb,h,32),m,parent,name);o.position.set(...pos);return o}
 function makeTorso(m){const pts=[[.0,.36],[.23,.39],[.34,.53],[.39,.78],[.43,1.02],[.48,1.19],[.38,1.29],[.0,1.31]].map(v=>new THREE.Vector2(v[0],v[1]));const g=new THREE.LatheGeometry(pts,48);g.rotateX(Math.PI/2);const o=mesh(g,m,root,'torso');o.position.y=1.13;o.scale.z=.63;return o}
-function makeFace(){const skin=materials.skin,faceW=parts.head.scale.x;ell('earL',[-.205,2.19,0],[.065,.105,.075],skin);ell('earR',[.205,2.19,0],[.065,.105,.075],skin);
-ell('eyeWhiteL',[-.083,2.23,.158],[.047,.027,.018],mat('#f4eee4',.4));ell('eyeWhiteR',[.083,2.23,.158],[.047,.027,.018],mat('#f4eee4',.4));
-ell('irisL',[-.083,2.23,.176],[.019,.021,.012],materials.eyes);ell('irisR',[.083,2.23,.176],[.019,.021,.012],materials.eyes);
-ell('pupilL',[-.083,2.23,.185],[.009,.014,.008],mat('#171515'));ell('pupilR',[.083,2.23,.185],[.009,.014,.008],mat('#171515'));
-capsule('browL',[-.14,2.29,.16],[-.035,2.30,.17],.014,.018,materials.hair);capsule('browR',[.035,2.30,.17],[.14,2.29,.16],.018,.014,materials.hair);
-ell('nose',[0,2.17,.19],[.035,.065,.045],skin);
-capsule('mouth',[ -.052,2.075,.155],[.052,2.075,.155],.009,.009,mat('#7c3e3b'));
+function makeFace(){
+ const skin=materials.skin,shape=$('faceShape').value,fw=shape==='wide'?1.13:shape==='narrow'?.88:1,fh=shape==='long'?1.13:1;
+ const eyeX=.083*fw,eyeY=2.235,eyeZ=.163;
+ const earX=.205*fw;
+ ell('earL',[-earX,2.19,0],[.06*fw,.105,.075],skin);ell('earR',[earX,2.19,0],[.06*fw,.105,.075],skin);
+ ell('earInnerL',[-earX,2.19,.052],[.025,.055,.018],mat('#b77f69'));ell('earInnerR',[earX,2.19,.052],[.025,.055,.018],mat('#b77f69'));
+ for(const side of [-1,1]){
+  ell('eyeSocket'+side,[side*eyeX,eyeY,.145],[.061*fw,.041,.025],mat('#bd9079'));
+  ell('eyeWhite'+side,[side*eyeX,eyeY,.166],[.046*fw,.025,.018],mat('#f4eee4',.4));
+  ell('iris'+side,[side*eyeX,eyeY,.183],[.019,.02,.012],materials.eyes);
+  ell('pupil'+side,[side*eyeX,eyeY,.192],[.009,.013,.007],mat('#171515'));
+  ell('eyeGlint'+side,[side*eyeX-.005,eyeY+.007,.199],[.004,.004,.003],mat('#ffffff',.2));
+ }
+ const brow=$('brows').value,browR=brow==='thick'?.024:brow==='thin'?.009:.015;
+ for(const side of [-1,1]){
+  const x=side*eyeX;
+  capsule('brow'+side,[x-side*.055,2.292,.157],[x+side*.055,2.302,.16],browR,browR*.8,materials.hair);
+ }
+ const nose=$('nose').value,nw=nose==='wide'?.052:nose==='small'?.027:.037,nh=nose==='small'?.052:.068;
+ ell('noseBridge',[0,2.205,.171],[nw*.58,nh,.038],skin);
+ ell('noseTip',[0,2.165,.202],[nw,.035,.044],skin);
+ for(const side of [-1,1])ell('nostril'+side,[side*nw*.56,2.145,.224],[.009,.006,.006],mat('#80594c'));
+ const mouth=$('mouth').value,lip=mat('#8e514d');
+ if(mouth==='smile'){
+  capsule('mouthL',[-.052*fw,2.078,.17],[-.018*fw,2.064,.18],.008,.008,lip);
+  capsule('mouthC',[-.018*fw,2.064,.18],[.018*fw,2.064,.18],.008,.008,lip);
+  capsule('mouthR',[.018*fw,2.064,.18],[.052*fw,2.078,.17],.008,.008,lip);
+ }else{
+  capsule('mouth',[ -.045*fw,2.073,.174],[.045*fw,2.073,.174],.008,.008,lip);
+ }
 }
 function clearGroup(name){const o=parts[name];if(o){o.parent.remove(o);delete parts[name]}}
 function rebuild(){while(root.children.length){const o=root.children[0];root.remove(o)}parts={};materials={};const skin=mat($('skin').value,.83),shirt=mat($('shirt').value,.62),trim=mat($('trim').value,.6),shorts=mat($('shorts').value,.68),socks=mat($('socks').value,.78),boots=mat($('boots').value,.48),hair=mat($('hair').value,.9),dark=mat('#17191d'),eyes=mat(({brown:'#5b321b',blue:'#4d9bd6',green:'#458b54',dark:'#17191b'})[$('eyes').value]);Object.assign(materials,{skin,shirt,trim,shorts,socks,boots,hair,eyes});
