@@ -69,8 +69,8 @@ export function playAnimationClip(el, id) {
 
 const APPEARANCE_SEASONS = ['2007/08','2016/17','2026/27'];
 const appearanceDatabase = Object.create(null);
-const SKIN_TONES=['#efc49b','#c98f6b','#a96f50','#e0ad82','#8f5d43','#d69b76'];
-const HAIR_TONES=['#201a18','#35251e','#6b482c','#17191d','#a47b45','#4a3025','#d0b16c','#211b19'];
+const SKIN_TONES=['#efc49b','#c98f6b','#a96f50','#e0ad82','#8f5d43','#d69b76','#858585'];
+const HAIR_TONES=['#201a18','#35251e','#6b482c','#17191d','#a47b45','#4a3025','#d0b16c','#211b19','#858585'];
 const NAMED_SEASON_LOOKS = {
  '2007/08': {
   messi:{hair:2,beard:0,skin:1,build:0,style:1}, ronaldo:{hair:4,beard:0,skin:0,build:1,style:2},
@@ -154,7 +154,7 @@ function renderVoxelSheet(look,shirt,number,surname){
  const key=[look.iconic,look.hair,look.hairTone,look.hairHighlight,look.beard,look.skin,look.build,look.bodyType,look.heightCode,look.face,look.style,look.hairLength,look.headShape,shirt,number,surname].join("|");
  if(voxelPngCache.has(key))return voxelPngCache.get(key);
  const W=160,H=72,rgba=new Uint8Array(W*H*4),skin=hexRgb(SKIN_TONES[look.skin%SKIN_TONES.length]),hair=hexRgb(HAIR_TONES[look.hairTone%HAIR_TONES.length]),hairGlow=hexRgb(look.hairHighlight||HAIR_TONES[look.hairTone%HAIR_TONES.length]),kit=hexRgb(shirt);
- const dark=[25,23,25],white=[235,232,220],shorts=shade(kit,.58),sock=shade(kit,.78),boot=[34,36,42],gold=[244,197,65];
+ const dark=[25,23,25],white=[235,232,220],shorts=shade(kit,.58),sock=shade(kit,.78),boot=hexRgb(look.bootColor||'#22242a'),gold=[244,197,65];
  function rect(view,x,y,w,h,c){if(y>=25&&y<55&&w>=4){const bulk=(Number(look.build)||0)-1;x-=bulk;w=Math.max(2,w+bulk*2);}if(view===3)x=40-x-w;const ox=view*40;for(let yy=Math.max(0,y);yy<Math.min(H,y+h);yy++)for(let xx=Math.max(0,x);xx<Math.min(40,x+w);xx++){const i=((yy*W+ox+xx)*4);rgba[i]=c[0];rgba[i+1]=c[1];rgba[i+2]=c[2];rgba[i+3]=255;}}
  function poly(view,points,color){
   const pts=view===3?points.map(([x,y])=>[40-x,y]).reverse():points;
@@ -368,12 +368,12 @@ function paintPixelFootballer(el){
  const direction=el.dataset.direction||'north';
  const view=({north:0,east:1,south:2,west:3})[direction]??0;
  const scale=Number.parseFloat(el.style.getPropertyValue('--sprite-scale'))||0.6;
- const signature=[direction,el.dataset.spriteIndex||'',el.dataset.number||'',el.dataset.surname||'',scale,basePlayerAtlasUrl?'png':'loading'].join('|');
+ const signature=[direction,el.dataset.spriteIndex||'',el.dataset.number||'',el.dataset.surname||'',scale,el.dataset.hair,el.dataset.hairTone,el.dataset.beard,el.dataset.look,el.dataset.build,el.dataset.bodyType,el.dataset.face,el.dataset.hairStyle,el.dataset.hairLength,el.dataset.headShape,el.dataset.sleeves,el.dataset.shirtColor,el.dataset.bootColor,basePlayerAtlasUrl?'png':'loading'].join('|');
  if(el.dataset.voxelSignature===signature)return;
  // Keep the neutral four-view reference sheet out of live matches: it has
  // no player identity data, so using it here would make every footballer identical.
  // Match sprites are rasterized from each player's appearance profile instead.
- el.style.backgroundImage='url("'+renderVoxelSheet({iconic:el.dataset.iconic||'',hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),bodyType:Number(el.dataset.bodyType||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0),hairHighlight:el.dataset.hairHighlight},'#777777',el.dataset.number,el.dataset.surname)+'")';
+ el.style.backgroundImage='url("'+renderVoxelSheet({iconic:el.dataset.iconic||'',hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),bodyType:Number(el.dataset.bodyType||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0),hairHighlight:el.dataset.hairHighlight,sleeves:el.dataset.sleeves,bootColor:el.dataset.bootColor},el.dataset.shirtColor||'#777777',el.dataset.number,el.dataset.surname)+'")';
  el.style.backgroundSize=(160*scale)+'px '+(72*scale)+'px';
  el.style.backgroundPosition=(-view*40*scale)+'px 0px';
  el.dataset.voxelSignature=signature;
@@ -423,7 +423,7 @@ function resolveAppearance(player){
 }
 export function applyFootballerAppearance(el, player = null) {
  if(!el)return null;
- const look=resolveAppearance(player);
+ const look={...resolveAppearance(player),...(player?.appearance||{})};
  el.dataset.spriteIndex=String(look.spriteIndex??0);
  el.dataset.look=String(look.skin);
  el.dataset.hair=String(look.hair);
@@ -439,9 +439,14 @@ export function applyFootballerAppearance(el, player = null) {
  el.dataset.club=String(look.club||player?.club||'');
  el.dataset.face=String(look.face);
  el.dataset.kitDetail=['stripe','plain','hoops','center','sash'][look.style];
+ el.dataset.sleeves=String(look.sleeves||'short');
+ el.dataset.shirtColor=look.shirtColor||'#777777';
+ el.dataset.bootColor=look.bootColor||'#22242a';
  el.style.setProperty('--skin',SKIN_TONES[look.skin]);
  el.style.setProperty('--hair',HAIR_TONES[look.hairTone]);
  el.dataset.artDirty='1';
+ el.dataset.voxelSignature='';
+ paintPixelFootballer(el);
  return look;
 }
 export function createFootballerSprite(team, index = 0, player = null) {
