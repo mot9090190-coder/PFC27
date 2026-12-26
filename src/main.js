@@ -142,23 +142,34 @@ function spritePreview(){
  renderClips();
 }
 function customizer(){
- const defaults={hairStyle:0,hairColor:'#29211d',eyeStyle:0,eyeColor:'#24201e',beardStyle:0,faceShape:0};
+ const defaults={hairStyle:0,hairColor:'#29211d',hairLength:1,eyeStyle:0,eyeColor:'#24201e',browStyle:1,beardStyle:0,beardColor:'#29211d',faceShape:0,skinTone:1,noseStyle:0,mouthStyle:0,earStyle:0};
  let look={...defaults};
  try{look={...look,...JSON.parse(localStorage.getItem('pfc27-custom-player')||'{}')};}catch{}
  const select=(label,key,items)=>'<label class="field">'+label+'<select data-look="'+key+'">'+items.map((v,n)=>'<option value="'+n+'">'+v+'</option>').join('')+'</select></label>';
+ const color=(label,key)=>'<label class="field">'+label+'<input type="color" data-look="'+key+'"></label>';
  const body=[
  '<div class="customizer-layout"><div class="customizer-preview-column">',
  '<div class="customizer-stage" id="customizer-stage"></div>',
  '<div class="customizer-angle"><label>РАКУРС<input id="custom-angle" type="range" min="0" max="360" step="90" value="0"></label><b id="custom-angle-label">0° · СПЕРЕДИ</b></div>',
  '<div class="customizer-actions"><button class="action" id="custom-reset">СБРОСИТЬ</button><button class="action" id="custom-save">СОХРАНИТЬ</button></div>',
- '<p class="note" id="custom-note">Основа — твой серый PNG. Настройки добавляют индивидуальные черты поверх неё.</p>',
+ '<p class="note" id="custom-note">Внешность собирается слоями поверх твоего исходного серого PNG.</p>',
  '</div><div class="customizer-controls">',
- select('ПРИЧЁСКА','hairStyle',['Короткая','Текстурная','Зачёс','Кудри','Длинная','Объёмная']),
- '<label class="field">ЦВЕТ ВОЛОС<input type="color" data-look="hairColor"></label>',
+ '<h3 class="customizer-group-title">ВОЛОСЫ</h3>',
+ select('ПРИЧЁСКА','hairStyle',['Короткая','Фейд','Зачёс назад','Кудри','Длинная','Объёмная','Ирокез','Косички']),
+ color('ЦВЕТ ВОЛОС','hairColor'),
+ select('ДЛИНА','hairLength',['Очень короткие','Короткие','Средние','Длинные']),
+ '<h3 class="customizer-group-title">ЛИЦО</h3>',
+ select('ФОРМА ЛИЦА','faceShape',['Овальная','Узкая','Широкая','Квадратная','Удлинённая']),
+ select('ТОН КОЖИ','skinTone',['Светлый','Средний','Тёплый','Оливковый','Тёмный']),
  select('ГЛАЗА','eyeStyle',['Обычные','Узкие','Широкие','Выразительные']),
- '<label class="field">ЦВЕТ ГЛАЗ<input type="color" data-look="eyeColor"></label>',
- select('БОРОДА','beardStyle',['Без бороды','Щетина','Короткая','Полная']),
- select('ФОРМА ЛИЦА','faceShape',['Обычная','Узкая','Широкая']),
+ color('ЦВЕТ ГЛАЗ','eyeColor'),
+ select('БРОВИ','browStyle',['Тонкие','Обычные','Густые','Наклонные']),
+ select('НОС','noseStyle',['Прямой','Узкий','Широкий']),
+ select('РОТ','mouthStyle',['Нейтральный','Узкий','Широкий','Улыбка']),
+ select('УШИ','earStyle',['Обычные','Маленькие','Выступающие']),
+ '<h3 class="customizer-group-title">БОРОДА</h3>',
+ select('СТИЛЬ БОРОДЫ','beardStyle',['Без бороды','Лёгкая щетина','Усы и щетина','Короткая борода','Полная борода','Эспаньолка']),
+ color('ЦВЕТ БОРОДЫ','beardColor'),
  '</div></div>'
  ].join('');
  shell('СОЗДАНИЕ ВНЕШНОСТИ ИГРОКА',body);
@@ -166,16 +177,23 @@ function customizer(){
  const player=createFootballerSprite(0,0,{name:'Custom Player',season:'2026/27'});
  player.classList.add('preview-footballer','customizer-footballer');stage.appendChild(player);
  const directions=['north','east','south','west'],angle=document.querySelector('#custom-angle'),angleLabel=document.querySelector('#custom-angle-label');
- const names=['СПЕРЕДИ','ПРОФИЛЬ','СЗАДИ','ПРОФИЛЬ'];
+ const names=['СПЕРЕДИ','ПРАВЫЙ ПРОФИЛЬ','СЗАДИ','ЛЕВЫЙ ПРОФИЛЬ'];
  const updateAngle=()=>{const step=(Math.round(Number(angle.value)/90)%4);setFootballerDirection(player,directions[step]);angleLabel.textContent=angle.value+'° · '+names[step];};
  angle.oninput=updateAngle;updateAngle();
- const redraw=()=>{applyFootballerAppearance(player,{name:'Custom Player',season:'2026/27',appearance:{...look,skin:6,build:1,beard:look.beardStyle}});player.style.setProperty('--sprite-scale','3.1');};
+ const redraw=()=>{
+  applyFootballerAppearance(player,{name:'Custom Player',season:'2026/27',appearance:{...look,skin:look.skinTone,build:1,beard:look.beardStyle}});
+  player.style.setProperty('--sprite-scale','3.1');
+  player.dataset.faceShape=String(look.faceShape);player.dataset.browStyle=String(look.browStyle);
+  player.dataset.noseStyle=String(look.noseStyle);player.dataset.mouthStyle=String(look.mouthStyle);
+  player.dataset.earStyle=String(look.earStyle);player.dataset.hairLength=String(look.hairLength);
+  player.style.setProperty('--identity-beard',look.beardColor);
+  player.style.setProperty('--identity-skin',['#f0c7a5','#dba77e','#bd805b','#956044','#65402f'][look.skinTone]||'#dba77e');
+ };
  document.querySelectorAll('[data-look]').forEach(control=>{control.value=String(look[control.dataset.look]);control.addEventListener('input',()=>{const key=control.dataset.look;look[key]=control.type==='color'?control.value:Number(control.value);redraw();});});
- document.querySelector('#custom-reset').onclick=()=>{look={...defaults};document.querySelectorAll('[data-look]').forEach(c=>c.value=String(look[c.dataset.look]));redraw();};
- document.querySelector('#custom-save').onclick=()=>{try{localStorage.setItem('pfc27-custom-player',JSON.stringify(look));document.querySelector('#custom-note').textContent='Внешность сохранена в этом браузере.';}catch{}};
+ document.querySelector('#custom-reset').onclick=()=>{look={...defaults};document.querySelectorAll('[data-look]').forEach(c=>c.value=String(look[c.dataset.look]));redraw();document.querySelector('#custom-note').textContent='Настройки сброшены.';};
+ document.querySelector('#custom-save').onclick=()=>{try{localStorage.setItem('pfc27-custom-player',JSON.stringify(look));document.querySelector('#custom-note').textContent='Внешность сохранена в этом браузере.';}catch{document.querySelector('#custom-note').textContent='Браузер запретил сохранение.';}};
  redraw();
 }
-
 function settings(){
  shell('НАСТРОЙКИ',`<div class="panel"><h3>ПРОМОКОД</h3><p class="note">Введи код, чтобы открыть секретный режим матча.</p><div class="form-grid"><label class="field">PROMO CODE<input id="promo-code" maxlength="20" autocomplete="off" placeholder="Введите код"></label></div><button class="action" id="redeem">АКТИВИРОВАТЬ</button><p class="note" id="promo-note">${state.fuzUnlocked?'FUZ активирован: режим непобедимой команды доступен.':'Секретные коды активируют дополнительные игровые режимы.'}</p></div>`);
  document.querySelector('#redeem').onclick=()=>{
