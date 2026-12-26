@@ -223,6 +223,27 @@ function pfcDraw(){
   ctx.clearRect(0,500,256,268);
   ctx.drawImage(temp,0,500,256,268,0,768-268*ls,256,268*ls);
  }
+ // Pixel identity overlays: brows, eyes, facial hair and editable hair silhouettes.
+ if(view==='front'){
+  ctx.fillStyle=s.hair;ctx.fillRect(96,168,s.brows==='thick'?22:18,5);ctx.fillRect(140,168,s.brows==='thick'?22:18,5);
+  ctx.fillStyle=s.eyes;ctx.fillRect(104,181,9,5);ctx.fillRect(145,181,9,5);
+  ctx.fillStyle='#241b18';ctx.fillRect(107,182,3,3);ctx.fillRect(148,182,3,3);
+  ctx.fillStyle=shade(s.skin,-35);ctx.fillRect(124,190,8,12);
+  ctx.fillStyle='#75443a';ctx.fillRect(120,218,16,3);
+ } else if(view==='side'||view==='side2'){
+  ctx.fillStyle=s.hair;ctx.fillRect(view==='side'?143:103,169,18,5);
+  ctx.fillStyle=s.eyes;ctx.fillRect(view==='side'?151:103,181,8,5);
+ }
+ if(s.beard==='stubble'&&view!=='back'){
+  ctx.fillStyle=s.hair;for(let x=103;x<154;x+=7)ctx.fillRect(x,220+(x%3),3,3);
+ }
+ if(s.beard==='beard'&&view!=='back'){
+  ctx.fillStyle=s.hair;ctx.fillRect(100,213,56,27);ctx.fillRect(108,234,40,12);
+ }
+ if(view!=='back'&&s.hairStyle==='long'){ctx.fillStyle=s.hair;ctx.fillRect(72,125,13,100);ctx.fillRect(171,125,13,100)}
+ if(view!=='back'&&s.hairStyle==='curly'){ctx.fillStyle=s.hair;for(let x=80;x<180;x+=17){ctx.fillRect(x,75,15,16);ctx.fillRect(x+4,68,8,10)}}
+ if(view!=='back'&&s.hairStyle==='spikes'){ctx.fillStyle=s.hair;for(let x=85;x<175;x+=15){ctx.fillRect(x,75,8,22);ctx.fillRect(x+3,65,5,14)}}
+ if(view!=='back'&&s.hairStyle==='crop'){ctx.fillStyle=s.hair;ctx.fillRect(88,112,80,18);ctx.fillRect(94,126,68,7)}
  if(s.captain){ctx.fillStyle='#d52f35';ctx.fillRect(48,322,15,8)}
  if(s.number!==undefined&&view!=='side'&&view!=='side2'){
   ctx.fillStyle=s.trim;ctx.font='bold 23px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
