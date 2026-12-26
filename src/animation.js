@@ -336,7 +336,7 @@ function renderVoxelSheet(look,shirt,number,surname){
 }
 // Load the supplied four-view base player sheet and normalize it to a 4-frame strip.
 let basePlayerAtlasUrl = '';
-const basePlayerAtlasReady = new Promise(resolve => {
+const basePlayerAtlasReady = typeof Image === 'undefined' || typeof document === 'undefined' ? Promise.resolve(false) : new Promise(resolve => {
  const source = new Image();
  source.onload = () => {
   const ratio = source.naturalWidth / source.naturalHeight;
