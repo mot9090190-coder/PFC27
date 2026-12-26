@@ -142,22 +142,38 @@ function spritePreview(){
  renderClips();
 }
 function customizer(){
+ const defaults={hairStyle:0,hairColor:'#29211d',eyeStyle:0,eyeColor:'#24201e',beardStyle:0,faceShape:0};
+ let look={...defaults};
+ try{look={...look,...JSON.parse(localStorage.getItem('pfc27-custom-player')||'{}')};}catch{}
+ const select=(label,key,items)=>'<label class="field">'+label+'<select data-look="'+key+'">'+items.map((v,n)=>'<option value="'+n+'">'+v+'</option>').join('')+'</select></label>';
  const body=[
  '<div class="customizer-layout"><div class="customizer-preview-column">',
  '<div class="customizer-stage" id="customizer-stage"></div>',
- '<div class="customizer-angle"><label>ПОВОРОТ МОДЕЛИ<input id="custom-angle" type="range" min="0" max="360" step="90" value="0"></label><b id="custom-angle-label">0° · СПЕРЕДИ</b></div>',
- '<p class="note" id="custom-note">ЕДИНАЯ БАЗА PFC27. Сейчас все футболисты используют именно загруженный тобой серый PNG-спрайт. Следующий этап — отдельные слои лица, глаз, причёски и бороды поверх этой основы.</p>',
+ '<div class="customizer-angle"><label>РАКУРС<input id="custom-angle" type="range" min="0" max="360" step="90" value="0"></label><b id="custom-angle-label">0° · СПЕРЕДИ</b></div>',
+ '<div class="customizer-actions"><button class="action" id="custom-reset">СБРОСИТЬ</button><button class="action" id="custom-save">СОХРАНИТЬ</button></div>',
+ '<p class="note" id="custom-note">Основа — твой серый PNG. Настройки добавляют индивидуальные черты поверх неё.</p>',
+ '</div><div class="customizer-controls">',
+ select('ПРИЧЁСКА','hairStyle',['Короткая','Текстурная','Зачёс','Кудри','Длинная','Объёмная']),
+ '<label class="field">ЦВЕТ ВОЛОС<input type="color" data-look="hairColor"></label>',
+ select('ГЛАЗА','eyeStyle',['Обычные','Узкие','Широкие','Выразительные']),
+ '<label class="field">ЦВЕТ ГЛАЗ<input type="color" data-look="eyeColor"></label>',
+ select('БОРОДА','beardStyle',['Без бороды','Щетина','Короткая','Полная']),
+ select('ФОРМА ЛИЦА','faceShape',['Обычная','Узкая','Широкая']),
  '</div></div>'
  ].join('');
- shell('БАЗОВАЯ МОДЕЛЬ ФУТБОЛИСТА',body);
+ shell('СОЗДАНИЕ ВНЕШНОСТИ ИГРОКА',body);
  const stage=document.querySelector('#customizer-stage');
- const player=createFootballerSprite(0,0,{name:'Base Player',season:'2026/27'});
- player.classList.add('preview-footballer','customizer-footballer');
- stage.appendChild(player);
+ const player=createFootballerSprite(0,0,{name:'Custom Player',season:'2026/27'});
+ player.classList.add('preview-footballer','customizer-footballer');stage.appendChild(player);
  const directions=['north','east','south','west'],angle=document.querySelector('#custom-angle'),angleLabel=document.querySelector('#custom-angle-label');
- const angleNames=['СПЕРЕДИ','ПРОФИЛЬ','СЗАДИ','ПРОФИЛЬ'];
- const updateAngle=()=>{const step=(Math.round(Number(angle.value)/90)%4);setFootballerDirection(player,directions[step]);angleLabel.textContent=angle.value+'° · '+angleNames[step];};
+ const names=['СПЕРЕДИ','ПРОФИЛЬ','СЗАДИ','ПРОФИЛЬ'];
+ const updateAngle=()=>{const step=(Math.round(Number(angle.value)/90)%4);setFootballerDirection(player,directions[step]);angleLabel.textContent=angle.value+'° · '+names[step];};
  angle.oninput=updateAngle;updateAngle();
+ const redraw=()=>{applyFootballerAppearance(player,{name:'Custom Player',season:'2026/27',appearance:{...look,skin:6,build:1,beard:look.beardStyle}});player.style.setProperty('--sprite-scale','3.1');};
+ document.querySelectorAll('[data-look]').forEach(control=>{control.value=String(look[control.dataset.look]);control.addEventListener('input',()=>{const key=control.dataset.look;look[key]=control.type==='color'?control.value:Number(control.value);redraw();});});
+ document.querySelector('#custom-reset').onclick=()=>{look={...defaults};document.querySelectorAll('[data-look]').forEach(c=>c.value=String(look[c.dataset.look]));redraw();};
+ document.querySelector('#custom-save').onclick=()=>{try{localStorage.setItem('pfc27-custom-player',JSON.stringify(look));document.querySelector('#custom-note').textContent='Внешность сохранена в этом браузере.';}catch{}};
+ redraw();
 }
 
 function settings(){
