@@ -93,7 +93,12 @@ function makeFace(){
  }
 }
 function clearGroup(name){const o=parts[name];if(o){o.parent.remove(o);delete parts[name]}}
-function rebuild(){while(root.children.length){const o=root.children[0];root.remove(o)}parts={};materials={};const skin=mat($('skin').value,.83),shirt=mat($('shirt').value,.62),trim=mat($('trim').value,.6),shorts=mat($('shorts').value,.68),socks=mat($('socks').value,.78),boots=mat($('boots').value,.48),hair=mat($('hair').value,.9),dark=mat('#17191d'),eyes=mat(({brown:'#5b321b',blue:'#4d9bd6',green:'#458b54',dark:'#17191b'})[$('eyes').value]);Object.assign(materials,{skin,shirt,trim,shorts,socks,boots,hair,eyes});
+function rebuild(){
+ // Release old GPU resources before rebuilding on every slider movement.
+ const oldMaterials=new Set(),oldTextures=new Set();
+ root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(m.map&&!oldTextures.has(m.map)){oldTextures.add(m.map);m.map.dispose()}if(!oldMaterials.has(m)){oldMaterials.add(m);m.dispose()}}}});
+ while(root.children.length)root.remove(root.children[0]);
+ parts={};materials={};const skin=mat($('skin').value,.83),shirt=mat($('shirt').value,.62),trim=mat($('trim').value,.6),shorts=mat($('shorts').value,.68),socks=mat($('socks').value,.78),boots=mat($('boots').value,.48),hair=mat($('hair').value,.9),dark=mat('#17191d'),eyes=mat(({brown:'#5b321b',blue:'#4d9bd6',green:'#458b54',dark:'#17191b'})[$('eyes').value]);Object.assign(materials,{skin,shirt,trim,shorts,socks,boots,hair,eyes});
 const build=+$('build').value/100,shoulder=+$('shoulder').value/100,leg=+$('legs').value/100,headScale=+$('head').value/100;
 const body=new THREE.Group();root.add(body);parts.body=body;
 makeTorso(shirt);parts.torso.scale.set(build*shoulder,1,build);
