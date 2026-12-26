@@ -305,6 +305,7 @@ canvas.addEventListener('pointermove',e=>{if(!pfcPointer)return;const dx=e.clien
 const pfcEndDrag=()=>{pfcPointer=null};canvas.addEventListener('pointerup',pfcEndDrag);canvas.addEventListener('pointercancel',pfcEndDrag);
 $('zoomIn').onclick=()=>{pfcZoom=Math.min(1.7,pfcZoom+.1);canvas.style.transform='scale('+pfcZoom+')';};
 $('zoomOut').onclick=()=>{pfcZoom=Math.max(.65,pfcZoom-.1);canvas.style.transform='scale('+pfcZoom+')';};
+draw=pfcDraw;
 $('motion').onclick=()=>{running=!running;pfcMotion=running?'run':'idle';$('motion').textContent=running?'Ⅱ ПАУЗА':'▶ АНИМАЦИЯ';if(running){frame=0;animate()}else{cancelAnimationFrame(raf);frame=0;render()}};
 const pfcOriginalExportPng=exportPng;
 exportPng=function(){const old=running;running=false;render();pfcOriginalExportPng();running=old;};
