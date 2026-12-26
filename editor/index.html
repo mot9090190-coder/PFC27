@@ -159,9 +159,9 @@ const kits={blue:['#2853a4','#f2eee0','#202c48'],red:['#b82c3b','#f4e9e5','#7f1e
 document.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>{const c=kits[b.dataset.kit];['shirt','trim','shorts'].forEach((k,i)=>{$(k).value=c[i];$(k+'Text').value=c[i]});updateFromInputs()});
 function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 function exportView(v,scale=4){const old=view;view=v;draw();const out=document.createElement('canvas');out.width=96*scale;out.height=144*scale;const c=out.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(canvas,0,0,out.width,out.height);view=old;draw();return out}
-function exportPng(){const out=exportView(view,6);out.toBlob(b=>download(b,'pfc27-player-'+view+'.png'))}
-function exportSheet(){const out=document.createElement('canvas');out.width=96*3;out.height=144;const c=out.getContext('2d');c.imageSmoothingEnabled=false;['front','side','back'].forEach((v,i)=>c.drawImage(exportView(v,1),i*96,0));out.toBlob(b=>download(b,'pfc27-player-3-views.png'))}
-function exportRun(){const oldView=view,oldRunning=running,oldFrame=frame;view='front';running=true;const out=document.createElement('canvas');out.width=96*6;out.height=144;const c=out.getContext('2d');c.imageSmoothingEnabled=false;for(let i=0;i<6;i++){frame=i*Math.PI*2/6*4;draw();c.drawImage(canvas,i*96,0)}view=oldView;running=oldRunning;frame=oldFrame;render();out.toBlob(b=>download(b,'pfc27-player-run-6-frames.png'))}
+function exportPng(){const out=document.createElement('canvas');out.width=768;out.height=2304;const c=out.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(canvas,0,0,768,2304);out.toBlob(b=>download(b,'pfc27-player-'+view+'.png'))}
+function exportSheet(){const out=document.createElement('canvas');out.width=256*3;out.height=768;const c=out.getContext('2d');c.imageSmoothingEnabled=false;['front','side','back'].forEach((v,i)=>{view=v;draw();c.drawImage(canvas,i*256,0)});view='front';render();out.toBlob(b=>download(b,'pfc27-player-3-views.png'))}
+function exportRun(){$('status').textContent='Базовая модель пока статична: экспортируй PNG или лист ракурсов. Кадры анимации добавим отдельно.'}
 function saveToGame(){const hairMap={fade:1,crop:0,curly:3,long:4,spikes:6,buzz:0,bald:0},skinMap={'#f2c49b':0,'#d99b70':1,'#b87550':2,'#895438':3,'#593a2d':4};const skinKey=Object.keys(skinMap).find(k=>k.toLowerCase()===s.skin.toLowerCase());const profile={hairStyle:hairMap[s.hairStyle]??0,hairColor:s.hair,hairLength:s.hairStyle==='long'?3:s.hairStyle==='curly'?2:1,eyeStyle:0,eyeColor:s.eyes,browStyle:s.brows==='thin'?0:s.brows==='thick'?2:1,beardStyle:s.beard==='none'?0:s.beard==='stubble'?1:3,beardColor:s.hair,faceShape:s.face==='oval'?0:s.face==='round'?1:3,skinTone:skinMap[skinKey]??1};try{localStorage.setItem('pfc27-custom-player',JSON.stringify(profile));$('status').textContent='Внешность сохранена для основной игры PFC27.'}catch(e){$('status').textContent='Не удалось сохранить: память браузера недоступна.'}}
 function exportJson(){download(new Blob([JSON.stringify({format:'PFC27_PIXEL_PLAYER_V2',...s},null,2)],{type:'application/json'}),'pfc27-player.json')}
 $('exportPng').onclick=exportPng;$('exportSheet').onclick=exportSheet;$('exportRun').onclick=exportRun;$('saveToGame').onclick=saveToGame;$('saveJson').onclick=exportJson;$('loadJson').onclick=()=>$('file').click();
@@ -173,7 +173,7 @@ $('home').onclick=()=>location.href='../';try{const saved=JSON.parse(localStorag
 
 /* PFC27 original-sprite editor layer */
 const pfcBase = new Image();
-pfcBase.src = '../assets/base-player-4-views.png';
+pfcBase.src = '../assets/base-player-4-views.webp';
 let pfcBaseReady = false;
 pfcBase.onload = () => { pfcBaseReady = true; render(); };
 pfcBase.onerror = () => { $('status').textContent = 'Не удалось загрузить оригинальный PNG модели.'; };
