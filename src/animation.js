@@ -345,53 +345,81 @@ function renderVoxelSheet(look,shirt,number,surname){
  for(let v=0;v<4;v++)person(v,v);
  const uri=encodeVoxelPng(W,H,rgba);voxelPngCache.set(key,uri);return uri;
 }
-// Load the supplied four-view base player sheet and normalize it to a 4-frame strip.
+// The uploaded gray footballer is the shared master model for EVERY player.
+// The PNG is a 4-column x 2-row sheet; the second row repeats the same views.
+// We use the first row and remove only the connected brown backdrop, preserving
+// the dark outline and the original gray kit/body proportions.
 let basePlayerAtlasUrl = '';
+function removeBaseBackdrop(imageData){
+ const {data,width,height}=imageData;
+ const seen=new Uint8Array(width*height);
+ const stack=new Uint32Array(width*height);
+ let top=0;
+ const isBackdrop=i=>{
+  const r=data[i],g=data[i+1],b=data[i+2];
+  return r<155 && r>=g+2 && g>=b && (r+g+b)<330;
+ };
+ const push=(p)=>{
+  if(p<0||p>=width*height||seen[p])return;
+  const i=p*4;
+  if(data[i+3]===0||!isBackdrop(i))return;
+  seen[p]=1;stack[top++]=p;
+ };
+ for(let x=0;x<width;x++){push(x);push((height-1)*width+x);}
+ for(let y=1;y<height-1;y++){push(y*width);push(y*width+width-1);}
+ while(top){
+  const p=stack[--top],i=p*4;
+  data[i+3]=0;
+  const x=p%width,y=(p/width)|0;
+  if(x)push(p-1);if(x+1<width)push(p+1);
+  if(y)push(p-width);if(y+1<height)push(p+width);
+ }
+ return imageData;
+}
 const basePlayerAtlasReady = typeof Image === 'undefined' || typeof document === 'undefined' ? Promise.resolve(false) : new Promise(resolve => {
  const source = new Image();
  source.onload = () => {
-  const ratio = source.naturalWidth / source.naturalHeight;
-  const columns = ratio > 2.5 ? 4 : ratio < 0.4 ? 1 : 2;
-  const rows = Math.ceil(4 / columns);
-  const cellWidth = Math.floor(source.naturalWidth / columns);
-  const cellHeight = Math.floor(source.naturalHeight / rows);
-  const canvas = document.createElement('canvas');
-  canvas.width = cellWidth * 4;
-  canvas.height = cellHeight;
-  const context = canvas.getContext('2d');
-  for (let frame = 0; frame < 4; frame++) {
-   const sx = (frame % columns) * cellWidth;
-   const sy = Math.floor(frame / columns) * cellHeight;
-   context.drawImage(source, sx, sy, cellWidth, cellHeight, frame * cellWidth, 0, cellWidth, cellHeight);
+  const columns=4,cellWidth=Math.floor(source.naturalWidth/columns),cellHeight=Math.floor(source.naturalHeight/2);
+  const canvas=document.createElement('canvas');
+  canvas.width=cellWidth*4;canvas.height=cellHeight;
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  for(let frame=0;frame<4;frame++){
+   const pixels=document.createElement('canvas');
+   pixels.width=cellWidth;pixels.height=cellHeight;
+   const pc=pixels.getContext('2d',{willReadFrequently:true});
+   pc.drawImage(source,frame*cellWidth,0,cellWidth,cellHeight,0,0,cellWidth,cellHeight);
+   const imageData=pc.getImageData(0,0,cellWidth,cellHeight);
+   pc.putImageData(removeBaseBackdrop(imageData),0,0);
+   context.drawImage(pixels,frame*cellWidth,0);
   }
-  basePlayerAtlasUrl = canvas.toDataURL('image/png');
-  document.querySelectorAll('.footballer').forEach(player => {
-   player.dataset.voxelSignature = '';
-   paintPixelFootballer(player);
-  });
+  basePlayerAtlasUrl=canvas.toDataURL('image/png');
+  document.querySelectorAll('.footballer').forEach(player=>{player.dataset.voxelSignature='';paintPixelFootballer(player);});
   resolve(true);
  };
- source.onerror = () => resolve(false);
- source.src = new URL('../assets/base-player-4-views.png', import.meta.url).href;
+ source.onerror=()=>resolve(false);
+ source.src=new URL('../assets/base-player-4-views.png',import.meta.url).href;
 });
 function paintPixelFootballer(el){
  if(!el)return;
  const direction=el.dataset.direction||'north';
  const view=({north:0,east:1,south:2,west:3})[direction]??0;
- const scale=Number.parseFloat(el.style.getPropertyValue('--sprite-scale'))||0.6;
- const signature=[direction,el.dataset.spriteIndex||'',el.dataset.number||'',el.dataset.surname||'',scale,el.dataset.hair,el.dataset.hairTone,el.dataset.beard,el.dataset.look,el.dataset.build,el.dataset.bodyType,el.dataset.face,el.dataset.hairStyle,el.dataset.hairLength,el.dataset.headShape,el.dataset.sleeves,el.dataset.shirtColor,el.dataset.bootColor,basePlayerAtlasUrl?'png':'loading'].join('|');
+ const height=el.clientHeight||43.2;
+ const width=el.clientWidth||24;
+ const tileHeight=height,tileWidth=tileHeight/3;
+ const signature=[direction,width,height,basePlayerAtlasUrl?'base-png':'loading'].join('|');
  if(el.dataset.voxelSignature===signature)return;
- // Keep the neutral four-view reference sheet out of live matches: it has
- // no player identity data, so using it here would make every footballer identical.
- // Match sprites are rasterized from each player's appearance profile instead.
- el.style.backgroundImage='url("'+renderVoxelSheet({iconic:el.dataset.iconic||'',hair:Number(el.dataset.hair||0),hairTone:Number(el.dataset.hairTone||0),beard:Number(el.dataset.beard||0),skin:Number(el.dataset.look||0),build:Number(el.dataset.build||0),bodyType:Number(el.dataset.bodyType||0),face:Number(el.dataset.face||0),style:Number(el.dataset.hairStyle||0),hairLength:Number(el.dataset.hairLength||1),headShape:Number(el.dataset.headShape||0),hairHighlight:el.dataset.hairHighlight,sleeves:el.dataset.sleeves,bootColor:el.dataset.bootColor},el.dataset.shirtColor||'#777777',el.dataset.number,el.dataset.surname)+'")';
- el.style.backgroundSize=(160*scale)+'px '+(72*scale)+'px';
- el.style.backgroundPosition=(-view*40*scale)+'px 0px';
+ // Until the uploaded master PNG finishes loading, keep the player invisible
+ // rather than showing a different procedural body.
+ if(!basePlayerAtlasUrl){el.style.backgroundImage='none';el.dataset.voxelSignature=signature;return;}
+ el.style.backgroundImage='url("'+basePlayerAtlasUrl+'")';
+ el.style.backgroundRepeat='no-repeat';
+ el.style.backgroundSize=(tileWidth*4)+'px '+tileHeight+'px';
+ el.style.backgroundPosition=((width-tileWidth)/2-view*tileWidth)+'px 0px';
  el.dataset.voxelSignature=signature;
 }
 export function setFootballerDirection(el,direction){
  if(!el||!['north','east','south','west'].includes(direction))return false;
- el.dataset.direction=direction;el.dataset.artDirty='1';paintPixelFootballer(el);return true;
+ el.dataset.direction=direction;el.dataset.voxelSignature='';paintPixelFootballer(el);return true;
 }
 function stableHash(value) {
  let hash=2166136261;
