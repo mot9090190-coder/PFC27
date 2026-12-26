@@ -151,7 +151,7 @@ function encodeVoxelPng(width,height,rgba){
 function hexRgb(hex){const h=String(hex||"#263c91").replace("#","");return[parseInt(h.slice(0,2),16)||38,parseInt(h.slice(2,4),16)||60,parseInt(h.slice(4,6),16)||145];}
 function shade(rgb,f){return rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*f))));}
 function renderVoxelSheet(look,shirt,number,surname){
- const key=[look.iconic,look.hair,look.hairTone,look.hairHighlight,look.beard,look.skin,look.build,look.bodyType,look.heightCode,look.face,look.style,look.hairLength,look.headShape,shirt,number,surname].join("|");
+ const key=[look.iconic,look.hair,look.hairTone,look.hairHighlight,look.beard,look.skin,look.build,look.bodyType,look.heightCode,look.face,look.style,look.hairLength,look.headShape,look.sleeves,look.bootColor,shirt,number,surname].join("|");
  if(voxelPngCache.has(key))return voxelPngCache.get(key);
  const W=160,H=72,rgba=new Uint8Array(W*H*4),skin=hexRgb(SKIN_TONES[look.skin%SKIN_TONES.length]),hair=hexRgb(HAIR_TONES[look.hairTone%HAIR_TONES.length]),hairGlow=hexRgb(look.hairHighlight||HAIR_TONES[look.hairTone%HAIR_TONES.length]),kit=hexRgb(shirt);
  const dark=[25,23,25],white=[235,232,220],shorts=shade(kit,.58),sock=shade(kit,.78),boot=hexRgb(look.bootColor||'#22242a'),gold=[244,197,65];
@@ -250,6 +250,17 @@ function renderVoxelSheet(look,shirt,number,surname){
    poly(v,[[15,43],[26,43],[29,47],[27,53],[22,55],[17,52],[14,47]],shorts);
    poly(v,[[17,51],[24,51],[25,57],[23,61],[19,62],[16,58]],skin);
    poly(v,[[19,59],[24,59],[25,64],[22,66],[18,64]],shade(skin,.82));
+  }
+  // Sleeve length is a real geometry layer, not just a menu setting.
+  if(look.sleeves==='long'){
+   if(side){
+    box(v,iconicMessi?11:12,28,iconicMessi?6:5,17,kit);
+    rect(v,iconicMessi?12:13,43,iconicMessi?4:3,1,shade(kit,.72));
+   }else{
+    poly(v,[[6,27],[10,27],[12,31],[11,36],[10,43],[9,47],[7,47],[7,41],[8,36],[6,32]],kit);
+    poly(v,[[29,27],[33,27],[34,32],[32,36],[33,43],[32,47],[30,47],[29,41],[29,36],[28,32]],shade(kit,.78));
+    rect(v,7,45,3,2,shade(kit,.72));rect(v,30,45,3,2,shade(kit,.72));
+   }
   }
   // Subtle jersey folds, clavicle and abdominal planes add depth without noise.
   if(!back&&!side){
